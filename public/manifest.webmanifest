@@ -1,0 +1,11 @@
+{
+  "name": "MyFinance 247",
+  "short_name": "MyFinance",
+  "description": "Quản lý tài chính cá nhân",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f8f5",
+  "theme_color": "#087f4e",
+  "lang": "vi",
+  "icons": []
+}
