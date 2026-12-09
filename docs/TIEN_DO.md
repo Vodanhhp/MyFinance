@@ -1,0 +1,46 @@
+# TIẾN ĐỘ DỰ ÁN MYFINANCE
+
+Cập nhật lần cuối: 09/12/2026
+
+## Trạng thái hiện tại
+- Ứng dụng MyFinance đang chạy tại: https://myfinance.vieclamhp247.com/
+- Repository: `Vodanhhp/MyFinance`, nhánh `main`.
+- Triển khai bằng GitHub Pages; không sử dụng Vercel.
+- Dữ liệu tài chính dùng Supabase project Loto Lab, chỉ thao tác với các đối tượng có tiền tố `mf_`.
+- **Nguyên tắc an toàn:** tuyệt đối không sửa hoặc tác động đến dự án BAOTRI. Không sửa bất kỳ bảng, chức năng hay dữ liệu Loto Lab nào ngoài phạm vi MyFinance (`mf_`).
+
+## Công việc đã hoàn thành hôm nay
+### Tab Chứng khoán - bản demo giao diện
+- Đã thêm tab **Chứng khoán** vào thanh điều hướng, đặt **ngay trước tab Cài đặt**.
+- Thứ tự thanh điều hướng hiện tại: Tổng quan → Giao dịch → Báo cáo → Ví tiền → Chứng khoán → Cài đặt.
+- Trang demo chỉ hiển thị mã cổ phiếu, giá giả lập và mức tăng/giảm.
+- Giá tăng hiển thị màu xanh; giá giảm hiển thị màu đỏ.
+- Không hiển thị số lượng nắm giữ, giá vốn, tổng giá trị đầu tư hoặc lãi/lỗ.
+- Danh sách mã và giá hiện tại (FPT, ACB, HPG, VNM) chỉ là dữ liệu minh họa, **chưa phải giá thị trường thật**.
+- Chưa kết nối ACBS, chưa tích hợp API/nguồn dữ liệu giá.
+- Chưa tạo bảng Supabase mới và chưa thay đổi dữ liệu tài chính hiện có.
+
+### Commit và triển khai
+- Commit triển khai demo: `8a8562f3b315a2b45c34005e67c8968348dc64df`.
+- Build GitHub Actions: run `48352090250` — **success**.
+- Deploy GitHub Pages: run `48352090327` — **success**.
+- Hai file đã thay đổi: `src/App.jsx`, `src/styles.css`.
+
+## Việc tiếp tục ở buổi làm việc sau
+1. Kiểm tra và lựa chọn nguồn dữ liệu giá hợp lệ, ưu tiên tìm hiểu ACBS trước.
+2. Xác minh ACBS có API/cơ chế truy cập dữ liệu được phép hay không; không tự ý khai thác API nội bộ hoặc scraping trái điều khoản.
+3. Cho phép người dùng tự thêm/xóa các mã cổ phiếu muốn theo dõi; chỉ lưu danh sách mã, không quản lý lãi/lỗ.
+4. Hiển thị giá, mức tăng/giảm, màu xanh/đỏ và thời điểm cập nhật.
+5. Nếu chưa có nguồn giá realtime hợp lệ, giữ nhãn rõ ràng về dữ liệu mẫu hoặc độ trễ; không giả vờ là realtime.
+6. Chỉ khi xác minh được nguồn dữ liệu mới triển khai kết nối thật. Không thay đổi logic số dư ví Chứng khoán hoặc tổng tài sản.
+
+## Những việc đã thống nhất nhưng chưa triển khai
+- Buổi sau dự kiến xem xét quản lý tài khoản đăng nhập.
+- Tính phương án lưu mã QR nhận tiền cho từng ví/tài khoản ngân hàng trong vùng lưu trữ riêng tư, có phân quyền theo người dùng.
+- Không tự ý triển khai các hạng mục này khi chưa trao đổi và chốt yêu cầu.
+
+## Quy tắc làm việc
+- MyFinance triển khai trực tiếp trên nhánh `main` trong giai đoạn hiện tại.
+- Không tải file Excel tài chính riêng tư lên GitHub công khai.
+- Không đưa mật khẩu ACBS vào MyFinance.
+- Không chỉnh sửa dữ liệu tài chính gốc chỉ để phục vụ màn hình theo dõi giá cổ phiếu.
