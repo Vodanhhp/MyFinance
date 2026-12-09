@@ -82,3 +82,11 @@ Cập nhật lần cuối: 09/12/2026
 - Đã chuyển Báo cáo khỏi thanh điều hướng dưới; thêm lối vào **Báo cáo tài chính** trong Cài đặt.
 - Khi mở Báo cáo, thanh điều hướng đánh dấu Cài đặt; có nút quay lại Cài đặt.
 - Thanh điều hướng còn 5 mục và chia đều chiều rộng màn hình điện thoại.
+
+
+## Cập nhật giá chứng khoán ACB / VCB - 10/12/2026
+- Nối lại tab Chứng khoán với Edge Function `mf-stock-quotes` (Algolab MCP Free), chỉ yêu cầu hai mã ACB và VCB trong một lượt gọi.
+- Tự lấy giá khi mở tab và có nút Làm mới thủ công; không polling liên tục để tiết kiệm hạn mức.
+- Hiển thị giá khớp gần nhất, phần trăm thay đổi và mốc dữ liệu; khi thị trường đóng cửa dùng giá khớp gần nhất do nguồn cung cấp.
+- Không ghi dữ liệu giá vào giao dịch/tài sản, không thay đổi bảng dữ liệu MyFinance.
+- Cần kiểm tra runtime thực tế sau deploy; chưa tuyên bố đã lấy thành công cho đến khi thấy phản hồi từ Algolab.
