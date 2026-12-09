@@ -10,12 +10,12 @@ const keyId = () => globalThis.crypto?.randomUUID?.() || String(Date.now()) + Ma
 const readStored = () => { try { return JSON.parse(localStorage.getItem(STORE)) || { transactions: [], accounts: ACCOUNT_NAMES }; } catch { return { transactions: [], accounts: ACCOUNT_NAMES }; } };
 function classify(tx) {
   const group = tx.canonicalGroup || categoryFor(tx.originalCategory || tx.category).group;
+  const amount = Number(tx.amount)||0;
   if (group === "Điều chỉnh – không tính thu chi") return "adjustment";
   if (TRANSFER_GROUPS.includes(group) || group.includes("điều chuyển") || group.includes("Cho vay") || group.includes("Vay và trả nợ") || tx.category === "Giao dịch chứng khoán") return "transfer";
-  if (group === "Cần rà soát" || group === "Đầu tư và tài chính – cần đối chiếu") return "review";
-  const amount = Number(tx.amount)||0;
-  if (group === "Thu nhập" || group === "Kinh doanh và bán hàng" || amount > 0) return "income";
-  return amount < 0 ? "expense" : "income";
+  if (group === "Cần rà soát" || group === "Đầu tư và tài chính – cần đối chiếu" || tx.category === "Lãi / lợi nhuận đầu tư") return "review";
+  if (group === "Thu nhập" || group === "Kinh doanh và bán hàng") return amount < 0 ? "expense" : "income";
+  return amount < 0 ? "expense" : amount > 0 ? "income" : "review";
 }
 function normalizeRow(row, index) {
   const rawCat = String(row["Danh Mục"] ?? row["Danh mục"] ?? row["category"] ?? "");
@@ -30,7 +30,7 @@ function normalizeRow(row, index) {
     amount, currency: String(row["Đơn Vị Tiền"] ?? "VND"), wallet, originalCategory: rawCat,
     category: String(row["Danh Mục Chuẩn"] || mapped.canonical), canonicalGroup: String(row["Nhóm Chuẩn"] || mapped.group),
     note, raw: row, duplicateFlag: String(row["Cờ trùng dữ liệu"] || ""),
-    reviewFlag: String(row["Cờ rà soát danh mục"] || (mapped.group === "Cần rà soát" ? "Cần rà soát danh mục" : ""))
+    reviewFlag: String(row["Cờ rà soát danh mục"] || (mapped.group === "Cần rà soát" ? "Cần rà soát danh mục" : mapped.canonical === "Lãi / lợi nhuận đầu tư" ? "Cần xác minh lãi thực nhận hay tái đầu tư" : ""))
   };
 }
 function Stat({ label, value, icon: Icon, tone, sub }) { return <div className="stat-card"><div className="stat-top"><span>{label}</span><span className={"stat-icon "+tone}><Icon size={18}/></span></div><strong>{value}</strong>{sub && <small>{sub}</small>}</div>; }
