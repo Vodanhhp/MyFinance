@@ -191,7 +191,8 @@ export default function App() {
 
   if(!isSupabaseConfigured)return <div className="auth-shell"><div className="auth-card"><div className="brand auth-brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div><h1>Chưa cấu hình máy chủ</h1><p className="auth-intro">Website đã được dựng nhưng cần URL và Publishable Key của Supabase trong biến môi trường để bật đăng nhập và đồng bộ.</p></div></div>;
   if(!authChecked)return <div className="auth-shell"><LoaderCircle className="spin"/></div>;
-  if(!session)return <AuthScreen/>;\n  if(!cloudReady)return <div className="auth-shell"><div className="sync-strip"><LoaderCircle className="spin" size={16}/> Đang tải dữ liệu riêng của bạn...</div></div>;
+  if(!session)return <AuthScreen/>;
+  if(!cloudReady)return <div className="auth-shell"><div className="sync-strip"><LoaderCircle className="spin" size={16}/> Đang tải dữ liệu riêng của bạn...</div></div>;
 
   return <div className="app-shell">
     <header className="topbar"><div className="brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Đồng bộ an toàn · {session.user.email}</small></div></div><button className="icon-btn" aria-label="Đăng xuất" onClick={signOut}><LogOut size={19}/></button></header>
