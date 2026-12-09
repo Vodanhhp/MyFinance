@@ -73,8 +73,10 @@ export default function App() {
       const sheetName=wb.SheetNames.find(n=>n==="Giao dịch - giữ nguyên") || wb.SheetNames[0];
       const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{defval:"",raw:true});
       const imported=rows.map(normalizeRow);
-      const existing=new Set(transactions.map(t=>[t.date,t.amount,t.wallet,t.originalCategory,t.note].join("|")));
-      const duplicates=imported.filter(t=>existing.has([t.date,t.amount,t.wallet,t.originalCategory,t.note].join("|"))).length;
+      if(!window.confirm("Tệp có "+imported.length.toLocaleString("vi-VN")+" dòng. MyFinance sẽ giữ nguyên tất cả, kể cả giao dịch nghi trùng. Tiếp tục nhập?")) return;
+      const seen=new Set(transactions.map(t=>[t.date,t.amount,t.wallet,t.originalCategory,t.note].join("|")));
+      let duplicates=0;
+      imported.forEach(t=>{const sig=[t.date,t.amount,t.wallet,t.originalCategory,t.note].join("|"); if(seen.has(sig)){duplicates++;t.duplicateFlag=t.duplicateFlag||"Nghi trùng – cần đối chiếu";}else{seen.add(sig);}});
       setData(d=>({...d,transactions:[...d.transactions,...imported],accounts:[...new Set([...(d.accounts||ACCOUNT_NAMES),...imported.map(t=>t.wallet).filter(Boolean)])]}));
       setToast("Đã nhập "+imported.length.toLocaleString("vi-VN")+" giao dịch. Có "+duplicates+" dòng trùng với dữ liệu đang có; ứng dụng giữ nguyên, không tự xóa.");
       setShowImport(false);
