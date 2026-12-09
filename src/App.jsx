@@ -15,8 +15,8 @@ function classify(tx) {
   if (group === "Điều chỉnh – không tính thu chi") return "adjustment";
   if (["Nạp Tiền","Rút Tiền","Chuyển Tiền","Nạp Ví","Gửi Tiết Kiệm","Rút Tiết Kiệm","Nạp Tiền CK","Nap Tiền CK","Rút Tiền CK","Đáo Hạn TK","Tất Toán TK","Chứng Khoán","Góp Họ","Cho Vay","Thu Nợ","Đi Vay"].includes(raw)) return "transfer";
   if (TRANSFER_GROUPS.includes(group) || group.includes("điều chuyển") || group.includes("Cho vay") || group.includes("Vay và trả nợ") || tx.category === "Giao dịch chứng khoán") return "transfer";
-  if (group === "Cần rà soát" || group === "Đầu tư và tài chính – cần đối chiếu" || tx.category === "Lãi / lợi nhuận đầu tư") return "review";
   if (raw === "Bán Hàng Shopee" || raw === "Bán Hàng Chotot" || raw === "Chợ Tốt") return "income";
+  if (group === "Cần rà soát" || group === "Đầu tư và tài chính – cần đối chiếu" || tx.category === "Lãi / lợi nhuận đầu tư") return "review";
   if (group === "Thu nhập" || group === "Kinh doanh và bán hàng") return amount < 0 ? "expense" : "income";
   return amount < 0 ? "expense" : amount > 0 ? "income" : "review";
 }
