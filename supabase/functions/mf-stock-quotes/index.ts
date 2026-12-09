@@ -10,6 +10,7 @@ const corsHeaders = (origin: string | null) => ({
 });
 async function readMcpResponse(response: Response) {
   const text = await response.text();
+  if ((response.status === 202 || response.status === 204) && !text.trim()) return null;
   if (!response.ok) throw new Error(`Algolab MCP HTTP ${response.status}: ${text.slice(0, 500)}`);
   if ((response.headers.get("content-type") || "").includes("text/event-stream")) {
     const events = text.split(/\r?\n/).filter(line => line.startsWith("data:")).map(line => line.slice(5).trim()).filter(Boolean);
