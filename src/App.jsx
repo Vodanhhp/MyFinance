@@ -72,9 +72,9 @@ function PinGate({mode,onSubmit,onCancel,error,busy}) {
   const setup=mode==="setup", change=mode==="change";
   const submit=async e=>{
     e.preventDefault();
-    if(!setup && !/^\\d{4,6}$/.test(currentPin)){return;}
+    if(!setup && !/^\d{4,6}$/.test(currentPin)){return;}
     if(setup||change){
-      if(!/^\\d{4,6}$/.test(newPin)){return;}
+      if(!/^\d{4,6}$/.test(newPin)){return;}
       if(newPin!==confirmPin){return;}
     }
     await onSubmit({currentPin,newPin});
@@ -85,8 +85,8 @@ function PinGate({mode,onSubmit,onCancel,error,busy}) {
     <h1>{setup?"Tạo mã PIN":change?"Đổi mã PIN":"Mở khóa MyFinance"}</h1>
     <p className="auth-intro">{setup?"Tạo mã PIN từ 4–6 chữ số. Những lần mở ứng dụng trên thiết bị này sẽ yêu cầu mã PIN.":change?"Nhập mã PIN hiện tại rồi tạo mã mới.":"Phiên đăng nhập vẫn được bảo lưu. Nhập mã PIN để tiếp tục."}</p>
     <form onSubmit={submit}>
-      {!setup&&<label>{change?"Mã PIN hiện tại":"Mã PIN"}<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={currentPin} onChange={e=>setCurrentPin(e.target.value.replace(/\\D/g,""))} placeholder="4–6 chữ số" required/></div></label>}
-      {(setup||change)&&<><label>{change?"Mã PIN mới":"Tạo mã PIN"}<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={newPin} onChange={e=>setNewPin(e.target.value.replace(/\\D/g,""))} placeholder="4–6 chữ số" required/></div></label><label>Nhập lại mã PIN<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={confirmPin} onChange={e=>setConfirmPin(e.target.value.replace(/\\D/g,""))} placeholder="Nhập lại mã PIN" required/></div></label></>}
+      {!setup&&<label>{change?"Mã PIN hiện tại":"Mã PIN"}<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={currentPin} onChange={e=>setCurrentPin(e.target.value.replace(/\D/g,""))} placeholder="4–6 chữ số" required/></div></label>}
+      {(setup||change)&&<><label>{change?"Mã PIN mới":"Tạo mã PIN"}<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={newPin} onChange={e=>setNewPin(e.target.value.replace(/\D/g,""))} placeholder="4–6 chữ số" required/></div></label><label>Nhập lại mã PIN<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={confirmPin} onChange={e=>setConfirmPin(e.target.value.replace(/\D/g,""))} placeholder="Nhập lại mã PIN" required/></div></label></>}
       {error&&<div className="auth-message">{error}</div>}
       <button className="primary-btn full" disabled={busy}>{busy?<LoaderCircle className="spin"/>:null}{setup?"Lưu mã PIN":change?"Đổi mã PIN":"Mở khóa"}</button>
       {change&&<button type="button" className="auth-switch" onClick={onCancel}>Hủy</button>}
@@ -164,7 +164,7 @@ export default function App() {
         if(!valid) throw new Error("Mã PIN chưa đúng. Vui lòng thử lại.");
       }
       if(pinStatus==="setup"||pinStatus==="change"){
-        if(!/^\\d{4,6}$/.test(newPin)) throw new Error("Mã PIN phải gồm 4–6 chữ số.");
+        if(!/^\d{4,6}$/.test(newPin)) throw new Error("Mã PIN phải gồm 4–6 chữ số.");
         localStorage.setItem(key,JSON.stringify(await createPinRecord(newPin)));
       }
       setPinStatus("unlocked");
