@@ -175,14 +175,21 @@ body{font-size:16px}
 /* Focused ACB / VCB watchlist */
 .market-source-link{font-size:12px;font-weight:800;color:#62dfa0;text-decoration:none;padding:9px 11px;border:1px solid #315541;border-radius:11px;white-space:nowrap}
 .market-watchlist{display:grid;gap:12px;margin-top:14px}
-.market-watch-card{display:flex;align-items:center;gap:12px;padding:15px;background:#151f1b;border:1px solid #2b3a34;border-radius:16px;min-width:0}
+.market-watch-card{display:flex;align-items:center;gap:10px;padding:15px;background:#151f1b;border:1px solid #2b3a34;border-radius:16px;min-width:0}
 .market-watch-main{display:flex;align-items:center;gap:11px;flex:1;min-width:0}
-.market-ticker{width:52px;height:52px;flex:0 0 52px;border-radius:15px;display:grid;place-items:center;background:#174c36;color:#73e2a8;font-size:17px;font-weight:900;letter-spacing:-.5px}
+.market-ticker{width:48px;height:48px;flex:0 0 48px;border-radius:14px;display:grid;place-items:center;background:#174c36;color:#73e2a8;font-size:17px;font-weight:900;letter-spacing:-.5px}
 .market-ticker.vcb{background:#173b59;color:#8bc7ff}
 .market-watch-name{display:grid;gap:5px;min-width:0}
 .market-watch-name b{font-size:13px;line-height:1.35;color:#f0f6f2}
 .market-watch-name small{font-size:11px;color:#a0b1a8}
-.market-watch-status{text-align:right;color:#a0b1a8;font-size:10px;line-height:1.5;white-space:nowrap}
-.market-watch-status strong{font-size:12px;color:#62dfa0}
-.market-watch-card>a{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#20352a;color:#6be0a4;text-decoration:none;font-size:18px;font-weight:800}
+.market-quote-values{display:grid;gap:3px;text-align:right;white-space:nowrap}
+.market-quote-price{font-size:19px;letter-spacing:-.4px;color:#f5faf7;font-variant-numeric:tabular-nums}
+.market-quote-values span{font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+.market-quote-values small{font-size:10px;color:#a0b1a8}
+.market-quote-time{align-self:flex-end;font-size:10px;color:#82958b;font-variant-numeric:tabular-nums;white-space:nowrap}
+.market-up{color:#4bd18b}.market-down{color:#ff7777}.market-flat{color:#c5d1ca}.market-quote-muted{color:#82958b}
+.market-refresh-btn{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #315340;border-radius:10px;background:#193a2b;color:#75e4a8;font-size:12px;font-weight:700}
+.market-refresh-btn:disabled{opacity:.65}
+.market-subtitle{display:block;margin-top:5px;color:#a0b1a8;font-size:11px}
 .market-data-note{font-size:11px;line-height:1.65;color:#a0b1a8;margin:13px 3px}
+.market-data-error{color:#ffb0a8}
