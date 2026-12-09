@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import * as XLSX from "xlsx";
 import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, BarChart3, Check, ChevronDown, CircleHelp, Cloud, Download, FileSpreadsheet, Filter, Home, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X, LogOut, LockKeyhole, Mail, LoaderCircle } from "lucide-react";
 import { ACCOUNT_NAMES, CATEGORY_MAP, TRANSFER_GROUPS, categoryFor } from "./category-map";
 import { supabase, isSupabaseConfigured } from "./lib/supabase";
@@ -162,7 +161,7 @@ export default function App() {
   const importFile=async file=>{
     if(!file)return;
     try{
-      const buf=await file.arrayBuffer();const wb=XLSX.read(buf,{type:"array",cellDates:true});
+      const XLSX=await import("xlsx");const buf=await file.arrayBuffer();const wb=XLSX.read(buf,{type:"array",cellDates:true});
       const sheetName=wb.SheetNames.find(n=>n==="Giao dịch - giữ nguyên")||wb.SheetNames[0];
       const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{defval:"",raw:true});
       const imported=rows.map(normalizeRow);
@@ -181,7 +180,7 @@ export default function App() {
     finally{setCloudBusy(false);}
   };
 
-  const exportData=()=>{
+  const exportData=async()=>{\n    const XLSX=await import("xlsx");
     const preserved=transactions.map(t=>Object.keys(t.raw||{}).length?({...t.raw,"Danh Mục Chuẩn":t.category,"Nhóm Chuẩn":t.canonicalGroup,"Cờ trùng dữ liệu":t.duplicateFlag||"","Cờ rà soát danh mục":t.reviewFlag||""}):({"Thời Gian":t.date,"Số Tiền":t.amount,"Đơn Vị Tiền":t.currency||"VND","Ví":t.wallet,"Danh Mục":t.originalCategory||t.category,"Ghi Chú":t.note,"Danh Mục Chuẩn":t.category,"Nhóm Chuẩn":t.canonicalGroup,"Cờ trùng dữ liệu":t.duplicateFlag||"","Cờ rà soát danh mục":t.reviewFlag||""}));
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(preserved), "Giao dịch - giữ nguyên");XLSX.writeFile(wb,"MyFinance-sao-luu-"+new Date().toISOString().slice(0,10)+".xlsx");
   };
