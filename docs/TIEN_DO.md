@@ -66,3 +66,13 @@ Cập nhật lần cuối: 09/12/2026
 - Chỉ sửa `src/App.jsx` và `src/styles.css`; không sửa Supabase, giao dịch hay dữ liệu tài chính.
 - Commit giao diện: `c30094ee2232870546ad35a8746cd1313a7f7f46` và `2a06ca0b65945dee30a0de86a6afefa7fe8551b9`.
 - Chưa xác nhận trạng thái build/deploy GitHub Pages.
+
+
+## Tích hợp giá chứng khoán ACB và VCB – 10/12/2026
+- Đã chốt nguồn thử nghiệm: Algolab MCP Free (`https://mcp.algolab.vn/free`), không cần tài khoản chứng khoán; chỉ theo dõi ACB và VCB.
+- Đã tạo và deploy Supabase Edge Function riêng `mf-stock-quotes` trên project Loto Lab (`dwugmvuzmsclqxqlsldz`), `verify_jwt=true`; function chỉ làm proxy lấy dữ liệu giá, không tạo/sửa bảng dữ liệu và không dùng secret key của nhà cung cấp.
+- Function dùng MCP initialize → tools/list để tự đọc schema công cụ `get_quotes` → tools/call cho ACB và VCB; chuẩn hóa giá, % thay đổi, khối lượng và thời điểm nếu nguồn trả về.
+- Frontend tab Chứng khoán gọi function khi mở tab và khi bấm Làm mới; thay link ACBS bằng giá lấy từ nguồn, hiển thị trạng thái thiếu dữ liệu/lỗi; không tạo số giá giả.
+- Đã cập nhật `src/App.jsx`, `src/styles.css`; lưu mã nguồn function tại `supabase/functions/mf-stock-quotes/index.ts`.
+- Trạng thái xác minh: function đã deploy ACTIVE; chưa có lượt gọi API thực tế được xác nhận từ phiên này, cần kiểm tra sau khi GitHub Pages build/deploy xong và đăng nhập MyFinance. Không được kết luận giá thật đã hiển thị cho đến khi kiểm tra response ACB/VCB.
+- An toàn: chỉ thêm Edge Function có tiền tố `mf-`; không sửa Edge Function `lotolab-page-views`, không đụng các bảng/function khác của Loto Lab, không truy cập BAOTRI.
