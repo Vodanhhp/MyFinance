@@ -57,12 +57,12 @@ export default function App() {
     }).sort((a,b)=>new Date(b.date)-new Date(a.date));
   },[transactions,query,period]);
   const totals = useMemo(()=>transactions.reduce((a,t)=>{ const kind=classify(t); if(kind==="income") a.income+=Number(t.amount)||0; if(kind==="expense") a.expense+=Math.abs(Number(t.amount)||0); if(kind==="transfer") a.transfer+=Math.abs(Number(t.amount)||0); return a; },{income:0,expense:0,transfer:0}),[transactions]);
-  const reviewCount=transactions.filter(t=>t.reviewFlag || t.duplicateFlag).length;
+  const reviewCount=transactions.filter(t=>t.reviewFlag || t.duplicateFlag || classify(t)==="review").length;
   const byWallet=useMemo(()=> (data.accounts||ACCOUNT_NAMES).map(name=>({name,net:transactions.filter(t=>t.wallet===name).reduce((s,t)=>s+(Number(t.amount)||0),0),count:transactions.filter(t=>t.wallet===name).length})),[data,transactions]);
   const addTx=()=>{
     const amount=Math.abs(Number(form.amount));
     if(!amount || !form.date){setToast("Vui lòng nhập ngày và số tiền.");return;}
-    const item={id:keyId(),date:form.date,amount:form.kind==="expense"?-amount:amount,currency:"VND",wallet:form.wallet,category:form.category,originalCategory:form.category,canonicalGroup:categoryFor(form.category).group,note:form.note,raw:{},reviewFlag:""};
+    const selectedCategory=CATEGORY_MAP.find(x=>x.canonical===form.category); const item={id:keyId(),date:form.date,amount:form.kind==="expense"?-amount:amount,currency:"VND",wallet:form.wallet,category:form.category,originalCategory:selectedCategory?.original||form.category,canonicalGroup:selectedCategory?.group||"Cần rà soát",note:form.note,raw:{},reviewFlag:""};
     setData(d=>({...d,transactions:[...d.transactions,item]})); setShowForm(false); setForm(f=>({...f,amount:"",note:""})); setToast("Đã thêm giao dịch.");
   };
   const importFile=async file=>{
