@@ -1,30 +1,31 @@
-# MyFinance — 247 ecosystem
+# MyFinance — hệ sinh thái 247
 
-Ứng dụng quản lý tài chính cá nhân, thiết kế mobile-first cho Android và desktop.
+Ứng dụng quản lý tài chính cá nhân, thiết kế ưu tiên Android và đồng bộ đa thiết bị qua Supabase.
 
 ## Nguyên tắc dữ liệu
-- Không sửa/xóa dữ liệu giao dịch gốc khi nhập.
-- Danh mục chuẩn được lưu ở trường riêng; giữ nguyên tên danh mục gốc để đối chiếu.
-- Giao dịch chuyển ví, nạp/rút tiền, tiết kiệm và chứng khoán không mặc định là thu/chi.
-- Giao dịch nghi trùng chỉ được gắn cờ, không tự xóa.
-- File nhập được đọc ngay trên thiết bị; không đưa dữ liệu tài chính cá nhân lên GitHub.
+- Giữ nguyên dữ liệu giao dịch gốc trong `original_data`; danh mục chuẩn nằm ở trường riêng.
+- Không xóa giao dịch trùng; chỉ gắn cờ để đối chiếu.
+- Chuyển tiền, nạp/rút, tiết kiệm, chứng khoán, khoản vay và điều chỉnh không mặc định là thu/chi.
+- File giao dịch cá nhân không được đưa lên GitHub.
+- Bảng MyFinance dùng tiền tố `mf_`, RLS giới hạn theo `auth.uid()`; không sửa bảng hay hàm hiện có của Loto Lab.
 
 ## Công nghệ
 - React + Vite
-- Local-first storage ở giai đoạn khởi tạo
-- Supabase client và bản nháp schema/RLS được chuẩn bị; đồng bộ đa thiết bị chưa bật
+- Supabase Auth + PostgreSQL + Row Level Security
+- Excel import/export chạy trên trình duyệt
+- GitHub Pages, PWA cho Android
 
 ## Chạy local
 ```bash
 npm install
+cp .env.example .env
 npm run dev
 ```
 
-Tạo `.env` từ `.env.example` nếu cần cấu hình Supabase. Không commit khóa bí mật hoặc file giao dịch cá nhân.
+## Xuất bản
+GitHub Actions build và deploy lên GitHub Pages tại `https://vodanhhp.github.io/MyFinance/`.
 
-
-## Lưu ý hiện trạng
-- Repository GitHub hiện ở chế độ công khai; chỉ chứa mã nguồn và danh mục mẫu, tuyệt đối không commit giao dịch cá nhân, file Excel, mật khẩu hoặc khóa Supabase.
-- Dữ liệu hiện được lưu cục bộ trong trình duyệt Android/desktop. Xóa dữ liệu trình duyệt có thể làm mất dữ liệu chưa sao lưu.
-- Bản nháp cấu trúc cơ sở dữ liệu: `docs/database-schema-draft.sql`. Chưa áp dụng vào dự án Supabase nào.
-- Cần kiểm thử build, import/export và xác minh số dư trước khi coi là bản phát hành chính thức.
+## Bảo mật
+- Frontend chỉ sử dụng Supabase Publishable Key; không sử dụng service-role/secret key.
+- RLS chỉ cho phép người dùng đã đăng nhập truy cập dữ liệu của chính họ.
+- Repository có thể công khai mã nguồn; không commit workbook, giao dịch cá nhân hoặc mật khẩu.
