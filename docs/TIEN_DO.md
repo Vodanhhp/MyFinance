@@ -76,3 +76,9 @@ Cập nhật lần cuối: 09/12/2026
 - Đã cập nhật `src/App.jsx`, `src/styles.css`; lưu mã nguồn function tại `supabase/functions/mf-stock-quotes/index.ts`.
 - Trạng thái xác minh: function đã deploy ACTIVE; chưa có lượt gọi API thực tế được xác nhận từ phiên này, cần kiểm tra sau khi GitHub Pages build/deploy xong và đăng nhập MyFinance. Không được kết luận giá thật đã hiển thị cho đến khi kiểm tra response ACB/VCB.
 - An toàn: chỉ thêm Edge Function có tiền tố `mf-`; không sửa Edge Function `lotolab-page-views`, không đụng các bảng/function khác của Loto Lab, không truy cập BAOTRI.
+
+
+## Cập nhật giao diện 10/12/2026
+- Đã chuyển Báo cáo khỏi thanh điều hướng dưới; thêm lối vào **Báo cáo tài chính** trong Cài đặt.
+- Khi mở Báo cáo, thanh điều hướng đánh dấu Cài đặt; có nút quay lại Cài đặt.
+- Thanh điều hướng còn 5 mục và chia đều chiều rộng màn hình điện thoại.
