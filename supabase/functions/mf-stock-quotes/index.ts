@@ -32,7 +32,7 @@ function parseToolPayload(result: any) {
   return result;
 }
 function normalizedKey(value: unknown) {
-  return String(value??"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  return String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 }
 function pickField(row: any, aliases: string[]) {
   if(!row||typeof row!=="object")return undefined;
@@ -50,7 +50,7 @@ function asRows(node: any): any[] {
       :row);
   }
   const symbol=pickField(node,["symbol","ticker","code","stockCode","ma","maChungKhoan"]);
-  const price=pickField(node,["price","lastPrice","last_price","matchPrice","match_price","last","close","matchedPrice","lastTradePrice","last_traded_price","trade_price","current_price","gia","giaKhong","giaKhop","giaKhopLenh","giaCuoi","lastMatchedPrice"]);
+  const price=pickField(node,["price","lastPrice","last_price","matchPrice","match_price","last","close","matchedPrice","lastTradePrice","last_traded_price","trade_price","current_price","gia","giaKhop","giaKhopLenh","giaCuoi","lastMatchedPrice"]);
   return [...(symbol&&price!==undefined?[node]:[]),...Object.values(node).flatMap(asRows)];
 }
 function normalizeQuotes(payload: any) {
