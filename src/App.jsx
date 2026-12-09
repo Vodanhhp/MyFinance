@@ -17,7 +17,7 @@ function classify(tx) {
   return amount < 0 ? "expense" : "income";
 }
 function normalizeRow(row, index) {
-  const rawCat = String(row["Danh Mục"] ?? row["Danh mục"] ?? row["category"] ?? "").trimEnd();
+  const rawCat = String(row["Danh Mục"] ?? row["Danh mục"] ?? row["category"] ?? "");
   const mapped = categoryFor(rawCat);
   const rawAmount = row["Số Tiền"] ?? row["Số tiền"] ?? row["amount"] ?? 0;
   const amount = typeof rawAmount === "number" ? rawAmount : Number(String(rawAmount).replace(/[^0-9.-]/g,"")) || 0;
