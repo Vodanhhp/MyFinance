@@ -186,3 +186,15 @@ body{font-size:16px}
 .market-watch-status strong{font-size:12px;color:#62dfa0}
 .market-watch-card>a{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#20352a;color:#6be0a4;text-decoration:none;font-size:18px;font-weight:800}
 .market-data-note{font-size:11px;line-height:1.65;color:#a0b1a8;margin:13px 3px}
+
+/* Live quote display for ACB / VCB */
+.stock-page-actions{display:flex;align-items:center;gap:8px}
+.stock-refresh{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.market-watch-quote{display:grid;justify-items:end;gap:5px;min-width:112px}
+.market-watch-quote strong{font-size:17px;font-weight:900;color:#f1f7f3;white-space:nowrap;font-variant-numeric:tabular-nums}
+.market-watch-quote span{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.market-watch-quote .stock-up{color:#48d597}
+.market-watch-quote .stock-down{color:#ff7777}
+.market-watch-quote .stock-flat{color:#aebbb4}
+.market-watch-quote .stock-no-price{font-size:12px;color:#a0b1a8;font-weight:600}
+@media(max-width:390px){.market-watch-card{padding:12px 10px;gap:8px}.market-ticker{width:44px;height:44px;flex-basis:44px}.market-watch-quote{min-width:95px}.market-watch-quote strong{font-size:15px}.stock-page-actions{gap:5px}.market-source-link{padding:8px}}
