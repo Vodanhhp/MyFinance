@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, BarChart3, Check, ChevronDown, CircleHelp, Cloud, Download, FileSpreadsheet, Filter, Home, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X, LogOut, LockKeyhole, Mail, LoaderCircle } from "lucide-react";
+import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, BarChart3, Check, ChevronDown, CircleHelp, Cloud, Download, Eye, EyeOff, FileSpreadsheet, Filter, Home, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X, LogOut, LockKeyhole, Mail, LoaderCircle } from "lucide-react";
 import { ACCOUNT_NAMES, CATEGORY_MAP, TRANSFER_GROUPS, categoryFor } from "./category-map";
 import { supabase, isSupabaseConfigured } from "./lib/supabase";
 
@@ -124,6 +124,7 @@ export default function App() {
   const [data,setData] = useState({transactions:[],accounts:ACCOUNT_NAMES});
   const [cloudReady,setCloudReady] = useState(false);
   const [accountOpeningBalances,setAccountOpeningBalances] = useState({});
+  const [showTotalBalance,setShowTotalBalance] = useState(false);
   const [cloudBusy,setCloudBusy] = useState(false);
   const [cloudMessage,setCloudMessage] = useState("");
   const [pinStatus,setPinStatus] = useState("checking");
@@ -208,6 +209,7 @@ export default function App() {
   const totals=useMemo(()=>transactions.reduce((a,t)=>{const kind=classify(t);if(kind==="income")a.income+=Math.abs(Number(t.amount)||0);if(kind==="expense")a.expense+=Math.abs(Number(t.amount)||0);if(kind==="transfer")a.transfer+=Math.abs(Number(t.amount)||0);return a;},{income:0,expense:0,transfer:0}),[transactions]);
   const reviewCount=transactions.filter(t=>t.reviewFlag||t.duplicateFlag||classify(t)==="review").length;
   const byWallet=useMemo(()=>(data.accounts||ACCOUNT_NAMES).map(name=>({name,net:(Number(accountOpeningBalances[name])||0)+transactions.filter(t=>t.wallet===name).reduce((s,t)=>s+(Number(t.amount)||0),0),opening:Number(accountOpeningBalances[name])||0,count:transactions.filter(t=>t.wallet===name).length})),[data,transactions,accountOpeningBalances]);
+  const totalAssets=useMemo(()=>byWallet.reduce((sum,w)=>sum+w.net,0),[byWallet]);
 
   const saveRows=async(rows,batchId=null)=>{
     const userId=session.user.id;
@@ -266,7 +268,7 @@ export default function App() {
     const preserved=transactions.map(t=>Object.keys(t.raw||{}).length?({...t.raw,"Danh Mục Chuẩn":t.category,"Nhóm Chuẩn":t.canonicalGroup,"Cờ trùng dữ liệu":t.duplicateFlag||"","Cờ rà soát danh mục":t.reviewFlag||""}):({"Thời Gian":t.date,"Số Tiền":t.amount,"Đơn Vị Tiền":t.currency||"VND","Ví":t.wallet,"Danh Mục":t.originalCategory||t.category,"Ghi Chú":t.note,"Danh Mục Chuẩn":t.category,"Nhóm Chuẩn":t.canonicalGroup,"Cờ trùng dữ liệu":t.duplicateFlag||"","Cờ rà soát danh mục":t.reviewFlag||""}));
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(preserved), "Giao dịch - giữ nguyên");XLSX.writeFile(wb,"MyFinance-sao-luu-"+new Date().toISOString().slice(0,10)+".xlsx");
   };
-  const signOut=async()=>{await supabase.auth.signOut();setCloudReady(false);setAccountOpeningBalances({});setData({transactions:[],accounts:ACCOUNT_NAMES});};
+  const signOut=async()=>{await supabase.auth.signOut();setCloudReady(false);setAccountOpeningBalances({});setShowTotalBalance(false);setData({transactions:[],accounts:ACCOUNT_NAMES});};
   const nav=[["home","Tổng quan",Home],["transactions","Giao dịch",ArrowLeftRight],["reports","Báo cáo",BarChart3],["wallets","Ví tiền",Wallet],["settings","Cài đặt",Settings]];
   const openImport=()=>setShowImport(true);
 
@@ -283,7 +285,7 @@ export default function App() {
       {cloudMessage&&<div className="notice-card"><Cloud size={20}/><div><b>Chưa kết nối được dữ liệu đám mây</b><p>{cloudMessage}</p></div></div>}
       {cloudBusy&&<div className="sync-strip"><LoaderCircle className="spin" size={15}/> Đang đồng bộ dữ liệu...</div>}
       {tab==="home"&&<><section className="welcome"><div><span className="eyebrow">TỔNG QUAN TÀI CHÍNH</span><h1>Xin chào!</h1><p>Theo dõi dòng tiền của bạn mỗi ngày.</p></div><div className="welcome-art"><Activity size={32}/></div></section>
-        <div className="balance-card"><div className="balance-head"><span>Tổng thu – chi đã ghi nhận</span><span className="secure"><ShieldCheck size={14}/> Đồng bộ riêng tư</span></div><strong>{money(totals.income-totals.expense)}</strong><div className="balance-foot"><span><ArrowDownLeft size={15}/> Thu {money(totals.income)}</span><span><ArrowUpRight size={15}/> Chi {money(totals.expense)}</span></div></div>
+        <div className="balance-card"><div className="balance-head"><span>Tổng tiền hiện có</span><span className="secure"><ShieldCheck size={14}/> Riêng tư</span></div><div className="balance-amount-row"><strong>{showTotalBalance?money(totalAssets):"******** ₫"}</strong><button type="button" className="balance-visibility" onClick={()=>setShowTotalBalance(v=>!v)} aria-label={showTotalBalance?"Ẩn tổng tiền":"Hiện tổng tiền"} title={showTotalBalance?"Ẩn tổng tiền":"Hiện tổng tiền"}>{showTotalBalance?<EyeOff size={21}/>:<Eye size={21}/>}</button></div><div className="balance-foot"><span><ArrowDownLeft size={15}/> Thu {money(totals.income)}</span><span><ArrowUpRight size={15}/> Chi {money(totals.expense)}</span></div></div>
         <div className="stats-grid"><Stat label="Tổng thu" value={money(totals.income)} icon={ArrowDownLeft} tone="green" sub="Theo giao dịch đã nhập"/><Stat label="Tổng chi" value={money(totals.expense)} icon={ArrowUpRight} tone="orange" sub="Theo giao dịch đã nhập"/></div>
         <div className="section-head"><h2>Thao tác nhanh</h2></div><div className="quick-grid"><button onClick={()=>setShowForm(true)}><span className="quick-icon green"><Plus/></span><b>Thêm giao dịch</b></button><button onClick={openImport}><span className="quick-icon blue"><Upload/></span><b>Nhập dữ liệu</b></button><button onClick={()=>setTab("reports")}><span className="quick-icon purple"><BarChart3/></span><b>Xem báo cáo</b></button></div>
         <div className="section-head"><h2>Giao dịch gần đây</h2><button className="text-btn" onClick={()=>setTab("transactions")}>Xem tất cả</button></div>
