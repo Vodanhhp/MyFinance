@@ -44,3 +44,5 @@
 .transaction-kind-switch button.active.income{background:#168044;color:#fff}
 .transaction-kind-switch button.active.expense{background:#d93636;color:#fff}
 .transaction-kind-switch button.active.loan{background:#414852;color:#fff}
+
+.wallet-brand-mark.vietin{background:#fff;border-radius:12px}.wallet-brand-mark.vietin svg{display:block;width:32px;height:32px}
