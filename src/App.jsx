@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as XLSX from "xlsx";
-import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, CalendarDays, ChartNoAxesCombined, Check, ChevronDown, CircleHelp, Cloud, Download, FileSpreadsheet, Filter, Home, Menu, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X } from "lucide-react";
+import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, CalendarDays, BarChart3, Check, ChevronDown, CircleHelp, Cloud, Download, FileSpreadsheet, Filter, Home, Menu, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X } from "lucide-react";
 import { ACCOUNT_NAMES, CATEGORY_MAP, TRANSFER_GROUPS, categoryFor } from "./category-map";
 
 const STORE = "myfinance247.v1";
@@ -81,7 +81,7 @@ export default function App() {
   };
   const exportData=()=>{
     const rows=transactions.map(t=>({Ngày:t.date,Số_tiền:t.amount,Ví:t.wallet,Danh_mục_gốc:t.originalCategory,Danh_mục_chuẩn:t.category,Nhóm:t.canonicalGroup,Ghi_chú:t.note,Cờ_trùng:t.duplicateFlag,Cờ_rà_soát:t.reviewFlag}));
-    const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),"Giao dịch"); XLSX.writeFile(wb,"MyFinance-sao-luu-"+new Date().toISOString().slice(0,10)+".xlsx");
+    const preserved=transactions.map(t=>({...t.raw,...{"Thời Gian":t.date,"Số Tiền":t.amount,"Đơn Vị Tiền":t.currency||"VND","Ví":t.wallet,"Danh Mục":t.originalCategory||t.category,"Ghi Chú":t.note,"Danh Mục Chuẩn":t.category,"Nhóm Chuẩn":t.canonicalGroup,"Cờ trùng dữ liệu":t.duplicateFlag||"","Cờ rà soát danh mục":t.reviewFlag||""}})); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(preserved),"Giao dịch - giữ nguyên"); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),"Báo cáo rút gọn"); XLSX.writeFile(wb,"MyFinance-sao-luu-"+new Date().toISOString().slice(0,10)+".xlsx");
   };
   const clearData=()=>{if(window.confirm("Xóa toàn bộ dữ liệu đang lưu trên thiết bị này? Hãy xuất bản sao trước. Hành động không thể hoàn tác.")){setData({transactions:[],accounts:ACCOUNT_NAMES});setToast("Đã xóa dữ liệu trên thiết bị.");}};
   const nav=[["home","Tổng quan",Home],["transactions","Giao dịch",ArrowLeftRight],["reports","Báo cáo",ChartNoAxesCombined],["wallets","Ví tiền",Wallet],["settings","Cài đặt",Settings]];
