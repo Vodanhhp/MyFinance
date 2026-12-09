@@ -54,3 +54,15 @@ Cập nhật lần cuối: 09/12/2026
 - Chỉ thay đổi CSS: `src/styles.css`; không sửa App.jsx, Supabase hay dữ liệu tài chính.
 - Commit: `d9fff11334ca68d143bf1fe17e002eeb675e3b92`.
 - Cần kiểm tra trực tiếp trên điện thoại sau khi GitHub Pages hoàn tất triển khai.
+
+
+## Cập nhật mục Chứng khoán – ACB và VCB
+- Đã bỏ hoàn toàn các mã FPT, HPG, VNM và dữ liệu giá minh họa.
+- Danh sách theo dõi chỉ còn ACB và VCB, đều niêm yết HOSE.
+- Mỗi mã có tên doanh nghiệp và liên kết mở bảng giá ACBS SMART.
+- Không hiển thị giá giả, phần trăm tăng giảm giả hoặc thời gian cập nhật giả.
+- Theo tài liệu ACBS SMART, người dùng chưa đăng nhập vẫn có thể tra cứu bảng giá và thông tin thị trường chung; chưa xác định được API công khai được ACBS cho phép để nhúng giá realtime trực tiếp vào MyFinance. <https://smart.acbs.com.vn/>
+- Muốn hiển thị giá realtime ngay trong MyFinance cần ACBS cung cấp API/luồng dữ liệu được cấp quyền hoặc một nhà cung cấp dữ liệu có giấy phép phù hợp. Không lấy dữ liệu bằng cách dò/ngược API nội bộ.
+- Chỉ sửa `src/App.jsx` và `src/styles.css`; không sửa Supabase, giao dịch hay dữ liệu tài chính.
+- Commit giao diện: `c30094ee2232870546ad35a8746cd1313a7f7f46` và `2a06ca0b65945dee30a0de86a6afefa7fe8551b9`.
+- Chưa xác nhận trạng thái build/deploy GitHub Pages.
