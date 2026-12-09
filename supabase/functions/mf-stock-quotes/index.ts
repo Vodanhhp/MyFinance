@@ -31,26 +31,39 @@ function parseToolPayload(result: any) {
   for (const part of (result?.content||[]).filter((x:any)=>x.type==="text"&&x.text)) { try { return JSON.parse(part.text); } catch { /* try next */ } }
   return result;
 }
+function normalizedKey(value: unknown) {
+  return String(value??"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+}
+function pickField(row: any, aliases: string[]) {
+  if(!row||typeof row!=="object")return undefined;
+  const wanted=new Set(aliases.map(normalizedKey));
+  for(const [key,value] of Object.entries(row))if(wanted.has(normalizedKey(key))&&value!==null&&value!==undefined&&value!=="")return value;
+  return undefined;
+}
 function asRows(node: any): any[] {
   if (!node) return [];
   if (Array.isArray(node)) return node.flatMap(asRows);
   if (typeof node !== "object") return [];
-  if (Array.isArray(node.rows)&&Array.isArray(node.columns)) return node.rows.map((row:any)=>Array.isArray(row)?Object.fromEntries(node.columns.map((col:any,i:number)=>[typeof col==="string"?col:(col?.name||col?.key||String(i)),row[i]])):row);
-  const symbol=String(node.symbol||node.ticker||node.code||node.stockCode||"").toUpperCase();
-  const price=node.price??node.lastPrice??node.last_price??node.matchPrice??node.match_price??node.last??node.close??node.matchedPrice;
+  if (Array.isArray(node.rows)&&Array.isArray(node.columns)) {
+    return node.rows.map((row:any)=>Array.isArray(row)
+      ?Object.fromEntries(node.columns.map((col:any,i:number)=>[typeof col==="string"?col:(col?.key||col?.name||col?.field||col?.id||col?.label||col?.title||String(i)),row[i]]))
+      :row);
+  }
+  const symbol=pickField(node,["symbol","ticker","code","stockCode","ma","maChungKhoan"]);
+  const price=pickField(node,["price","lastPrice","last_price","matchPrice","match_price","last","close","matchedPrice","lastTradePrice","last_traded_price","trade_price","current_price","gia","giaKhong","giaKhop","giaKhopLenh","giaCuoi","lastMatchedPrice"]);
   return [...(symbol&&price!==undefined?[node]:[]),...Object.values(node).flatMap(asRows)];
 }
 function normalizeQuotes(payload: any) {
   const output: Record<string,any>={};
   for (const row of asRows(payload)) {
-    const symbol=String(row.symbol||row.ticker||row.code||row.stockCode||"").toUpperCase();
+    const symbol=String(pickField(row,["symbol","ticker","code","stockCode","ma","maChungKhoan"])||"").trim().toUpperCase();
     if(symbol!=="ACB"&&symbol!=="VCB")continue;
-    const rawPrice=row.price??row.lastPrice??row.last_price??row.matchPrice??row.match_price??row.last??row.close??row.matchedPrice;
+    const rawPrice=pickField(row,["price","lastPrice","last_price","matchPrice","match_price","last","close","matchedPrice","lastTradePrice","last_traded_price","trade_price","current_price","gia","giaKhop","giaKhopLenh","giaCuoi","lastMatchedPrice"]);
     const price=Number(String(rawPrice??"").replace(/,/g,""));
     if(!Number.isFinite(price)||price<=0)continue;
-    const rawPct=row.changePercent??row.change_percent??row.percentChange??row.pctChange??row.changePct??row.perChange;
-    const rawTime=row.updatedAt??row.updated_at??row.time??row.timestamp??row.tradingTime??row.trading_date??row.date;
-    output[symbol]={symbol,price,change:row.change??row.priceChange??row.change_value??null,changePercent:rawPct??null,volume:row.volume??row.totalVolume??row.total_volume??row.matchVolume??null,updatedAt:rawTime?String(rawTime):null,session:row.session??row.marketSession??null};
+    const rawPct=pickField(row,["changePercent","change_percent","percentChange","pctChange","changePct","perChange","change_pct","pct","thayDoiPct","phanTramThayDoi"]);
+    const rawTime=pickField(row,["updatedAt","updated_at","time","timestamp","tradingTime","trading_date","date","asOf","as_of","thoigian","thoigianCapNhat"]);
+    output[symbol]={symbol,price,change:pickField(row,["change","priceChange","change_value","changeValue","thayDoi"])??null,changePercent:rawPct??null,volume:pickField(row,["volume","totalVolume","total_volume","matchVolume","matchedVolume","khoiLuong"])??null,updatedAt:rawTime?String(rawTime):null,session:pickField(row,["session","marketSession"])??null};
   }
   return output;
 }
@@ -77,7 +90,7 @@ Deno.serve(async(req:Request)=>{
     const called=await mcpPost({jsonrpc:"2.0",id:3,method:"tools/call",params:{name:"get_quotes",arguments:args}},sessionId);
     if(called.parsed?.error)throw new Error(called.parsed.error.message||"Không lấy được giá từ Algolab.");
     const payload=parseToolPayload(called.parsed?.result),quotes=normalizeQuotes(payload);
-    return new Response(JSON.stringify({source:"Algolab MCP Free",fetchedAt:new Date().toISOString(),quotes,missing:["ACB","VCB"].filter(symbol=>!quotes[symbol]),providerData:Object.keys(quotes).length?undefined:payload}),{status:200,headers});
+    return new Response(JSON.stringify({source:"Algolab MCP Free",fetchedAt:new Date().toISOString(),asOf:payload?.meta?.as_of||payload?.meta?.updated_at||payload?.as_of||null,quotes,missing:["ACB","VCB"].filter(symbol=>!quotes[symbol])}),{status:200,headers});
   }catch(error){
     const message=error instanceof Error?error.message:"Lỗi kết nối nguồn dữ liệu chứng khoán.";
     return new Response(JSON.stringify({error:message,source:"Algolab MCP Free",fetchedAt:new Date().toISOString()}),{status:502,headers});
