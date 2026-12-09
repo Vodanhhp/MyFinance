@@ -10,10 +10,11 @@ const keyId = () => globalThis.crypto?.randomUUID?.() || String(Date.now()) + Ma
 const readStored = () => { try { return JSON.parse(localStorage.getItem(STORE)) || { transactions: [], accounts: ACCOUNT_NAMES }; } catch { return { transactions: [], accounts: ACCOUNT_NAMES }; } };
 function classify(tx) {
   const group = tx.canonicalGroup || categoryFor(tx.originalCategory || tx.category).group;
-  if (TRANSFER_GROUPS.includes(group) || group.includes("điều chuyển")) return "transfer";
-  const amount = Number(tx.amount)||0;
-  if (group === "Thu nhập" || group === "Kinh doanh và bán hàng" || (amount > 0 && group !== "Cần rà soát")) return "income";
   if (group === "Điều chỉnh – không tính thu chi") return "adjustment";
+  if (TRANSFER_GROUPS.includes(group) || group.includes("điều chuyển") || group.includes("Cho vay") || group.includes("Vay và trả nợ") || tx.category === "Giao dịch chứng khoán") return "transfer";
+  if (group === "Cần rà soát" || group === "Đầu tư và tài chính – cần đối chiếu") return "review";
+  const amount = Number(tx.amount)||0;
+  if (group === "Thu nhập" || group === "Kinh doanh và bán hàng" || amount > 0) return "income";
   return amount < 0 ? "expense" : "income";
 }
 function normalizeRow(row, index) {
