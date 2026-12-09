@@ -12,7 +12,7 @@
 ## Công nghệ
 - React + Vite
 - Local-first storage ở giai đoạn khởi tạo
-- Supabase adapter/schema được chuẩn bị cho đồng bộ đa thiết bị sau khi cấu hình dự án riêng
+- Supabase client và bản nháp schema/RLS được chuẩn bị; đồng bộ đa thiết bị chưa bật
 
 ## Chạy local
 ```bash
@@ -21,3 +21,10 @@ npm run dev
 ```
 
 Tạo `.env` từ `.env.example` nếu cần cấu hình Supabase. Không commit khóa bí mật hoặc file giao dịch cá nhân.
+
+
+## Lưu ý hiện trạng
+- Repository GitHub hiện ở chế độ công khai; chỉ chứa mã nguồn và danh mục mẫu, tuyệt đối không commit giao dịch cá nhân, file Excel, mật khẩu hoặc khóa Supabase.
+- Dữ liệu hiện được lưu cục bộ trong trình duyệt Android/desktop. Xóa dữ liệu trình duyệt có thể làm mất dữ liệu chưa sao lưu.
+- Bản nháp cấu trúc cơ sở dữ liệu: `docs/database-schema-draft.sql`. Chưa áp dụng vào dự án Supabase nào.
+- Cần kiểm thử build, import/export và xác minh số dư trước khi coi là bản phát hành chính thức.
