@@ -161,7 +161,7 @@ export default function App() {
   const importFile=async file=>{
     if(!file)return;
     try{
-      const XLSX=await import("xlsx");const buf=await file.arrayBuffer();const wb=XLSX.read(buf,{type:"array",cellDates:true});
+      const XLSX=await import("xlsx");const buf=await file.arrayBuffer();const wb=XLSX.read(buf,{type:"array",cellDates:true,cellFormula:false,cellHTML:false});
       const sheetName=wb.SheetNames.find(n=>n==="Giao dịch - giữ nguyên")||wb.SheetNames[0];
       const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{defval:"",raw:true});
       const imported=rows.map(normalizeRow);
