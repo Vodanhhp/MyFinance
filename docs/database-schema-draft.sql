@@ -78,3 +78,9 @@ create policy "categories_owner_read" on public.finance_categories for select to
 create policy "categories_owner_write" on public.finance_categories for all to authenticated using ((select auth.uid()) = user_id and user_id is not null) with check ((select auth.uid()) = user_id and user_id is not null);
 create policy "transactions_owner_all" on public.finance_transactions for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 create policy "import_batches_owner_all" on public.finance_import_batches for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- Supabase Data API grants; RLS policies above restrict rows to the signed-in owner.
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.finance_accounts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.finance_categories TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.finance_transactions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.finance_import_batches TO authenticated;
