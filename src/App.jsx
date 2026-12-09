@@ -180,7 +180,8 @@ export default function App() {
     finally{setCloudBusy(false);}
   };
 
-  const exportData=async()=>{\n    const XLSX=await import("xlsx");
+  const exportData=async()=>{
+    const XLSX=await import("xlsx");
     const preserved=transactions.map(t=>Object.keys(t.raw||{}).length?({...t.raw,"Danh Mục Chuẩn":t.category,"Nhóm Chuẩn":t.canonicalGroup,"Cờ trùng dữ liệu":t.duplicateFlag||"","Cờ rà soát danh mục":t.reviewFlag||""}):({"Thời Gian":t.date,"Số Tiền":t.amount,"Đơn Vị Tiền":t.currency||"VND","Ví":t.wallet,"Danh Mục":t.originalCategory||t.category,"Ghi Chú":t.note,"Danh Mục Chuẩn":t.category,"Nhóm Chuẩn":t.canonicalGroup,"Cờ trùng dữ liệu":t.duplicateFlag||"","Cờ rà soát danh mục":t.reviewFlag||""}));
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(preserved), "Giao dịch - giữ nguyên");XLSX.writeFile(wb,"MyFinance-sao-luu-"+new Date().toISOString().slice(0,10)+".xlsx");
   };
