@@ -34,3 +34,13 @@
 .wallet-kind-mark.cash{background:#e6f6ed;color:#16804a}
 .wallet-kind-mark.bank{background:#e8f3f8;color:#28718e}
 .wallet-kind-mark.other{background:#eef1f5;color:#64748b}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.topbar-sync{display:flex;align-items:center;gap:5px;color:#16804a;font-size:10px;font-weight:700;white-space:nowrap;padding:7px 9px;border-radius:999px;background:#eaf6ee}
+.topbar-sync.is-warning{color:#a96812;background:#fff4df}
+.transaction-kind-switch{gap:5px;background:#eef1ef;padding:5px}
+.transaction-kind-switch button{font-weight:800;font-size:12px;color:#fff;opacity:.78;transition:opacity .15s,filter .15s}
+.transaction-kind-switch button.active{opacity:1;box-shadow:0 2px 6px #14291b22}
+.transaction-kind-switch button.active.income{background:#168044;color:#fff}
+.transaction-kind-switch button.active.expense{background:#d93636;color:#fff}
+.transaction-kind-switch button.active.loan{background:#414852;color:#fff}
