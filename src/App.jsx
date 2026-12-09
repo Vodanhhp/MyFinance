@@ -7,6 +7,23 @@ const money = n => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).
 const dateLabel = d => { if(!d) return "—"; const x = new Date(d); return Number.isNaN(+x) ? String(d) : x.toLocaleDateString("vi-VN"); };
 const keyId = () => globalThis.crypto?.randomUUID?.() || String(Date.now()) + Math.random().toString(16).slice(2);
 const cacheKey = userId => `myfinance247.v2.${userId}`;
+const pinStorageKey = userId => `myfinance247.pin.v1.${userId}`;
+const bytesToBase64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+async function derivePin(pin, salt, iterations = 150000) {
+  if (!globalThis.crypto?.subtle) throw new Error("Thiết bị cần kết nối HTTPS để tạo mã PIN an toàn.");
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations,hash:"SHA-256"}, key, 256);
+  return bytesToBase64(bits);
+}
+async function createPinRecord(pin) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return {salt:bytesToBase64(salt),hash:await derivePin(pin,salt),iterations:150000};
+}
+async function checkPin(pin, record) {
+  const salt = Uint8Array.from(atob(record.salt), c => c.charCodeAt(0));
+  return (await derivePin(pin,salt,record.iterations)) === record.hash;
+}
+
 const readCache = userId => { try { return JSON.parse(localStorage.getItem(cacheKey(userId))) || { transactions: [], accounts: ACCOUNT_NAMES }; } catch { return { transactions: [], accounts: ACCOUNT_NAMES }; } };
 function classify(tx) {
   const group = tx.canonicalGroup || categoryFor(tx.originalCategory || tx.category).group;
@@ -48,6 +65,36 @@ function normalizeRow(row, index) {
 function Stat({ label, value, icon: Icon, tone, sub }) { return <div className="stat-card"><div className="stat-top"><span>{label}</span><span className={"stat-icon "+tone}><Icon size={18}/></span></div><strong>{value}</strong>{sub && <small>{sub}</small>}</div>; }
 function Empty({title,desc,action}) { return <div className="empty"><div className="empty-icon"><FileSpreadsheet size={25}/></div><b>{title}</b><p>{desc}</p>{action}</div>; }
 
+function PinGate({mode,onSubmit,onCancel,error,busy}) {
+  const [currentPin,setCurrentPin]=useState("");
+  const [newPin,setNewPin]=useState("");
+  const [confirmPin,setConfirmPin]=useState("");
+  const setup=mode==="setup", change=mode==="change";
+  const submit=async e=>{
+    e.preventDefault();
+    if(!setup && !/^\\d{4,6}$/.test(currentPin)){return;}
+    if(setup||change){
+      if(!/^\\d{4,6}$/.test(newPin)){return;}
+      if(newPin!==confirmPin){return;}
+    }
+    await onSubmit({currentPin,newPin});
+  };
+  return <div className="auth-shell"><div className="auth-card pin-card">
+    <div className="brand auth-brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Khóa riêng trên thiết bị này</small></div></div>
+    <div className="auth-symbol"><LockKeyhole size={25}/></div>
+    <h1>{setup?"Tạo mã PIN":change?"Đổi mã PIN":"Mở khóa MyFinance"}</h1>
+    <p className="auth-intro">{setup?"Tạo mã PIN từ 4–6 chữ số. Những lần mở ứng dụng trên thiết bị này sẽ yêu cầu mã PIN.":change?"Nhập mã PIN hiện tại rồi tạo mã mới.":"Phiên đăng nhập vẫn được bảo lưu. Nhập mã PIN để tiếp tục."}</p>
+    <form onSubmit={submit}>
+      {!setup&&<label>{change?"Mã PIN hiện tại":"Mã PIN"}<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={currentPin} onChange={e=>setCurrentPin(e.target.value.replace(/\\D/g,""))} placeholder="4–6 chữ số" required/></div></label>}
+      {(setup||change)&&<><label>{change?"Mã PIN mới":"Tạo mã PIN"}<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={newPin} onChange={e=>setNewPin(e.target.value.replace(/\\D/g,""))} placeholder="4–6 chữ số" required/></div></label><label>Nhập lại mã PIN<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={confirmPin} onChange={e=>setConfirmPin(e.target.value.replace(/\\D/g,""))} placeholder="Nhập lại mã PIN" required/></div></label></>}
+      {error&&<div className="auth-message">{error}</div>}
+      <button className="primary-btn full" disabled={busy}>{busy?<LoaderCircle className="spin"/>:null}{setup?"Lưu mã PIN":change?"Đổi mã PIN":"Mở khóa"}</button>
+      {change&&<button type="button" className="auth-switch" onClick={onCancel}>Hủy</button>}
+    </form>
+    <small className="auth-foot">Mã PIN được băm bằng PBKDF2 và lưu cục bộ trên thiết bị; không thay thế mật khẩu tài khoản.</small>
+  </div></div>;
+}
+
 function AuthScreen() {
   const [mode,setMode] = useState("login");
   const [email,setEmail] = useState("");
@@ -78,6 +125,9 @@ export default function App() {
   const [cloudReady,setCloudReady] = useState(false);
   const [cloudBusy,setCloudBusy] = useState(false);
   const [cloudMessage,setCloudMessage] = useState("");
+  const [pinStatus,setPinStatus] = useState("checking");
+  const [pinError,setPinError] = useState("");
+  const [pinBusy,setPinBusy] = useState(false);
   const [tab,setTab] = useState("home");
   const [query,setQuery] = useState("");
   const [period,setPeriod] = useState("all");
@@ -95,6 +145,32 @@ export default function App() {
     const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);});
     return ()=>{alive=false;subscription.unsubscribe();};
   },[]);
+
+  useEffect(()=>{
+    if(!session?.user?.id){setPinStatus("checking");return;}
+    try { setPinStatus(localStorage.getItem(pinStorageKey(session.user.id)) ? "locked" : "setup"); }
+    catch { setPinStatus("setup"); }
+    setPinError("");
+  },[session?.user?.id]);
+
+  const submitPin=async({currentPin,newPin})=>{
+    setPinBusy(true);setPinError("");
+    try{
+      const key=pinStorageKey(session.user.id);
+      const saved=localStorage.getItem(key);
+      if(pinStatus==="locked"||pinStatus==="change"){
+        if(!saved) throw new Error("Chưa có mã PIN trên thiết bị này.");
+        const valid=await checkPin(currentPin,JSON.parse(saved));
+        if(!valid) throw new Error("Mã PIN chưa đúng. Vui lòng thử lại.");
+      }
+      if(pinStatus==="setup"||pinStatus==="change"){
+        if(!/^\\d{4,6}$/.test(newPin)) throw new Error("Mã PIN phải gồm 4–6 chữ số.");
+        localStorage.setItem(key,JSON.stringify(await createPinRecord(newPin)));
+      }
+      setPinStatus("unlocked");
+    }catch(e){setPinError(e.message||"Không xử lý được mã PIN.");}
+    finally{setPinBusy(false);}
+  };
 
   useEffect(()=>{
     let alive=true;
@@ -196,6 +272,8 @@ export default function App() {
   if(!authChecked)return <div className="auth-shell"><LoaderCircle className="spin"/></div>;
   if(!session)return <AuthScreen/>;
   if(!cloudReady)return <div className="auth-shell"><div className="sync-strip"><LoaderCircle className="spin" size={16}/> Đang tải dữ liệu riêng của bạn...</div></div>;
+  if(pinStatus==="checking")return <div className="auth-shell"><LoaderCircle className="spin"/></div>;
+  if(pinStatus!=="unlocked")return <PinGate mode={pinStatus} onSubmit={submitPin} onCancel={()=>setPinStatus("unlocked")} error={pinError} busy={pinBusy}/>;
 
   return <div className="app-shell">
     <header className="topbar"><div className="brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Đồng bộ an toàn · {session.user.email}</small></div></div><button className="icon-btn" aria-label="Đăng xuất" onClick={signOut}><LogOut size={19}/></button></header>
@@ -212,7 +290,7 @@ export default function App() {
       {tab==="transactions"&&<><div className="page-title"><div><span className="eyebrow">SỔ GIAO DỊCH</span><h1>Giao dịch</h1></div><button className="round-primary" onClick={()=>setShowForm(true)}><Plus/></button></div><div className="searchbar"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Tìm nội dung, danh mục, ví..."/><Filter size={17}/></div><div className="chips">{[["all","Tất cả"],["month","Tháng này"],["year","Năm nay"]].map(([v,l])=><button key={v} className={period===v?"active":""} onClick={()=>setPeriod(v)}>{l}</button>)}</div><div className="list-summary"><span>{visible.length.toLocaleString("vi-VN")} giao dịch</span><span>Tổng cộng: {money(visible.reduce((s,t)=>s+(Number(t.amount)||0),0))}</span></div>{visible.length?<div className="tx-list">{visible.map(t=><TransactionRow key={t.id} t={t}/>)}</div>:<Empty title="Không tìm thấy giao dịch" desc="Thử thay đổi bộ lọc hoặc nhập dữ liệu từ Excel."/>}</>}
       {tab==="reports"&&<><div className="page-title"><div><span className="eyebrow">PHÂN TÍCH DÒNG TIỀN</span><h1>Báo cáo</h1></div></div><div className="report-card"><h3>Dòng tiền đã ghi nhận</h3><div className="report-total">{money(totals.income-totals.expense)}</div><div className="bar-row"><span>Thu nhập</span><div className="bar"><i style={{width:(totals.income+totals.expense?totals.income/(totals.income+totals.expense)*100:0)+"%"}}/></div><b>{money(totals.income)}</b></div><div className="bar-row"><span>Chi tiêu</span><div className="bar expense"><i style={{width:(totals.income+totals.expense?totals.expense/(totals.income+totals.expense)*100:0)+"%"}}/></div><b>{money(totals.expense)}</b></div><p className="muted-note">Không tính chuyển ví, gửi/rút tiết kiệm và điều chỉnh vào thu – chi.</p></div><div className="section-head"><h2>Danh mục cần rà soát</h2><span className="count-pill">{reviewCount}</span></div><div className="notice-card"><CircleHelp size={19}/><div><b>Kiểm tra trước khi chốt báo cáo</b><p>Các khoản chuyển tiền, nạp/rút, góp họ, lãi nhập vốn và giao dịch chưa phân loại cần được xác minh.</p></div></div><div className="section-head"><h2>Phân bổ theo danh mục</h2></div><div className="category-list">{Object.entries(transactions.reduce((a,t)=>{if(classify(t)==="expense")a[t.category]=(a[t.category]||0)+Math.abs(t.amount);return a;},{})).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([name,val])=><div className="category-row" key={name}><span>{name}</span><b>{money(val)}</b></div>)}</div></>}
       {tab==="wallets"&&<><div className="page-title"><div><span className="eyebrow">TÀI KHOẢN CỦA BẠN</span><h1>Ví tiền</h1></div></div><div className="notice-card"><Wallet size={20}/><div><b>Biến động theo dữ liệu đã nhập</b><p>Số dưới đây là tổng phát sinh ròng, không phải số dư ngân hàng hiện tại.</p></div></div>{byWallet.map(w=><div className="wallet-card" key={w.name}><div className="wallet-logo"><Wallet/></div><div className="wallet-info"><b>{w.name}</b><small>{w.count} giao dịch</small></div><strong className={w.net<0?"negative":""}>{money(w.net)}</strong></div>)}</>}
-      {tab==="settings"&&<><div className="page-title"><div><span className="eyebrow">QUẢN LÝ ỨNG DỤNG</span><h1>Cài đặt</h1></div></div><div className="settings-card"><div className="settings-icon"><Smartphone/></div><div><b>Ưu tiên Android</b><p>Giao diện tối ưu cho màn hình điện thoại, có thể thêm vào màn hình chính.</p></div></div><div className="section-head"><h2>Dữ liệu và sao lưu</h2></div><button className="setting-row" onClick={openImport}><Upload/><span><b>Nhập dữ liệu Excel</b><small>Đọc và đồng bộ lên tài khoản riêng</small></span><ChevronDown className="chevron"/></button><button className="setting-row" onClick={exportData}><Download/><span><b>Xuất bản sao Excel</b><small>Tải giao dịch gốc và danh mục chuẩn</small></span><ChevronDown className="chevron"/></button><div className="section-head"><h2>Danh mục chuẩn hóa</h2></div><div className="info-card"><b>{CATEGORY_MAP.length} danh mục gốc</b><p>Giữ nguyên danh mục gốc, bổ sung tên chuẩn và nhóm chuẩn. Không tự xóa giao dịch trùng.</p></div><div className="section-head"><h2>Tài khoản và bảo mật</h2></div><div className="notice-card"><ShieldCheck size={20}/><div><b>{session.user.email}</b><p>Dữ liệu được phân quyền theo tài khoản đăng nhập. Mỗi người chỉ truy cập giao dịch của chính mình.</p></div></div><button className="danger-row" onClick={signOut}><LogOut/><span><b>Đăng xuất</b><small>Đóng phiên làm việc trên thiết bị này</small></span></button></>}
+      {tab==="settings"&&<><div className="page-title"><div><span className="eyebrow">QUẢN LÝ ỨNG DỤNG</span><h1>Cài đặt</h1></div></div><div className="settings-card"><div className="settings-icon"><Smartphone/></div><div><b>Ưu tiên Android</b><p>Giao diện tối ưu cho màn hình điện thoại, có thể thêm vào màn hình chính.</p></div></div><div className="section-head"><h2>Dữ liệu và sao lưu</h2></div><button className="setting-row" onClick={openImport}><Upload/><span><b>Nhập dữ liệu Excel</b><small>Đọc và đồng bộ lên tài khoản riêng</small></span><ChevronDown className="chevron"/></button><button className="setting-row" onClick={exportData}><Download/><span><b>Xuất bản sao Excel</b><small>Tải giao dịch gốc và danh mục chuẩn</small></span><ChevronDown className="chevron"/></button><div className="section-head"><h2>Danh mục chuẩn hóa</h2></div><div className="info-card"><b>{CATEGORY_MAP.length} danh mục gốc</b><p>Giữ nguyên danh mục gốc, bổ sung tên chuẩn và nhóm chuẩn. Không tự xóa giao dịch trùng.</p></div><div className="section-head"><h2>Tài khoản và bảo mật</h2></div><button className="setting-row" onClick={()=>{setPinError("");setPinStatus("change");}}><LockKeyhole/><span><b>Đổi mã PIN thiết bị</b><small>Mã khóa 4–6 chữ số, chỉ lưu trên thiết bị này</small></span><ChevronDown className="chevron"/></button><div className="notice-card"><ShieldCheck size={20}/><div><b>{session.user.email}</b><p>Dữ liệu được phân quyền theo tài khoản đăng nhập. Mỗi người chỉ truy cập giao dịch của chính mình.</p></div></div><button className="danger-row" onClick={signOut}><LogOut/><span><b>Đăng xuất</b><small>Đóng phiên làm việc trên thiết bị này</small></span></button></>}
     </main>
     <nav className="bottom-nav">{nav.map(([id,label,Icon])=><button key={id} className={tab===id?"selected":""} onClick={()=>{setTab(id);setQuery("");}}><Icon size={21}/><span>{label}</span></button>)}</nav>
     {showForm&&<div className="modal-backdrop" onClick={()=>setShowForm(false)}><div className="modal-sheet" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">GHI NHẬN MỚI</span><h2>Thêm giao dịch</h2></div><button className="icon-btn" onClick={()=>setShowForm(false)}><X/></button></div><div className="kind-switch"><button className={form.kind==="expense"?"active expense":""} onClick={()=>setForm(f=>({...f,kind:"expense"}))}>Khoản chi</button><button className={form.kind==="income"?"active income":""} onClick={()=>setForm(f=>({...f,kind:"income"}))}>Khoản thu</button></div><label>Ngày giao dịch<input type="date" value={form.date} onChange={e=>setForm(f=>({...f,date:e.target.value}))}/></label><label>Số tiền (VND)<input type="number" inputMode="numeric" placeholder="Ví dụ: 150000" value={form.amount} onChange={e=>setForm(f=>({...f,amount:e.target.value}))}/></label><label>Ví / tài khoản<select value={form.wallet} onChange={e=>setForm(f=>({...f,wallet:e.target.value}))}>{(data.accounts||ACCOUNT_NAMES).map(x=><option key={x}>{x}</option>)}</select></label><label>Danh mục<select value={form.category} onChange={e=>setForm(f=>({...f,category:e.target.value}))}>{[...new Set(CATEGORY_MAP.map(x=>x.canonical))].map(x=><option key={x}>{x}</option>)}</select></label><label>Ghi chú<input placeholder="Nội dung giao dịch..." value={form.note} onChange={e=>setForm(f=>({...f,note:e.target.value}))}/></label><button className="primary-btn full" disabled={cloudBusy} onClick={addTx}><Check size={18}/> Lưu giao dịch</button></div></div>}
