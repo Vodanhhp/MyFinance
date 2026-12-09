@@ -44,3 +44,13 @@ Cập nhật lần cuối: 09/12/2026
 - Không tải file Excel tài chính riêng tư lên GitHub công khai.
 - Không đưa mật khẩu ACBS vào MyFinance.
 - Không chỉnh sửa dữ liệu tài chính gốc chỉ để phục vụ màn hình theo dõi giá cổ phiếu.
+
+
+## Cập nhật giao diện 10/12/2026
+- Đã chuyển giao diện ứng dụng và màn hình đăng nhập sang tông tối (dark mode).
+- Tăng cỡ chữ ở tiêu đề, số dư, số liệu, nút bấm, danh sách, biểu mẫu và thanh điều hướng để dễ đọc hơn trên điện thoại.
+- Giảm chữ phụ không cần thiết: ẩn dòng phụ dưới logo, dòng chào phụ, nhãn trang dạng eyebrow và chân trang.
+- Giữ nguyên màu xanh cho tổng tài sản/thu nhập, màu đỏ cho chi và các trạng thái tăng giảm; giữ nguyên chức năng và dữ liệu.
+- Chỉ thay đổi CSS: `src/styles.css`; không sửa App.jsx, Supabase hay dữ liệu tài chính.
+- Commit: `d9fff11334ca68d143bf1fe17e002eeb675e3b92`.
+- Cần kiểm tra trực tiếp trên điện thoại sau khi GitHub Pages hoàn tất triển khai.
