@@ -193,3 +193,5 @@ body{font-size:16px}
 .market-subtitle{display:block;margin-top:5px;color:#a0b1a8;font-size:11px}
 .market-data-note{font-size:11px;line-height:1.65;color:#a0b1a8;margin:13px 3px}
 .market-data-error{color:#ffb0a8}
+
+@media(max-width:420px){.market-watch-card{gap:7px;padding:12px}.market-ticker{width:42px;height:42px;flex-basis:42px}.market-quote-price{font-size:17px}.market-quote-time{font-size:9px}}
