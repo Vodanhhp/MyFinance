@@ -80,7 +80,7 @@ export async function syncReminderNotifications(userId, reminders) {
         schedule: { at, allowWhileIdle: true },
         channelId: CHANNEL_ID,
         sound: "default",
-        smallIcon: "ic_launcher",
+        smallIcon: "ic_stat_myfinance",
         extra: { reminderId: item.id },
       };
     }).filter(Boolean);
