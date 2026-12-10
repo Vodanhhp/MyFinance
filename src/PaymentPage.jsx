@@ -198,7 +198,14 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         : current);
       setLookup({ status: "verified", message: "Đã tra cứu được tên chủ tài khoản." });
     } catch (e) {
-      setLookup({ status: "error", message: e?.message || "Chưa tra cứu được tên chủ tài khoản. Bạn vẫn có thể kiểm tra thông tin trong ứng dụng ngân hàng." });
+      let detail = e?.message || "";
+      try {
+        if (e?.context && typeof e.context.json === "function") {
+          const payload = await e.context.json();
+          if (payload?.error) detail = String(payload.error);
+        }
+      } catch {}
+      setLookup({ status: "error", message: detail || "Chưa tra cứu được tên chủ tài khoản. Bạn vẫn có thể kiểm tra thông tin trong ứng dụng ngân hàng." });
     }
   }
   function acceptRaw(raw) {
@@ -331,6 +338,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         <div className="payment-recipient"><span>{qr.verifiedName ? "Tên chủ tài khoản đã tra cứu" : "Tên hiển thị trong mã QR (chưa xác minh)"}</span><strong>{qr.name || "Mã QR không cung cấp tên hiển thị"}</strong></div>
         <div className={"payment-detail-row payment-lookup-status " + (lookup.status === "verified" ? "is-verified" : "")}><span>Tra cứu ngân hàng</span><b>{lookup.status === "loading" ? "Đang tra cứu..." : lookup.status === "verified" ? "Đã xác minh tên" : lookup.status === "unverified" ? "Chưa tra cứu được" : lookup.status === "error" ? "Lỗi tra cứu" : "Chưa tra cứu"}</b></div>
         {lookup.message && <small className="payment-disclaimer">{lookup.message}</small>}
+        {(lookup.status === "error" || lookup.status === "unverified") && <button className="payment-secondary-btn full" onClick={() => void lookupAccount(qr)} disabled={lookup.status === "loading"}><RefreshCw size={16}/> Thử tra cứu lại tên</button>}
         <div className="payment-detail-row"><span>Mã ngân hàng (BIN)</span><b>{qr.bankBin || "—"}</b></div>
         <div className="payment-detail-row"><span>Số tài khoản / định danh</span><b>{qr.account}</b></div>
         {qr.serviceCode && <div className="payment-detail-row"><span>Dịch vụ NAPAS</span><b>{qr.serviceCode}</b></div>}
