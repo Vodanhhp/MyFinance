@@ -317,3 +317,11 @@ body{font-size:16px}
 .due-alert-actions button{flex:1;min-height:43px;border-radius:12px;font-size:12px;font-weight:750}
 .due-alert-secondary{border:1px solid #587563;background:#20372a;color:#e3f4e8}
 .due-alert-primary{border:0;background:#24a45d;color:white}
+
+
+/* Native ML Kit scanner camera preview is rendered behind the WebView. */
+body.barcode-scanner-active{visibility:hidden!important;background:transparent!important}
+body.barcode-scanner-active .barcode-scanner-modal{visibility:visible!important;position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:16px!important;padding:calc(env(safe-area-inset-top) + 24px) 18px calc(env(safe-area-inset-bottom) + 24px)!important;background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;pointer-events:auto!important}
+body.barcode-scanner-active .barcode-scanner-modal .payment-camera-heading{padding:14px;background:rgba(5,15,10,.78);border:1px solid #4ce29b;border-radius:14px}
+body.barcode-scanner-active .barcode-scanner-modal .native-scanner-hint{margin:auto 0;padding:14px 16px;text-align:center;color:#f0fff6;background:rgba(5,15,10,.78);border:1px solid #4ce29b;border-radius:14px;font-size:14px;line-height:1.5}
+body.barcode-scanner-active .barcode-scanner-modal .payment-secondary-btn{background:rgba(8,24,15,.92);border-color:#4ce29b}
