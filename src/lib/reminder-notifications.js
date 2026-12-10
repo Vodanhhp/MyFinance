@@ -4,6 +4,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 const OFFSET_KEY = userId => `myfinance247.reminder-offsets.v1.${userId}`;
 const PERMISSION_KEY = userId => `myfinance247.notifications-prompted.v1.${userId}`;
 const EXACT_PERMISSION_KEY = userId => `myfinance247.exact-alarm-prompted.v1.${userId}`;
+const SCHEDULED_IDS_KEY = userId => `myfinance247.scheduled-reminder-ids.v1.${userId}`;
 const CHANNEL_ID = "myfinance-reminders";
 
 export function getReminderOffset(userId, reminderId) {
@@ -83,10 +84,13 @@ export async function syncReminderNotifications(userId, reminders) {
   try {
     const permission = await LocalNotifications.checkPermissions();
     if (permission.display !== "granted") return;
-    const pending = await LocalNotifications.getPending();
-    if (pending.notifications.length) {
-      await LocalNotifications.cancel({ notifications: pending.notifications.map(item => ({ id: item.id })) });
-    }
+    // Chỉ quản lý các thông báo lịch hẹn do MyFinance đã lập lịch cho tài khoản này.
+    // Không hủy toàn bộ hàng đợi Android vì có thể ảnh hưởng thông báo khác.
+    let previousIds = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(SCHEDULED_IDS_KEY(userId)) || "[]");
+      if (Array.isArray(saved)) previousIds = saved.map(Number).filter(Number.isInteger);
+    } catch {}
     const now = Date.now();
     const notifications = (reminders || []).filter(item => item.status === "active").map(item => {
       const dueAt = new Date(item.due_at);
@@ -109,7 +113,15 @@ export async function syncReminderNotifications(userId, reminders) {
         extra: { reminderId: item.id },
       };
     }).filter(Boolean);
+    const nextIds = notifications.map(item => item.id);
+    const nextIdSet = new Set(nextIds);
+    const staleIds = previousIds.filter(id => !nextIdSet.has(id));
+    if (staleIds.length) {
+      await LocalNotifications.cancel({ notifications: staleIds.map(id => ({ id })) });
+    }
+    // schedule() cập nhật lịch có cùng ID và tạo lịch mới cho các nhắc hẹn mới.
     if (notifications.length) await LocalNotifications.schedule({ notifications });
+    try { localStorage.setItem(SCHEDULED_IDS_KEY(userId), JSON.stringify(nextIds)); } catch {}
   } catch (error) {
     console.warn("Không thể đồng bộ lịch thông báo MyFinance:", error);
   }
