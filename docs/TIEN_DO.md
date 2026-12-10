@@ -256,3 +256,14 @@ Cập nhật lần cuối: 09/12/2026
 - Các trường số tiền ở giao dịch, lịch hẹn, số dư ban đầu của ví và xác nhận thanh toán QR tự chèn dấu chấm phân cách hàng nghìn theo định dạng Việt Nam.
 - Trước khi lưu, ứng dụng loại bỏ dấu phân cách và chuyển về số nguyên VND; không thay đổi cấu trúc dữ liệu hoặc dữ liệu đã lưu.
 - Website/PWA không bị áp dụng CSS tăng cỡ chữ dành riêng cho Android.
+
+
+## Tra cứu tên chủ tài khoản VietQR – 10/12/2026
+- Bổ sung Supabase Edge Function riêng `mf-bank-lookup` trên project Loto Lab (`dwugmvuzmsclqxqlsldz`), trạng thái ACTIVE, `verify_jwt=true`; chỉ phục vụ MyFinance, không sửa bảng hoặc dữ liệu tài chính.
+- Backend gọi Casso Open Platform theo 2 bước OAuth2 client credentials và API `/paykit/v1/lookup`; access token được cache trong bộ nhớ Edge Function, tự làm mới khi gần hết hạn.
+- Dùng Public Starter Key chính thức của Casso cho giai đoạn thử nghiệm; thông tin xác thực chỉ nằm trong mã Edge Function phía server, không đưa vào frontend hoặc APK.
+- Sau khi quét VietQR, MyFinance tự gửi BIN + số tài khoản lên Edge Function và hiển thị tên chủ tài khoản tra cứu được. Nếu nhà cung cấp không hỗ trợ hoặc tài khoản không hợp lệ, giao diện báo chưa xác minh và giữ thông tin tên có sẵn trong QR (nếu có).
+- Frontend gọi function bằng Supabase session đã đăng nhập; không tự động chuyển tiền. Người dùng vẫn phải đối chiếu và xác thực trong ứng dụng ngân hàng trước khi ghi nhận khoản chi.
+- Giới hạn đầu vào hiện tại: BIN 6 chữ số, số tài khoản 6–19 chữ số. Tài khoản dạng alias/chữ chưa hỗ trợ tra cứu ở phiên bản này.
+- Function đã deploy ACTIVE version 1. Frontend đã cập nhật trong commit `0bb478ee50742b8d7240d2306643d2f9f5507ff3`.
+- Chưa xác minh được phản hồi API thật từ một tài khoản ngân hàng trong phiên này; cần kiểm thử bằng APK/web sau khi GitHub Pages deploy xong. Không coi là hoàn tất trước khi thấy tên chủ tài khoản được trả về.
