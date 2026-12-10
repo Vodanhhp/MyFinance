@@ -205,3 +205,11 @@ Cập nhật lần cuối: 09/12/2026
 - Build APK mới được kích hoạt tự động từ commit triển khai.
 - Phân biệt rõ: vuốt đóng ứng dụng khỏi đa nhiệm không đồng nghĩa với **Buộc dừng** trong Cài đặt. Android có thể hủy báo thức đã lên lịch khi người dùng Buộc dừng; ứng dụng không thể tự vượt qua trạng thái bảo vệ này. Trên ColorOS, cần kiểm tra thêm quyền chạy nền/tự khởi chạy và tối ưu pin nếu vuốt đóng vẫn khiến thông báo không đến.
 - Cần kiểm thử APK mới: đặt lịch trong tương lai, vuốt đóng khỏi đa nhiệm, kiểm tra thông báo; sau đó thử khởi động lại điện thoại. Chưa coi là hoàn tất cho đến khi kiểm thử trên thiết bị thực tế.
+
+
+## Tăng độ an toàn khi đồng bộ thông báo lịch hẹn — 10/12/2026
+- Thay đổi đồng bộ thông báo Android từ cách hủy toàn bộ hàng đợi thông báo sang quản lý theo danh sách ID lịch hẹn của từng tài khoản.
+- Khi lịch được sửa, hoàn thành hoặc xóa, chỉ cập nhật lịch có cùng ID hoặc hủy các ID lịch hẹn đã không còn hoạt động; không hủy các thông báo Android khác không thuộc MyFinance.
+- Lưu danh sách ID thông báo lịch hẹn đã lập lịch cục bộ theo tài khoản; không thêm bảng/cột Supabase và không thay đổi dữ liệu lịch hẹn.
+- Giữ nguyên Capacitor Local Notifications, allowWhileIdle, lựa chọn đúng giờ/trước 5 phút/trước 1 ngày, quyền thông báo và quyền báo thức chính xác.
+- Việc vuốt đóng khỏi đa nhiệm vẫn phụ thuộc cách ColorOS quản lý nền; cần cài APK mới và thử thực tế trên Oppo. Không coi là hoàn tất chỉ dựa vào build thành công.
