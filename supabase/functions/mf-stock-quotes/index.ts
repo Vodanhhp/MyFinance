@@ -51,7 +51,10 @@ function asRows(node: any): any[] {
   }
   const symbol=pickField(node,["symbol","ticker","code","stockCode","ma","maChungKhoan"]);
   const price=pickField(node,["price","lastPrice","last_price","matchPrice","match_price","last","close","matchedPrice","lastTradePrice","last_traded_price","trade_price","current_price","gia","giaKhop","giaKhopLenh","giaCuoi","lastMatchedPrice"]);
-  return [...(symbol&&price!==undefined?[node]:[]),...Object.values(node).flatMap(asRows)];
+  const time=pickField(node,["time","date","datetime","timestamp","tradingDate","trading_date","tradeDate","trade_date","thoigian","ngay"]);
+  const close=pickField(node,["close","c","closePrice","close_price","cActual","c_actual","adjClose","last","price","giaDongCua"]);
+  if((symbol&&price!==undefined)||(time&&close!==undefined))return [node];
+  return Object.values(node).flatMap(asRows);
 }
 function normalizeQuotes(payload: any, requestedSymbols: string[]) {
   const output: Record<string,any>={};
