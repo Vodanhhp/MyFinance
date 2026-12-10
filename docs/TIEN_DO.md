@@ -267,3 +267,11 @@ Cập nhật lần cuối: 09/12/2026
 - Giới hạn đầu vào hiện tại: BIN 6 chữ số, số tài khoản 6–19 chữ số. Tài khoản dạng alias/chữ chưa hỗ trợ tra cứu ở phiên bản này.
 - Mã nguồn Edge Function được lưu tại `supabase/functions/mf-bank-lookup/index.ts`; function đã deploy ACTIVE version 1. Frontend đã cập nhật trong commit `0bb478ee50742b8d7240d2306643d2f9f5507ff3`.
 - Chưa xác minh được phản hồi API thật từ một tài khoản ngân hàng trong phiên này; cần kiểm thử bằng APK/web sau khi GitHub Pages deploy xong. Không coi là hoàn tất trước khi thấy tên chủ tài khoản được trả về.
+
+
+## Tra cứu tên chủ tài khoản VietQR — 10/12/2026
+- Xác nhận API tra cứu đang dùng là Casso Open Platform / VietQR Kit: OAuth2 `/oauth/token` và `POST /paykit/v1/lookup`; dùng Public Starter Key, không yêu cầu người dùng đăng ký tài khoản Casso.
+- Frontend Thanh toán tiếp tục gọi Edge Function `mf-bank-lookup`; không thay đổi camera, QR parser, lịch sử QR hoặc giao dịch tài chính.
+- Cập nhật mã nguồn Edge Function để đọc `CASSO_APP_ID` và `CASSO_APP_SECRET` từ Supabase Edge Function Secrets, không lưu credentials trong GitHub. Giữ kiểm tra trạng thái upstream và chẩn đoán lỗi.
+- Commit mã nguồn: `27bd12fe15984b6118ef9c63f06b1afb6fdc096a`.
+- Chưa deploy bản mới vì cần cấu hình hai biến môi trường trên Supabase trước; function đang chạy vẫn là version 2. Sau khi cấu hình secrets và deploy, phải thử tra cứu tài khoản thật để xác nhận API trả `data.accountName`.
