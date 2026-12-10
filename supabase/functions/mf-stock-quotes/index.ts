@@ -56,17 +56,75 @@ function asRows(node: any): any[] {
   if((symbol&&price!==undefined)||(time&&close!==undefined))return [node];
   return Object.values(node).flatMap(asRows);
 }
+function quoteRows(node: any, requestedSymbols: string[], parentKey = "", output: any[] = []): any[] {
+  if (node === null || node === undefined) return output;
+  if (Array.isArray(node)) {
+    for (const item of node) quoteRows(item, requestedSymbols, "", output);
+    return output;
+  }
+  if (typeof node !== "object") {
+    const keyed = parentKey.trim().toUpperCase();
+    if (requestedSymbols.includes(keyed) && Number.isFinite(Number(node)) && Number(node) > 0) {
+      output.push({ symbol: keyed, price: node });
+    }
+    return output;
+  }
+
+  if (Array.isArray(node.columns) && Array.isArray(node.rows)) {
+    const columns = node.columns.map((col: any, index: number) =>
+      typeof col === "string" ? col : (col?.key || col?.name || col?.field || col?.id || col?.label || col?.title || String(index))
+    );
+    for (const row of node.rows) {
+      if (Array.isArray(row)) {
+        output.push(Object.fromEntries(columns.map((column: string, index: number) => [column, row[index]])));
+      } else if (row && typeof row === "object") {
+        output.push(row);
+      }
+    }
+    return output;
+  }
+
+  const symbol = String(pickField(node, ["symbol","ticker","code","stockCode","stock_code","ma","maChungKhoan","instrument"]) || parentKey || "").trim().toUpperCase();
+  const rawPrice = pickField(node, [
+    "price","lastPrice","last_price","matchPrice","match_price","last","close",
+    "matchedPrice","matched_price","lastTradePrice","last_trade_price","last_traded_price",
+    "trade_price","current_price","gia","giaKhop","giaKhopLenh","giaCuoi","lastMatchedPrice"
+  ]);
+  if (requestedSymbols.includes(symbol) && rawPrice !== undefined) {
+    output.push({ ...node, symbol });
+    return output;
+  }
+
+  for (const [key, value] of Object.entries(node)) {
+    quoteRows(value, requestedSymbols, key, output);
+  }
+  return output;
+}
+
 function normalizeQuotes(payload: any, requestedSymbols: string[]) {
-  const output: Record<string,any>={};
-  for (const row of asRows(payload)) {
-    const symbol=String(pickField(row,["symbol","ticker","code","stockCode","ma","maChungKhoan"])||"").trim().toUpperCase();
-    if(!requestedSymbols.includes(symbol))continue;
-    const rawPrice=pickField(row,["price","lastPrice","last_price","matchPrice","match_price","last","close","matchedPrice","lastTradePrice","last_traded_price","trade_price","current_price","gia","giaKhop","giaKhopLenh","giaCuoi","lastMatchedPrice"]);
-    const price=Number(String(rawPrice??"").replace(/,/g,""));
-    if(!Number.isFinite(price)||price<=0)continue;
-    const rawPct=pickField(row,["changePercent","change_percent","percentChange","pctChange","changePct","perChange","change_pct","pct","thayDoiPct","phanTramThayDoi"]);
-    const rawTime=pickField(row,["updatedAt","updated_at","time","timestamp","tradingTime","trading_date","date","asOf","as_of","thoigian","thoigianCapNhat"]);
-    output[symbol]={symbol,price,change:pickField(row,["change","priceChange","change_value","changeValue","thayDoi"])??null,changePercent:rawPct??null,volume:pickField(row,["volume","totalVolume","total_volume","matchVolume","matchedVolume","khoiLuong"])??null,updatedAt:rawTime?String(rawTime):null,session:pickField(row,["session","marketSession"])??null};
+  const output: Record<string,any> = {};
+  const rows = quoteRows(payload?.data ?? payload, requestedSymbols);
+  for (const row of rows) {
+    const symbol = String(pickField(row, ["symbol","ticker","code","stockCode","stock_code","ma","maChungKhoan","instrument"]) || "").trim().toUpperCase();
+    if (!requestedSymbols.includes(symbol)) continue;
+    const rawPrice = pickField(row, [
+      "price","lastPrice","last_price","matchPrice","match_price","last","close",
+      "matchedPrice","matched_price","lastTradePrice","last_trade_price","last_traded_price",
+      "trade_price","current_price","gia","giaKhop","giaKhopLenh","giaCuoi","lastMatchedPrice"
+    ]);
+    const price = Number(String(rawPrice ?? "").replace(/,/g, ""));
+    if (!Number.isFinite(price) || price <= 0) continue;
+    const rawPct = pickField(row, ["changePercent","change_percent","percentChange","pctChange","changePct","perChange","change_pct","pct","pct_change","thayDoiPct","phanTramThayDoi"]);
+    const rawTime = pickField(row, ["updatedAt","updated_at","time","timestamp","tradingTime","trading_time","trading_date","date","asOf","as_of","thoigian","thoigianCapNhat"]);
+    output[symbol] = {
+      symbol,
+      price,
+      change: pickField(row, ["change","priceChange","price_change","change_value","changeValue","thayDoi"]) ?? null,
+      changePercent: rawPct ?? null,
+      volume: pickField(row, ["volume","totalVolume","total_volume","matchVolume","matchedVolume","khoiLuong"]) ?? null,
+      updatedAt: rawTime ? String(rawTime) : null,
+      session: pickField(row, ["session","marketSession"]) ?? null
+    };
   }
   return output;
 }
@@ -108,6 +166,27 @@ Deno.serve(async(req:Request)=>{
     const called=await mcpPost({jsonrpc:"2.0",id:3,method:"tools/call",params:{name:toolName,arguments:args}},sessionId);
     if(called.parsed?.error)throw new Error(called.parsed.error.message||"Không lấy được dữ liệu từ Algolab.");
     const payload=parseToolPayload(called.parsed?.result);
+    const debugInfo = action==="history" ? {
+      toolName,
+      args,
+      resultKeys: Object.keys(called.parsed?.result || {}),
+      contentTypes: (called.parsed?.result?.content || []).map((x:any)=>x.type),
+      payloadType: Array.isArray(payload) ? "array" : typeof payload,
+      payloadKeys: payload && typeof payload==="object" ? Object.keys(payload) : [],
+      dataType: payload?.data && typeof payload.data==="object" ? "object" : typeof payload?.data,
+      dataKeys: payload?.data && typeof payload.data==="object" ? Object.keys(payload.data) : [],
+      barsType: Array.isArray(payload?.data?.bars) ? "array" : typeof payload?.data?.bars,
+      barsCount: Array.isArray(payload?.data?.bars) ? payload.data.bars.length : null,
+      firstBar: Array.isArray(payload?.data?.bars) ? payload.data.bars[0] : payload?.data?.bars,
+      firstBarKeys: payload?.data?.bars && typeof payload.data.bars==="object" && !Array.isArray(payload.data.bars) ? Object.keys(payload.data.bars).slice(0,20) : [],
+      meta: payload?.meta ?? null,
+      columns: payload?.columns || payload?.data?.columns || null,
+      rowCount: Array.isArray(payload?.data?.rows) ? payload.data.rows.length : (Array.isArray(payload?.rows) ? payload.rows.length : null),
+      firstRow: (Array.isArray(payload?.data?.rows) ? payload.data.rows[0] : (Array.isArray(payload?.rows) ? payload.rows[0] : null)),
+      status: payload?.status ?? null,
+      providerError: payload?.error ?? null
+    } : null;
+    if (action==="history") console.log("MF_STOCK_HISTORY_DIAGNOSTIC", JSON.stringify(debugInfo));
     if(action==="history"){
       const data=payload?.data??payload;
       const columns=payload?.columns||data?.columns||[];
@@ -121,9 +200,9 @@ Deno.serve(async(req:Request)=>{
         rows=asRows(nested??data);
       }
       const number=(v:any)=>{if(v===null||v===undefined||v==="")return null;const n=Number(String(v).replace(/,/g,""));return Number.isFinite(n)?n:null;};
-      const timeValue=(v:any)=>{if(v===null||v===undefined||v==="")return null;if(typeof v==="number"||/^\\d{10,13}$/.test(String(v))){const n=Number(v);return new Date(n<1e12?n*1000:n).toISOString();}return String(v);};
+      const timeValue=(v:any)=>{if(v===null||v===undefined||v==="")return null;if(typeof v==="number"||/^\d{10,13}$/.test(String(v))){const n=Number(v);return new Date(n<1e12?n*1000:n).toISOString();}return String(v);};
       const bars=rows.map((row:any)=>({
-        time:timeValue(pickField(row,["time","date","datetime","timestamp","tradingDate","trading_date","tradeDate","trade_date","tradeTime","trade_time","thoigian","ngay","ngayGd","ngayGiaoDich"])),
+        time:timeValue(pickField(row,["time","t","date","datetime","timestamp","tradingDate","trading_date","tradeDate","trade_date","tradeTime","trade_time","thoigian","ngay","ngayGd","ngayGiaoDich"])),
         open:number(pickField(row,["open","o","openPrice","open_price","giaMoCua","moCua","mo"])),
         high:number(pickField(row,["high","h","highPrice","high_price","giaCaoNhat","caoNhat","cao"])),
         low:number(pickField(row,["low","l","lowPrice","low_price","giaThapNhat","thapNhat","thap"])),
@@ -133,6 +212,15 @@ Deno.serve(async(req:Request)=>{
       return new Response(JSON.stringify({source:"Algolab MCP Free",symbol,bars,status:payload?.status||null,providerError:payload?.error?.message||payload?.error||null,asOf:payload?.meta?.as_of||null}),{status:200,headers});
     }
     const quotes=normalizeQuotes(payload,symbols);
+    console.log("MF_STOCK_QUOTES_DIAGNOSTIC", JSON.stringify({
+      requested: symbols,
+      payloadKeys: payload && typeof payload === "object" ? Object.keys(payload) : [],
+      dataKeys: payload?.data && typeof payload.data === "object" && !Array.isArray(payload.data) ? Object.keys(payload.data) : [],
+      sample: JSON.stringify(payload?.data ?? payload).slice(0, 1800),
+      parsedSymbols: Object.keys(quotes),
+      missing: symbols.filter((item:string)=>!quotes[item]),
+      meta: payload?.meta ?? null
+    }));
     return new Response(JSON.stringify({source:"Algolab MCP Free",fetchedAt:new Date().toISOString(),asOf:payload?.meta?.as_of||payload?.meta?.updated_at||payload?.as_of||null,quotes,missing:symbols.filter((item:string)=>!quotes[item])}),{status:200,headers});
   }catch(error){
     const message=error instanceof Error?error.message:"Lỗi kết nối nguồn dữ liệu chứng khoán.";
