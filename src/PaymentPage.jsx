@@ -23,23 +23,44 @@ function crc16(text) {
   return crc.toString(16).toUpperCase().padStart(4, "0");
 }
 function parseVietQr(raw) {
-  const data = readTlv(raw);
-  const merchant = data["26"] || data["27"] || "";
-  const nested = readTlv(merchant);
-  const consumer = nested["01"] || nested["02"] || "";
-  const accountInfo = readTlv(consumer);
-  const bankBin = accountInfo["00"] || "";
-  const account = accountInfo["01"] || "";
+  const payload = String(raw || "").replace(/[\r\n\t ]/g, "");
+  const data = readTlv(payload);
+  // VietQR NAPAS may use merchant account templates 26–51;
+  // tag 38 is common in bank-issued transfer QR codes.
+  const merchantEntries = Object.entries(data)
+    .filter(([tag, value]) => Number(tag) >= 26 && Number(tag) <= 51 && value)
+    .map(([, value]) => readTlv(value));
+  let bankBin = "";
+  let account = "";
+  for (const merchant of merchantEntries) {
+    const candidates = [merchant["01"], merchant["02"], merchant["03"]].filter(Boolean);
+    for (const candidate of candidates) {
+      const accountInfo = readTlv(candidate);
+      const bin = accountInfo["00"] || "";
+      const number = accountInfo["01"] || "";
+      if (/^\d{6}$/.test(bin) && /^[0-9A-Za-z.-]{4,30}$/.test(number)) {
+        bankBin = bin;
+        account = number;
+        break;
+      }
+    }
+    if (account) break;
+  }
   const additional = readTlv(data["62"] || "");
   const crcValue = data["63"] || "";
-  const crcValid = !!crcValue && crc16(raw.slice(0, raw.lastIndexOf("6304") + 4)) === crcValue.toUpperCase();
+  const crcMarker = payload.lastIndexOf("6304");
+  const crcValid = !!crcValue && crcMarker >= 0 && crc16(payload.slice(0, crcMarker + 4)) === crcValue.toUpperCase();
   const amount = data["54"] || "";
-  if (!raw.startsWith("000201") || !merchant || !account) throw new Error("Mã này chưa đúng định dạng VietQR chuyển khoản hoặc không có thông tin tài khoản nhận.");
-  if (amount && (!/^\\d+(\\.\\d{1,2})?$/.test(amount) || Number(amount) <= 0)) throw new Error("Số tiền trong mã QR không hợp lệ.");
+  if (!payload.startsWith("000201") || !account) {
+    throw new Error("Không nhận diện được cấu trúc VietQR trong ảnh. Hãy chọn ảnh QR rõ nét, không bị cắt mép; ứng dụng hiện hỗ trợ mã QR chuyển khoản ngân hàng.");
+  }
+  if (amount && (!/^\d+(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0)) {
+    throw new Error("Số tiền trong mã QR không hợp lệ.");
+  }
   return {
     bankBin, account, name: data["59"] || "", amount,
     note: additional["08"] || "", currency: data["53"] || "704",
-    crcValid, raw
+    crcValid, raw: payload
   };
 }
 const money = n => new Intl.NumberFormat("vi-VN").format(Number(n) || 0) + " ₫";
@@ -52,7 +73,26 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
   const [note, setNote] = useState("");
   const [wallet, setWallet] = useState(wallets[0] || "");
   const [category, setCategory] = useState("");
-  const [error, setError] = useState("");
+  const [error, setErrorState] = useState("");
+  const signalNotice = () => {
+    try { if (navigator.vibrate) navigator.vibrate([90, 45, 90]); } catch {}
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.16);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.17);
+        osc.onended = () => ctx.close().catch(() => {});
+      }
+    } catch {}
+  };
+  const setError = message => { setErrorState(message); if (message) signalNotice(); };
   const [busy, setBusy] = useState(false);
   const [history, setHistory] = useState([]);
   const videoRef = useRef(null);
