@@ -131,7 +131,7 @@ jobs:
           ]
           for permission in permissions:
               if f'android:name="{permission}"' not in s:
-                  s = s.replace(marker, marker + f'\\n    <uses-permission android:name="{permission}" />', 1)
+                  s = s.replace(marker, marker + f'\n    <uses-permission android:name="{permission}" />', 1)
           p.write_text(s)
           PY
 
