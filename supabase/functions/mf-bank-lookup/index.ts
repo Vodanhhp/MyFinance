@@ -47,6 +47,7 @@ async function getAccessToken(): Promise<string> {
 }
 
 Deno.serve(async (req: Request) => {
+  let stage = "request";
   const origin = req.headers.get("Origin");
   const headers = headersFor(origin);
   if (req.method === "OPTIONS") return new Response("ok", { headers });
@@ -67,24 +68,37 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ error: "Số tài khoản phải có từ 6 đến 19 chữ số để tra cứu." }), { status: 400, headers });
     }
 
+    stage = "oauth";
     const token = await getAccessToken();
+    stage = "account_lookup";
     const response = await fetch(API_BASE + "/paykit/v1/lookup", {
       method: "POST",
       headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
       body: JSON.stringify({ bin: Number(bin), accountNumber }),
       signal: AbortSignal.timeout(15_000),
     });
-    const payload = await response.json().catch(() => ({}));
+    const responseText = await response.text();
+    let payload: Record<string, unknown> = {};
+    try { payload = JSON.parse(responseText); } catch {}
     if (response.status === 401) {
       cachedToken = "";
       tokenExpiresAt = 0;
       throw new Error("Phiên tra cứu hết hạn. Vui lòng thử lại.");
     }
     if (response.status === 429) {
+      console.error("MF_BANK_LOOKUP_UPSTREAM", { stage, status: response.status, code: payload?.code ?? null });
       return new Response(JSON.stringify({ error: "Dịch vụ tra cứu đã hết hạn mức hoặc đang giới hạn lượt gọi." }), { status: 429, headers });
     }
-    if (!response.ok) throw new Error("Dịch vụ tra cứu đang tạm thời không khả dụng.");
+    if (!response.ok) {
+      const providerMessage = String(payload?.desc ?? payload?.message ?? "");
+      console.error("MF_BANK_LOOKUP_UPSTREAM", { stage, status: response.status, code: payload?.code ?? null, message: providerMessage.slice(0, 180) });
+      const message = response.status === 403
+        ? "Dịch vụ tra cứu chưa cấp quyền tra cứu tài khoản (scope)."
+        : providerMessage || "Dịch vụ tra cứu đang tạm thời không khả dụng.";
+      return new Response(JSON.stringify({ error: message, providerStatus: response.status }), { status: 503, headers });
+    }
     if (payload?.code !== "00" || !payload?.data?.accountName) {
+      console.warn("MF_BANK_LOOKUP_NOT_FOUND", { stage, code: payload?.code ?? null, desc: String(payload?.desc ?? "").slice(0, 180) });
       return new Response(JSON.stringify({
         verified: false,
         code: String(payload?.code ?? ""),
@@ -97,6 +111,9 @@ Deno.serve(async (req: Request) => {
     }), { status: 200, headers });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Lỗi kết nối dịch vụ tra cứu.";
-    return new Response(JSON.stringify({ error: message }), { status: 502, headers });
+    console.error("MF_BANK_LOOKUP_FAILURE", { stage, message });
+    return new Response(JSON.stringify({ error: stage === "oauth"
+      ? "Không xác thực được với dịch vụ tra cứu. Vui lòng thử lại sau."
+      : "Kết nối tới dịch vụ tra cứu bị gián đoạn. Vui lòng thử lại." }), { status: 502, headers });
   }
 });
