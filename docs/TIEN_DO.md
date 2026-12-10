@@ -156,3 +156,15 @@ Cập nhật lần cuối: 09/12/2026
 - Thêm nút **Gửi thông báo thử sau 10 giây** ngay trong mục Lịch hẹn để kiểm tra riêng khả năng hiển thị thông báo Android, kể cả khi đã thoát ứng dụng.
 - Không thay đổi bảng, dữ liệu lịch hẹn, giao dịch, ví hoặc bất kỳ dữ liệu Supabase nào.
 - Cần build APK mới và kiểm tra trên Oppo: bấm gửi thử, đưa ứng dụng xuống nền/khóa màn hình, xác nhận thông báo xuất hiện; sau đó kiểm tra một lịch hẹn thật.
+
+
+## Bổ sung thông báo đến hạn ngay trong ứng dụng — 10/12/2026
+- Bổ sung bộ theo dõi lịch hẹn đang hoạt động ngay trong giao diện MyFinance; kiểm tra mỗi giây khi người dùng đang mở ứng dụng.
+- Khi đến hoặc quá giờ hẹn, MyFinance tự bật cửa sổ nhắc lịch nổi trên màn hình, hiển thị tiêu đề, thời gian, người liên quan và ghi chú (nếu có); đồng thời phát tín hiệu toast/rung/âm thanh theo khả năng trình duyệt hoặc thiết bị.
+- Có thao tác **Mở lịch hẹn** để chuyển thẳng đến danh sách lịch và **Đã xem** để đóng cửa sổ nhắc.
+- Khi mở lại ứng dụng hoặc quay lại tab sau thời gian chạy nền, ứng dụng kiểm tra ngay các lịch đã đến hạn để không bỏ sót.
+- Cơ chế nhắc trong giao diện hoạt động độc lập với quyền thông báo Android; thông báo Android nền vẫn là cơ chế riêng và cần kiểm thử riêng.
+- Không tạo bảng/cột Supabase, không sửa/xóa lịch hẹn, giao dịch, ví hoặc dữ liệu tài chính.
+- Files: `src/App.jsx`, `src/styles.css`.
+- Commit: `17f39f6ba7e4d3ecf9aea02150b7e861e1a6e4dc`, `4acb4fcdb6ab4885176e0ef29cea63e72b4d1e50`.
+- Cần build và kiểm tra trên trình duyệt/APK: tạo lịch thử cách hiện tại 1–2 phút, để MyFinance mở, xác nhận cửa sổ nhắc tự xuất hiện đúng hạn; sau đó kiểm tra khi chuyển ứng dụng rồi quay lại.
