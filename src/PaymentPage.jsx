@@ -69,7 +69,32 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
   useEffect(() => {
     if (!category && expenseCategories.length) setCategory(expenseCategories[0].canonical_name);
   }, [expenseCategories, category]);
-  useEffect(() => () => stopCamera(), []);
+  useEffect(() => {
+    if (!scanning || !streamRef.current || !videoRef.current) return;
+    const video = videoRef.current;
+    video.srcObject = streamRef.current;
+    video.play().catch(() => setError("Không phát được hình ảnh camera."));
+    if (!("BarcodeDetector" in window)) return;
+    const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+    scanRef.current = true;
+    let frame = 0;
+    const scanFrame = async () => {
+      if (!scanRef.current || !videoRef.current) return;
+      if (video.readyState >= 2) {
+        try {
+          const codes = await detector.detect(video);
+          if (codes.length && codes[0].rawValue) { acceptRaw(codes[0].rawValue); return; }
+        } catch {}
+      }
+      if (scanRef.current) frame = requestAnimationFrame(scanFrame);
+    };
+    frame = requestAnimationFrame(scanFrame);
+    return () => { cancelAnimationFrame(frame); };
+  }, [scanning]); 
+  useEffect(() => () => {
+    scanRef.current = false;
+    if (streamRef.current) streamRef.current.getTracks().forEach(track => track.stop());
+  }, []);
 
   function stopCamera() {
     scanRef.current = false;
@@ -100,17 +125,6 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       streamRef.current = stream;
       scanRef.current = true;
       setScanning(true);
-      requestAnimationFrame(async function scanFrame() {
-        if (!scanRef.current || !videoRef.current) return;
-        const video = videoRef.current;
-        if (video.readyState >= 2) {
-          try {
-            const codes = await detector.detect(video);
-            if (codes.length && codes[0].rawValue) { acceptRaw(codes[0].rawValue); return; }
-          } catch {}
-        }
-        if (scanRef.current) requestAnimationFrame(scanFrame);
-      });
     } catch (e) {
       stopCamera();
       setError(e.name === "NotAllowedError" ? "Bạn chưa cấp quyền camera. Hãy cho phép camera hoặc chọn ảnh QR." : "Không mở được camera trên thiết bị này.");
