@@ -186,7 +186,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
     try {
       if (!supabase) throw new Error("MyFinance chưa kết nối dịch vụ dữ liệu.");
       const { data, error } = await supabase.functions.invoke("mf-bank-lookup", {
-        body: { bin: parsed.bankBin, accountNumber: parsed.account }
+        body: { content: parsed.raw }
       });
       if (error) throw error;
       if (!data?.verified || !data?.accountName) {
@@ -349,7 +349,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         <label>Danh mục chi<select value={category} onChange={e => setCategory(e.target.value)}>{expenseCategories.map(x => <option key={x.id} value={x.canonical_name}>{x.canonical_name}</option>)}</select></label>
         <div className="payment-amount-preview">{amount ? money(amount) : "Chưa nhập số tiền"}</div>
         <button className="primary-btn full" onClick={confirmPaid} disabled={busy || !amount || !wallet || !category}><CheckCircle2 size={18}/>{busy ? "Đang lưu..." : "Tôi đã chuyển tiền"}</button>
-        <small className="payment-disclaimer">MyFinance tra cứu tên người nhận qua Casso/VietQR khi có hỗ trợ. Nếu không tra cứu được, hãy tự đối chiếu trong ứng dụng ngân hàng. Chỉ ghi nhận sau khi ứng dụng ngân hàng báo chuyển khoản thành công.</small>
+        <small className="payment-disclaimer">MyFinance tra cứu tên người nhận qua BankLookup khi có hỗ trợ. Nếu không tra cứu được, hãy tự đối chiếu trong ứng dụng ngân hàng. Chỉ ghi nhận sau khi ứng dụng ngân hàng báo chuyển khoản thành công.</small>
       </div>}
       {error && !scanning && <div className="notice-card payment-error"><AlertTriangle size={19}/><div><b>Thông báo</b><p>{error}</p></div></div>}
       {!qr && <div className="payment-flow-card">
