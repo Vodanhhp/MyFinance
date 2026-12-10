@@ -265,5 +265,5 @@ Cập nhật lần cuối: 09/12/2026
 - Sau khi quét VietQR, MyFinance tự gửi BIN + số tài khoản lên Edge Function và hiển thị tên chủ tài khoản tra cứu được. Nếu nhà cung cấp không hỗ trợ hoặc tài khoản không hợp lệ, giao diện báo chưa xác minh và giữ thông tin tên có sẵn trong QR (nếu có).
 - Frontend gọi function bằng Supabase session đã đăng nhập; không tự động chuyển tiền. Người dùng vẫn phải đối chiếu và xác thực trong ứng dụng ngân hàng trước khi ghi nhận khoản chi.
 - Giới hạn đầu vào hiện tại: BIN 6 chữ số, số tài khoản 6–19 chữ số. Tài khoản dạng alias/chữ chưa hỗ trợ tra cứu ở phiên bản này.
-- Function đã deploy ACTIVE version 1. Frontend đã cập nhật trong commit `0bb478ee50742b8d7240d2306643d2f9f5507ff3`.
+- Mã nguồn Edge Function được lưu tại `supabase/functions/mf-bank-lookup/index.ts`; function đã deploy ACTIVE version 1. Frontend đã cập nhật trong commit `0bb478ee50742b8d7240d2306643d2f9f5507ff3`.
 - Chưa xác minh được phản hồi API thật từ một tài khoản ngân hàng trong phiên này; cần kiểm thử bằng APK/web sau khi GitHub Pages deploy xong. Không coi là hoàn tất trước khi thấy tên chủ tài khoản được trả về.
