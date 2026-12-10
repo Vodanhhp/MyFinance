@@ -3,6 +3,9 @@ import { Capacitor } from "@capacitor/core";
 import { Camera, ImagePlus, ScanLine, History, ShieldCheck, Clock3, X, RefreshCw, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
 import { BrowserMultiFormatReader } from "@zxing/browser";
 
+const parseVndInput = value => Number(String(value ?? "").replace(/[^0-9]/g, "")) || 0;
+const formatVndInput = value => { const digits = String(value ?? "").replace(/[^0-9]/g, ""); return digits ? new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(Number(digits)) : ""; };
+
 function readTlv(source) {
   const bytes = source instanceof Uint8Array ? source : new TextEncoder().encode(String(source ?? ""));
   const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -180,7 +183,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
     try {
       const parsed = parseVietQr(raw);
       setQr(parsed);
-      setAmount(parsed.amount || "");
+      setAmount(formatVndInput(parsed.amount || ""));
       setNote(parsed.note || "");
       setError("");
       void stopCamera();
@@ -256,7 +259,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
     }
   }
   async function confirmPaid() {
-    const numericAmount = Number(String(amount).replace(/,/g, ""));
+    const numericAmount = parseVndInput(amount);
     if (!qr || !wallet || !category || !Number.isFinite(numericAmount) || numericAmount <= 0) {
       setError("Kiểm tra số tiền, ví và danh mục chi trước khi xác nhận.");
       return;
@@ -306,7 +309,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         <div className="payment-detail-row"><span>Số tài khoản / định danh</span><b>{qr.account}</b></div>
         {qr.serviceCode && <div className="payment-detail-row"><span>Dịch vụ NAPAS</span><b>{qr.serviceCode}</b></div>}
         <div className="payment-detail-row"><span>Trạng thái mã</span><b>VietQR · CRC hợp lệ</b></div>
-        <label>Số tiền (VND)<input type="number" inputMode="numeric" min="1" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Nhập số tiền"/></label>
+        <label>Số tiền (VND)<input type="number" inputMode="numeric" min="1" value={amount} onChange={e => setAmount(formatVndInput(e.target.value))} placeholder="Nhập số tiền"/></label>
         <label>Nội dung chuyển khoản<input value={note} onChange={e => setNote(e.target.value)} placeholder="Nội dung chuyển khoản"/></label>
         <label>Ví trừ tiền<select value={wallet} onChange={e => setWallet(e.target.value)}>{wallets.map(x => <option key={x} value={x}>{x}</option>)}</select></label>
         <label>Danh mục chi<select value={category} onChange={e => setCategory(e.target.value)}>{expenseCategories.map(x => <option key={x.id} value={x.canonical_name}>{x.canonical_name}</option>)}</select></label>
