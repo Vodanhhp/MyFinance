@@ -319,6 +319,12 @@ body{font-size:16px}
 .due-alert-primary{border:0;background:#24a45d;color:white}
 
 
+/* The camera preview sits behind the WebView. Keep the root canvas transparent too. */
+html.barcode-scanner-active{
+  background:transparent!important;
+  background-color:transparent!important;
+}
+
 /* Native ML Kit scanner camera preview is rendered behind the WebView. */
 body.barcode-scanner-active{visibility:hidden!important;background:transparent!important}
 body.barcode-scanner-active .barcode-scanner-modal{visibility:visible!important;position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:16px!important;padding:calc(env(safe-area-inset-top) + 24px) 18px calc(env(safe-area-inset-bottom) + 24px)!important;background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;pointer-events:auto!important}
