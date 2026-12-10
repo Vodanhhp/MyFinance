@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
+import { Browser } from "@capacitor/browser";
+import { App as CapacitorApp } from "@capacitor/app";
 import { Camera, ImagePlus, ScanLine, History, ShieldCheck, Clock3, X, RefreshCw, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
 import { BrowserMultiFormatReader } from "@zxing/browser";
 import { supabase } from "./lib/supabase";
@@ -81,6 +83,8 @@ function parseVietQr(raw) {
   };
 }
 const money = n => new Intl.NumberFormat("vi-VN").format(Number(n) || 0) + " ₫";
+const BANK_APPS = [{ id: "icb", name: "VietinBank iPay" }, { id: "acb", name: "ACB ONE" }, { id: "mb", name: "MB Bank" }];
+const PAYMENT_RETURN_URL = "myfinance://payment-return";
 
 export default function PaymentPage({ wallets = [], categories = [], onConfirmPayment, userId = "user" }) {
   const [showHistory, setShowHistory] = useState(false);
@@ -113,6 +117,10 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
   const setError = message => { setErrorState(message); if (message) signalNotice(); };
   const [busy, setBusy] = useState(false);
   const [history, setHistory] = useState([]);
+  const [bankApp, setBankApp] = useState(() => { try { return localStorage.getItem("myfinance247.qr-bank-app") || "mb"; } catch { return "mb"; } });
+  const [openingBank, setOpeningBank] = useState(false);
+  const [bankAppOpened, setBankAppOpened] = useState(false);
+  const [bankReturnPending, setBankReturnPending] = useState(false);
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const scanRef = useRef(false);
@@ -127,6 +135,24 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
     try { const saved = JSON.parse(localStorage.getItem(storageKey) || "[]"); if (Array.isArray(saved)) setHistory(saved); } catch {}
   }, [storageKey]);
   useEffect(() => { if (!wallet && wallets.length) setWallet(wallets[0]); }, [wallets, wallet]);
+  useEffect(() => { try { localStorage.setItem("myfinance247.qr-bank-app", bankApp); } catch {} }, [bankApp]);
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let disposed = false;
+    const handles = [];
+    const add = promise => promise.then(handle => { if (disposed) void handle.remove(); else handles.push(handle); }).catch(() => {});
+    add(CapacitorApp.addListener("appUrlOpen", event => {
+      if (String(event?.url || "").startsWith(PAYMENT_RETURN_URL)) {
+        setBankReturnPending(true);
+        setBankAppOpened(true);
+        void Browser.close().catch(() => {});
+      }
+    }));
+    add(CapacitorApp.addListener("appStateChange", state => {
+      if (state?.isActive && bankAppOpened) setBankReturnPending(true);
+    }));
+    return () => { disposed = true; handles.forEach(handle => void handle.remove()); };
+  }, [bankAppOpened]);
   useEffect(() => {
     if (!category && expenseCategories.length) setCategory(expenseCategories[0].canonical_name);
   }, [expenseCategories, category]);
@@ -215,6 +241,8 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       setLookup({ status: "loading", message: "Đang xác minh tên chủ tài khoản..." });
       setAmount(formatVndInput(parsed.amount || ""));
       setNote(parsed.note || "");
+      setBankAppOpened(false);
+      setBankReturnPending(false);
       setError("");
       void stopCamera();
       void lookupAccount(parsed);
@@ -289,6 +317,46 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       if (fileRef.current) fileRef.current.value = "";
     }
   }
+  async function openBankApp() {
+    const numericAmount = parseVndInput(amount);
+    if (!qr || !Number.isFinite(numericAmount) || numericAmount <= 0) {
+      setError("Hãy nhập số tiền hợp lệ trước khi mở ứng dụng ngân hàng.");
+      return;
+    }
+    setOpeningBank(true);
+    setError("");
+    try {
+      const response = await fetch("https://api.vietqr.io/v2/banks", { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("Chưa lấy được danh sách mã ngân hàng nhận tiền từ VietQR.");
+      const payload = await response.json();
+      const banks = Array.isArray(payload?.data) ? payload.data : [];
+      const recipientBank = banks.find(item => String(item?.bin || "") === String(qr.bankBin));
+      const recipientBankCode = String(recipientBank?.code || "").toLowerCase();
+      if (!recipientBankCode) throw new Error("Không xác định được mã ngân hàng nhận từ BIN " + qr.bankBin + ". Bạn hãy kiểm tra lại QR hoặc chuyển thủ công trong ngân hàng.");
+      const deeplink = new URL("https://dl.vietqr.io/pay");
+      deeplink.searchParams.set("app", bankApp);
+      deeplink.searchParams.set("ba", qr.account + "@" + recipientBankCode);
+      deeplink.searchParams.set("am", String(numericAmount));
+      deeplink.searchParams.set("tn", note.trim() || ("Chuyen khoan " + (qr.name || qr.account)));
+      if (qr.name) deeplink.searchParams.set("bn", qr.name.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toUpperCase());
+      deeplink.searchParams.set("url", PAYMENT_RETURN_URL);
+      setBankAppOpened(true);
+      setBankReturnPending(false);
+      if (Capacitor.isNativePlatform()) {
+        await Browser.open({ url: deeplink.toString() });
+      } else {
+        const opened = window.open(deeplink.toString(), "_blank", "noopener,noreferrer");
+        if (!opened) window.location.assign(deeplink.toString());
+      }
+    } catch (e) {
+      setBankAppOpened(false);
+      setBankReturnPending(false);
+      setError(e?.message || "Không mở được ứng dụng ngân hàng. Bạn có thể mở app ngân hàng và quét lại mã QR.");
+    } finally {
+      setOpeningBank(false);
+    }
+  }
+
   async function confirmPaid() {
     const numericAmount = parseVndInput(amount);
     if (!qr || !wallet || !category || !Number.isFinite(numericAmount) || numericAmount <= 0) {
@@ -303,7 +371,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       const next = [record, ...history].slice(0, 100);
       setHistory(next);
       try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch {}
-      setQr(null); setAmount(""); setNote("");
+      setQr(null); setAmount(""); setNote(""); setBankAppOpened(false); setBankReturnPending(false);
     } catch (e) { setError("Chưa lưu được giao dịch: " + (e.message || "Lỗi kết nối")); }
     finally { setBusy(false); }
   }
@@ -348,16 +416,19 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         <label>Ví trừ tiền<select value={wallet} onChange={e => setWallet(e.target.value)}>{wallets.map(x => <option key={x} value={x}>{x}</option>)}</select></label>
         <label>Danh mục chi<select value={category} onChange={e => setCategory(e.target.value)}>{expenseCategories.map(x => <option key={x.id} value={x.canonical_name}>{x.canonical_name}</option>)}</select></label>
         <div className="payment-amount-preview">{amount ? money(amount) : "Chưa nhập số tiền"}</div>
-        <button className="primary-btn full" onClick={confirmPaid} disabled={busy || !amount || !wallet || !category}><CheckCircle2 size={18}/>{busy ? "Đang lưu..." : "Tôi đã chuyển tiền"}</button>
-        <small className="payment-disclaimer">MyFinance tra cứu tên người nhận qua BankLookup khi có hỗ trợ. Nếu không tra cứu được, hãy tự đối chiếu trong ứng dụng ngân hàng. Chỉ ghi nhận sau khi ứng dụng ngân hàng báo chuyển khoản thành công.</small>
+        <label>Ứng dụng ngân hàng chuyển tiền<select value={bankApp} onChange={e => setBankApp(e.target.value)}>{BANK_APPS.map(app => <option key={app.id} value={app.id}>{app.name}</option>)}</select></label>
+        {bankAppOpened && <div className="payment-bank-return" role="status"><b>{bankReturnPending ? "Bạn đã quay lại MyFinance" : "Đã mở ứng dụng ngân hàng"}</b><span>{bankReturnPending ? "Hãy kiểm tra trạng thái giao dịch trong ngân hàng. Việc quay lại không tự xác nhận đã chuyển tiền." : "Sau khi kiểm tra và xác nhận chuyển khoản ở ngân hàng, hãy quay lại MyFinance."}</span></div>}
+        <button className="primary-btn full payment-open-bank" onClick={openBankApp} disabled={openingBank || !amount}><ArrowUpRight size={18}/>{openingBank ? "Đang mở ngân hàng..." : "Mở " + (BANK_APPS.find(app => app.id === bankApp)?.name || "ngân hàng")}</button>
+        <button className="primary-btn full" onClick={confirmPaid} disabled={busy || !amount || !wallet || !category}><CheckCircle2 size={18}/>{busy ? "Đang lưu..." : "Tôi đã chuyển tiền — ghi nhận chi"}</button>
+        <small className="payment-disclaimer">Thông tin người nhận, số tiền và nội dung được chuyển sang ứng dụng ngân hàng qua VietQR deeplink nếu ứng dụng hỗ trợ. Bạn phải tự kiểm tra và xác thực trong ngân hàng. MyFinance chỉ ghi khoản chi khi bạn bấm xác nhận; quay lại ứng dụng không có nghĩa là giao dịch thành công.</small>
       </div>}
       {error && !scanning && <div className="notice-card payment-error"><AlertTriangle size={19}/><div><b>Thông báo</b><p>{error}</p></div></div>}
       {!qr && <div className="payment-flow-card">
         <b>Quy trình thanh toán</b>
         <div className="payment-flow-step"><span>1</span><div><strong>Quét mã VietQR</strong><small>Đọc ngân hàng, số tài khoản và số tiền.</small></div></div>
         <div className="payment-flow-step"><span>2</span><div><strong>Kiểm tra thông tin</strong><small>Chọn ví và danh mục chi trong MyFinance.</small></div></div>
-        <div className="payment-flow-step"><span>3</span><div><strong>Chuyển tiền tại ngân hàng</strong><small>Bạn tự xác thực trong ứng dụng ngân hàng.</small></div></div>
-        <div className="payment-flow-step"><span>4</span><div><strong>Xác nhận đã chuyển</strong><small>MyFinance mới ghi nhận khoản chi vào sổ giao dịch.</small></div></div>
+        <div className="payment-flow-step"><span>3</span><div><strong>Mở VietinBank, ACB hoặc MB</strong><small>MyFinance chuyển thông tin người nhận, số tiền và nội dung sang app ngân hàng khi được hỗ trợ.</small></div></div>
+        <div className="payment-flow-step"><span>4</span><div><strong>Quay lại và xác nhận thủ công</strong><small>Kiểm tra ngân hàng báo thành công rồi bấm ghi nhận chi trong MyFinance.</small></div></div>
       </div>}
       <div className="payment-safety-note"><ShieldCheck size={20}/><div><b>Bảo mật là ưu tiên</b><p>MyFinance không giữ tiền, không tự chuyển tiền và không yêu cầu mật khẩu, PIN hay OTP ngân hàng. Chỉ ghi nhận khoản chi sau khi bạn xác nhận.</p></div></div>
     </>}
