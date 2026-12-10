@@ -171,7 +171,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       <div className="section-head"><h2>Lịch sử giao dịch QR</h2><span>{history.length} giao dịch</span></div>
       {history.length ? history.map(item => <div className="payment-history-row" key={item.id}><div><b>{item.recipient || item.account || "Chuyển khoản QR"}</b><small>{new Date(item.date).toLocaleString("vi-VN")} · {item.wallet}</small><small>{item.note}</small></div><strong>{money(Math.abs(item.amount))}</strong></div>) : <div className="payment-empty"><Clock3 size={30}/><b>Chưa có giao dịch QR</b><p>Các khoản chuyển khoản QR được bạn xác nhận sẽ xuất hiện tại đây.</p></div>}
     </div> : <>
-      {!qr && <div className="payment-scan-card">
+      {!qr && !scanning && <div className="payment-scan-card">
         <div className="payment-scan-icon"><ScanLine size={42}/></div>
         <h2>Thanh toán bằng QR</h2>
         <p>Quét mã VietQR hoặc chọn ảnh mã QR để đọc thông tin chuyển khoản.</p>
@@ -179,7 +179,13 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         <button className="payment-secondary-btn full" onClick={() => fileRef.current?.click()}><ImagePlus size={18}/> Chọn ảnh QR từ thư viện</button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => readImage(e.target.files?.[0])}/>
       </div>}
-      {scanning && <div className="payment-camera"><video ref={videoRef} autoPlay muted playsInline/><div className="payment-scan-frame"/><button className="payment-secondary-btn full" onClick={stopCamera}><X size={17}/> Đóng camera</button></div>}
+      {scanning && <div className="payment-camera">
+        <div className="payment-camera-heading"><b>Đưa mã QR vào khung quét</b><small>Giữ điện thoại ổn định, đủ ánh sáng</small></div>
+        <video ref={videoRef} autoPlay muted playsInline/>
+        <div className="payment-scan-frame"/>
+        {error && <div className="payment-camera-toast"><AlertTriangle size={19}/><span>{error}</span><button onClick={() => setError("")} aria-label="Đóng thông báo"><X size={17}/></button></div>}
+        <button className="payment-secondary-btn full" onClick={stopCamera}><X size={17}/> Đóng camera</button>
+      </div>}
       {qr && <div className="payment-confirm-card">
         <div className="payment-card-head"><b>Kiểm tra người nhận</b><button className="icon-btn" onClick={() => setQr(null)}><X/></button></div>
         <div className="payment-recipient"><span>Người nhận</span><strong>{qr.name || "Chưa có tên người nhận"}</strong></div>
@@ -194,7 +200,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         <button className="primary-btn full" onClick={confirmPaid} disabled={busy || !amount || !wallet || !category}><CheckCircle2 size={18}/>{busy ? "Đang lưu..." : "Tôi đã chuyển tiền"}</button>
         <small className="payment-disclaimer">Chỉ bấm sau khi ngân hàng đã báo chuyển khoản thành công. MyFinance không thể tự xác minh giao dịch tại ngân hàng.</small>
       </div>}
-      {error && <div className="notice-card payment-error"><AlertTriangle size={19}/><div><b>Thông báo</b><p>{error}</p></div></div>}
+      {error && !scanning && <div className="notice-card payment-error"><AlertTriangle size={19}/><div><b>Thông báo</b><p>{error}</p></div></div>}
       {!qr && <div className="payment-flow-card">
         <b>Quy trình thanh toán</b>
         <div className="payment-flow-step"><span>1</span><div><strong>Quét mã VietQR</strong><small>Đọc ngân hàng, số tài khoản và số tiền.</small></div></div>
