@@ -460,3 +460,11 @@ body.barcode-scanner-active .barcode-scanner-modal .payment-secondary-btn{backgr
   html.myfinance-android .payment-confirm-card select { height: 47px; font-size: 16px; }
   html.myfinance-android .payment-amount-preview { font-size: 24px; }
 }
+
+
+/* Bank-app handoff and explicit return confirmation in QR payments */
+.payment-bank-return{display:grid;gap:5px;margin:12px 0;padding:12px 13px;border:1px solid #39734f;border-radius:12px;background:#1b3828;color:#e7f7ec}
+.payment-bank-return b{font-size:13px;color:#78e1a6}
+.payment-bank-return span{font-size:11px;line-height:1.55;color:#c1d8c8}
+.payment-open-bank{background:#167c4c}
+.payment-open-bank:disabled{opacity:.6}
