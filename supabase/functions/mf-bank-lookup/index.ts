@@ -7,6 +7,10 @@ const ALLOWED_ORIGINS = new Set([
   "https://myfinance.vieclamhp247.com",
   "https://vodanhhp.github.io",
   "http://localhost:5173",
+  "http://localhost",
+  "https://localhost",
+  "capacitor://localhost",
+  "ionic://localhost",
 ]);
 let cachedToken = "";
 let tokenExpiresAt = 0;
