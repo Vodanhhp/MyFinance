@@ -48,7 +48,6 @@ export async function ensureReminderNotificationPermission(userId) {
       description: "Thông báo lịch hẹn và việc cần nhớ",
       importance: 5,
       visibility: 1,
-      sound: "default",
       vibration: true,
     });
     return true;
@@ -79,7 +78,6 @@ export async function syncReminderNotifications(userId, reminders) {
         body: details ? `${item.title} — ${details}` : item.title,
         schedule: { at, allowWhileIdle: true },
         channelId: CHANNEL_ID,
-        sound: "default",
         smallIcon: "ic_stat_myfinance",
         extra: { reminderId: item.id },
       };
