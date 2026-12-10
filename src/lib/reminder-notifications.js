@@ -10,7 +10,7 @@ export function getReminderOffset(userId, reminderId) {
     const values = JSON.parse(localStorage.getItem(OFFSET_KEY(userId)) || "{}");
     const value = Number(values[reminderId]);
     return [0, 5, 1440].includes(value) ? value : 0;
-  } catch { return 60; }
+  } catch { return 0; }
 }
 
 export function saveReminderOffset(userId, reminderId, minutes) {
