@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const APP_ID = "trial-app_3c1e7aa6dabfbc3b9e51517e";
-const APP_SECRET = "sec_JNc1O6gF313FJOiG6IfejyTcVkc7G3xI";
+const APP_ID = Deno.env.get("CASSO_APP_ID") ?? "";
+const APP_SECRET = Deno.env.get("CASSO_APP_SECRET") ?? "";
 const API_BASE = "https://openapi.casso.vn";
 const ALLOWED_ORIGINS = new Set([
   "https://myfinance.vieclamhp247.com",
@@ -29,6 +29,7 @@ function headersFor(origin: string | null) {
 }
 
 async function getAccessToken(): Promise<string> {
+  if (!APP_ID || !APP_SECRET) throw new Error("Thiếu cấu hình CASSO_APP_ID hoặc CASSO_APP_SECRET trên Supabase.");
   if (cachedToken && Date.now() < tokenExpiresAt - 60_000) return cachedToken;
   const response = await fetch(API_BASE + "/oauth/token", {
     method: "POST",
