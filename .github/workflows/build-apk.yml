@@ -146,10 +146,10 @@ jobs:
           s = p.read_text(encoding="utf-8")
           meta = '<meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />'
           if "com.google.mlkit.vision.DEPENDENCIES" not in s:
-              match = re.search(r"<application\\b[^>]*>", s, flags=re.S)
+              match = re.search(r"<application\b[^>]*>", s, flags=re.S)
               if not match:
                   raise SystemExit("Could not find Android application element")
-              s = s[:match.end()] + "\\n        " + meta + s[match.end():]
+              s = s[:match.end()] + "\n        " + meta + s[match.end():]
           ET.fromstring(s)
           p.write_text(s, encoding="utf-8")
           PY
