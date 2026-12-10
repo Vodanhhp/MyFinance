@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { Browser } from "@capacitor/browser";
+import { AppLauncher } from "@capacitor/app-launcher";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Camera, ImagePlus, ScanLine, History, ShieldCheck, Clock3, X, RefreshCw, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
 import { BrowserMultiFormatReader } from "@zxing/browser";
@@ -343,7 +344,8 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       setBankAppOpened(true);
       setBankReturnPending(false);
       if (Capacitor.isNativePlatform()) {
-        await Browser.open({ url: deeplink.toString() });
+        const launchResult = await AppLauncher.openUrl({ url: deeplink.toString() });
+        if (!launchResult?.completed) throw new Error("Android chưa bàn giao được liên kết thanh toán cho ứng dụng bên ngoài.");
       } else {
         const opened = window.open(deeplink.toString(), "_blank");
         if (!opened) window.location.assign(deeplink.toString());
