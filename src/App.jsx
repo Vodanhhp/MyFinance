@@ -225,7 +225,32 @@ export default function App() {
 
   useEffect(()=>{if(session?.user?.id&&cloudReady)localStorage.setItem(cacheKey(session.user.id),JSON.stringify(data));},[data,session?.user?.id,cloudReady]);
 
-  useEffect(()=>{if(!session?.user?.id||!cloudReady)return;let active=true;(async()=>{const allowed=await ensureReminderNotificationPermission(session.user.id);if(active&&allowed)await syncReminderNotifications(session.user.id,reminders);})();return()=>{active=false;};},[session?.user?.id,cloudReady,reminders]);
+  // Lập lịch bằng Android native khi dữ liệu thay đổi; đồng bộ lại mỗi lần quay lại app.
+  // Android có thể xóa exact alarms khi người dùng đổi quyền Alarms & reminders.
+  useEffect(()=>{
+    if(!session?.user?.id||!cloudReady)return;
+    let active=true;
+    let syncing=false;
+    const syncNativeReminders=async()=>{
+      if(syncing)return;
+      syncing=true;
+      try{
+        const allowed=await ensureReminderNotificationPermission(session.user.id);
+        if(active&&allowed)await syncReminderNotifications(session.user.id,reminders);
+      }finally{syncing=false;}
+    };
+    syncNativeReminders();
+    const onResume=()=>{
+      if(document.visibilityState==="visible")syncNativeReminders();
+    };
+    window.addEventListener("focus",onResume);
+    document.addEventListener("visibilitychange",onResume);
+    return()=>{
+      active=false;
+      window.removeEventListener("focus",onResume);
+      document.removeEventListener("visibilitychange",onResume);
+    };
+  },[session?.user?.id,cloudReady,reminders]);
   // Nhắc nhẹ trong ứng dụng theo đúng mốc người dùng đã chọn.
   useEffect(()=>{
     if(!session?.user?.id||!cloudReady)return;
