@@ -197,3 +197,11 @@ Cập nhật lần cuối: 09/12/2026
 - Không mở trang cài đặt quyền exact alarm lặp đi lặp lại; chỉ tự mở một lần, người dùng có thể bật quyền sau trong cài đặt hệ thống.
 - Không thay đổi giao diện, schema/dữ liệu Supabase, lịch hẹn, giao dịch hoặc ví.
 - Cần build APK mới và kiểm tra trên Oppo: cấp quyền thông báo; bật Alarms & reminders; đặt lịch thử; thu nhỏ app/khóa màn hình; mở lại app rồi kiểm tra lịch vẫn còn sau khi quay lại foreground.
+
+
+## Khôi phục lịch nhắc sau khi khởi động lại Android — 10/12/2026
+- Cập nhật quy trình đóng gói APK để khai báo riêng quyền hệ thống `RECEIVE_BOOT_COMPLETED` cùng các quyền thông báo hiện có; mục tiêu là cho phép thành phần khôi phục lịch của Capacitor Local Notifications đăng ký lại thông báo sau khi điện thoại khởi động lại.
+- Không thay đổi giao diện, dữ liệu lịch hẹn, schema Supabase hoặc các chức năng tài chính.
+- Build APK mới được kích hoạt tự động từ commit triển khai.
+- Phân biệt rõ: vuốt đóng ứng dụng khỏi đa nhiệm không đồng nghĩa với **Buộc dừng** trong Cài đặt. Android có thể hủy báo thức đã lên lịch khi người dùng Buộc dừng; ứng dụng không thể tự vượt qua trạng thái bảo vệ này. Trên ColorOS, cần kiểm tra thêm quyền chạy nền/tự khởi chạy và tối ưu pin nếu vuốt đóng vẫn khiến thông báo không đến.
+- Cần kiểm thử APK mới: đặt lịch trong tương lai, vuốt đóng khỏi đa nhiệm, kiểm tra thông báo; sau đó thử khởi động lại điện thoại. Chưa coi là hoàn tất cho đến khi kiểm thử trên thiết bị thực tế.
