@@ -275,3 +275,13 @@ Cập nhật lần cuối: 09/12/2026
 - Cập nhật mã nguồn Edge Function để đọc `CASSO_APP_ID` và `CASSO_APP_SECRET` từ Supabase Edge Function Secrets, không lưu credentials trong GitHub. Giữ kiểm tra trạng thái upstream và chẩn đoán lỗi.
 - Commit mã nguồn: `27bd12fe15984b6118ef9c63f06b1afb6fdc096a`.
 - Chưa deploy bản mới vì cần cấu hình hai biến môi trường trên Supabase trước; function đang chạy vẫn là version 2. Sau khi cấu hình secrets và deploy, phải thử tra cứu tài khoản thật để xác nhận API trả `data.accountName`.
+
+
+## Quản lý tài khoản và bảo mật – 10/12/2026
+- Bổ sung màn hình quản lý tài khoản trong Cài đặt, dùng Supabase Auth hiện có; không tạo bảng mới và không thay đổi dữ liệu giao dịch.
+- Người dùng đã đăng nhập có thể gửi yêu cầu đổi email (yêu cầu xác nhận email), đổi mật khẩu (xác minh mật khẩu hiện tại), hoặc gửi email khôi phục mật khẩu.
+- Màn hình đăng nhập bổ sung luồng “Quên mật khẩu?”; liên kết khôi phục mở biểu mẫu đặt mật khẩu mới.
+- Giữ chức năng đăng xuất hiện có và thông báo về an toàn tài khoản.
+- Mã nguồn: `src/AccountSecurity.jsx`, tích hợp trong `src/App.jsx`.
+- Commit: `9214b39395f0a464157fadd250c8756cb46353eb`, `42fa9530fd3a08539a6c720ed2b68f99991bec49`, `b68a46ad6d54b2b6e4d4f7cd96e2c2ea391c853e`, `087ca4ed91c5bbe93a9bde0bc356e72abfb48ff2`.
+- Build APK GitHub Actions run #90 đang được kiểm tra; chưa phát hành APK cho đến khi build thành công và xác minh artifact.
