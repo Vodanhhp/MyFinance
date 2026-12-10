@@ -167,6 +167,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         await BarcodeScanner.stopScan();
       } catch {}
       document.body.classList.remove("barcode-scanner-active");
+      document.documentElement.classList.remove("barcode-scanner-active");
     }
     if (streamRef.current) streamRef.current.getTracks().forEach(track => track.stop());
     streamRef.current = null;
