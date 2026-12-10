@@ -241,3 +241,11 @@ Cập nhật lần cuối: 09/12/2026
 - Giữ nguyên nhánh Android native dùng Google ML Kit và giữ nguyên parser EMVCo/NAPAS, kiểm tra CRC, cách hiển thị thông tin người nhận và quy trình người dùng tự xác nhận giao dịch.
 - Giai đoạn hiện tại chỉ biên dịch web; chưa build hoặc kiểm thử APK.
 - Cần kiểm tra trên trình duyệt desktop/mobile: camera sau (nếu có), ảnh QR tĩnh, QR có số tiền, nội dung tiếng Việt và QR sai CRC.
+
+
+## Thu gọn giao diện riêng cho APK Android — 10/12/2026
+- Đã xác định dark-theme CSS đang ghi đè nhiều cỡ chữ/khoảng cách lớn hơn bộ giao diện cơ sở, làm APK có cảm giác phóng to và các thành phần chật/lệch.
+- Thêm nhận diện nền tảng Android bằng Capacitor và lớp CSS compact chỉ áp dụng trong APK trên màn hình điện thoại; website/PWA không bị thay đổi.
+- Thu gọn có chọn lọc tiêu đề, thẻ số dư, thẻ thống kê, thao tác nhanh, danh sách, ô nhập, thanh điều hướng, hộp thoại và màn hình QR; không dùng CSS zoom/transform toàn trang.
+- Giữ nguyên màu sắc, chức năng, schema/dữ liệu Supabase, lịch hẹn, giao dịch và ví.
+- Build APK mới để kiểm tra trực tiếp trên Oppo Reno5/ColorOS; nếu còn thành phần nào quá lớn cần tinh chỉnh tiếp theo ảnh thực tế.
