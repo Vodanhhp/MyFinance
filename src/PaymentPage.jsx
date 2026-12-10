@@ -153,6 +153,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
     nativeListenerRef.current?.remove?.();
     if (nativeScannerRef.current) import("@capacitor-mlkit/barcode-scanning").then(({ BarcodeScanner }) => BarcodeScanner.stopScan()).catch(() => {});
     document.body.classList.remove("barcode-scanner-active");
+    document.documentElement.classList.remove("barcode-scanner-active");
   }, []);
 
   async function stopCamera() {
@@ -195,6 +196,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         if (permission.camera !== "granted") throw new Error("Bạn chưa cấp quyền camera cho MyFinance.");
         scanRef.current = true;
         setScanning(true);
+        document.documentElement.classList.add("barcode-scanner-active");
         document.body.classList.add("barcode-scanner-active");
         nativeScannerRef.current = true;
         nativeListenerRef.current = await BarcodeScanner.addListener("barcodesScanned", async event => {
