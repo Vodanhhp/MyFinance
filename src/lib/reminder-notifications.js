@@ -8,7 +8,8 @@ const CHANNEL_ID = "myfinance-reminders";
 export function getReminderOffset(userId, reminderId) {
   try {
     const values = JSON.parse(localStorage.getItem(OFFSET_KEY(userId)) || "{}");
-    return Number.isFinite(Number(values[reminderId])) ? Number(values[reminderId]) : 0;
+    const value = Number(values[reminderId]);
+    return [0, 5, 1440].includes(value) ? value : 0;
   } catch { return 60; }
 }
 
