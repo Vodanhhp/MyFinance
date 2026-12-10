@@ -32,7 +32,7 @@ jobs:
         run: npm install
 
       - name: Install Capacitor 7
-        run: npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7
+        run: npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor/app@7 @capacitor/browser@7
 
       - name: Configure Capacitor
         run: |
@@ -133,6 +133,29 @@ jobs:
               if f'android:name="{permission}"' not in s:
                   s = s.replace(marker, marker + f'\n    <uses-permission android:name="{permission}" />', 1)
           p.write_text(s)
+          PY
+
+      - name: Configure MyFinance payment return link
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text(encoding="utf-8")
+          intent = """        <intent-filter android:label="MyFinance payment return">
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="myfinance" android:host="payment-return" />
+                  </intent-filter>
+          """
+          if 'android:host="payment-return"' not in s:
+              if "</activity>" not in s:
+                  raise SystemExit("Could not find MainActivity in AndroidManifest.xml")
+              s = s.replace("</activity>", intent + "        </activity>", 1)
+          ET.fromstring(s)
+          p.write_text(s, encoding="utf-8")
           PY
 
       - name: Configure ML Kit barcode model
