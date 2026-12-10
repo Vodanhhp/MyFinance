@@ -40,8 +40,8 @@ export default function AccountSecurity({ user, onSignOut }) {
       if (!recoveryMode) await reauthenticate();
       const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
       if (updateError) throw updateError;
-      setMessage("Đã cập nhật mật khẩu. Hãy ghi nhớ mật khẩu mới và không chia sẻ cho người khác.");
       reset();
+      setMessage("Đã cập nhật mật khẩu. Hãy ghi nhớ mật khẩu mới và không chia sẻ cho người khác.");
       if (recoveryMode) window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
     } catch (e) {
       setError(e.message || "Không thể cập nhật mật khẩu.");
