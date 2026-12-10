@@ -68,14 +68,20 @@ export async function syncReminderNotifications(userId, reminders) {
     }
     const now = Date.now();
     const notifications = (reminders || []).filter(item => item.status === "active").map(item => {
+      const dueAt = new Date(item.due_at);
+      if (!Number.isFinite(+dueAt) || +dueAt <= now) return null;
       const offset = getReminderOffset(userId, item.id);
-      const at = new Date(new Date(item.due_at).getTime() - offset * 60000);
-      if (!Number.isFinite(+at) || +at <= now) return null;
+      const preferredAt = new Date(+dueAt - offset * 60000);
+      // If the selected lead-time has already passed, notify at the appointment time
+      // instead of silently dropping the reminder.
+      const fallbackToDueTime = !Number.isFinite(+preferredAt) || +preferredAt <= now;
+      const at = fallbackToDueTime ? dueAt : preferredAt;
       const details = [item.person, item.note].filter(Boolean).join(" · ");
+      const prefix = fallbackToDueTime ? "Đến giờ hẹn: " : "";
       return {
         id: notificationId(item.id),
         title: "MyFinance · Nhắc lịch",
-        body: details ? `${item.title} — ${details}` : item.title,
+        body: details ? `${prefix}${item.title} — ${details}` : `${prefix}${item.title}`,
         schedule: { at, allowWhileIdle: true },
         channelId: CHANNEL_ID,
         smallIcon: "ic_stat_myfinance",
@@ -97,5 +103,36 @@ export async function clearReminderNotifications() {
     }
   } catch (error) {
     console.warn("Không thể hủy thông báo MyFinance:", error);
+  }
+}
+
+
+export async function sendTestReminderNotification() {
+  if (!isAndroidApp()) return false;
+  try {
+    const permission = await LocalNotifications.checkPermissions();
+    if (permission.display !== "granted") return false;
+    await LocalNotifications.createChannel({
+      id: CHANNEL_ID,
+      name: "Nhắc lịch MyFinance",
+      description: "Thông báo lịch hẹn và việc cần nhớ",
+      importance: 5,
+      visibility: 1,
+      vibration: true,
+    });
+    await LocalNotifications.schedule({
+      notifications: [{
+        id: 2147483000,
+        title: "MyFinance · Thông báo thử",
+        body: "Thông báo trên điện thoại đang hoạt động.",
+        schedule: { at: new Date(Date.now() + 10000), allowWhileIdle: true },
+        channelId: CHANNEL_ID,
+        smallIcon: "ic_stat_myfinance",
+      }],
+    });
+    return true;
+  } catch (error) {
+    console.warn("Không thể tạo thông báo thử MyFinance:", error);
+    return false;
   }
 }
