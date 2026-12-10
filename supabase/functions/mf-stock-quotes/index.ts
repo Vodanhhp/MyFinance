@@ -53,11 +53,11 @@ function asRows(node: any): any[] {
   const price=pickField(node,["price","lastPrice","last_price","matchPrice","match_price","last","close","matchedPrice","lastTradePrice","last_traded_price","trade_price","current_price","gia","giaKhop","giaKhopLenh","giaCuoi","lastMatchedPrice"]);
   return [...(symbol&&price!==undefined?[node]:[]),...Object.values(node).flatMap(asRows)];
 }
-function normalizeQuotes(payload: any) {
+function normalizeQuotes(payload: any, requestedSymbols: string[]) {
   const output: Record<string,any>={};
   for (const row of asRows(payload)) {
     const symbol=String(pickField(row,["symbol","ticker","code","stockCode","ma","maChungKhoan"])||"").trim().toUpperCase();
-    if(symbol!=="ACB"&&symbol!=="VCB")continue;
+    if(!requestedSymbols.includes(symbol))continue;
     const rawPrice=pickField(row,["price","lastPrice","last_price","matchPrice","match_price","last","close","matchedPrice","lastTradePrice","last_traded_price","trade_price","current_price","gia","giaKhop","giaKhopLenh","giaCuoi","lastMatchedPrice"]);
     const price=Number(String(rawPrice??"").replace(/,/g,""));
     if(!Number.isFinite(price)||price<=0)continue;
@@ -74,23 +74,44 @@ Deno.serve(async(req:Request)=>{
   if(req.method!=="POST")return new Response(JSON.stringify({error:"Method not allowed"}),{status:405,headers});
   try{
     if(!(req.headers.get("Authorization")||"").startsWith("Bearer "))return new Response(JSON.stringify({error:"Bạn cần đăng nhập MyFinance để xem giá."}),{status:401,headers});
+    const body=await req.json().catch(()=>({}));
+    const action=body?.action==="history"?"history":"quotes";
+    const symbols=Array.isArray(body?.symbols)?body.symbols.map((x:any)=>String(x).trim().toUpperCase()).filter((x:string)=>/^[A-Z0-9]{2,6}$/.test(x)).slice(0,20):["ACB","VCB"];
+    const symbol=String(body?.symbol||"").trim().toUpperCase();
+    if(action==="history"&&!/^[A-Z0-9]{2,6}$/.test(symbol))throw new Error("Mã cổ phiếu không hợp lệ.");
+    if(action==="quotes"&&!symbols.length)return new Response(JSON.stringify({source:"Algolab MCP Free",quotes:{},missing:[]}),{status:200,headers});
     const init=await mcpPost({jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"MyFinance",version:"1.0.0"}}});
     const sessionId=init.sessionId;
     if(init.parsed?.error)throw new Error(init.parsed.error.message||"Không khởi tạo được kết nối Algolab.");
     await mcpPost({jsonrpc:"2.0",method:"notifications/initialized"},sessionId);
     const listed=await mcpPost({jsonrpc:"2.0",id:2,method:"tools/list",params:{}},sessionId);
     if(listed.parsed?.error)throw new Error(listed.parsed.error.message||"Không đọc được danh sách công cụ Algolab.");
-    const tool=(listed.parsed?.result?.tools||[]).find((item:any)=>item.name==="get_quotes");
-    if(!tool)throw new Error("Algolab chưa công bố công cụ get_quotes trên cổng miễn phí.");
+    const toolName=action==="history"?"get_price_history":"get_quotes";
+    const tool=(listed.parsed?.result?.tools||[]).find((item:any)=>item.name===toolName);
+    if(!tool)throw new Error("Algolab chưa công bố công cụ "+toolName+" trên cổng miễn phí.");
     const schema=tool.inputSchema||{},properties=schema.properties||{};
-    const key=["symbols","tickers","codes","symbol"].find(name=>properties[name]);
-    if(!key)throw new Error("Chưa nhận diện được tham số mã cổ phiếu của Algolab.");
-    const args:Record<string,unknown>={[key]:properties[key].type==="array"?["ACB","VCB"]:"ACB,VCB"};
-    for(const required of schema.required||[])if(required!==key&&properties[required]?.type==="string")args[required]="HOSE";
-    const called=await mcpPost({jsonrpc:"2.0",id:3,method:"tools/call",params:{name:"get_quotes",arguments:args}},sessionId);
-    if(called.parsed?.error)throw new Error(called.parsed.error.message||"Không lấy được giá từ Algolab.");
-    const payload=parseToolPayload(called.parsed?.result),quotes=normalizeQuotes(payload);
-    return new Response(JSON.stringify({source:"Algolab MCP Free",fetchedAt:new Date().toISOString(),asOf:payload?.meta?.as_of||payload?.meta?.updated_at||payload?.as_of||null,quotes,missing:["ACB","VCB"].filter(symbol=>!quotes[symbol])}),{status:200,headers});
+    const args:Record<string,unknown>={};
+    if(action==="history"){
+      if(properties.symbol)args.symbol=symbol;
+      if(properties.interval)args.interval=["1m","5m","15m","30m","1h","1d","1w","1mo"].includes(body.interval)?body.interval:"1d";
+      if(properties.limit)args.limit=Math.max(10,Math.min(1000,Number(body.limit)||250));
+    }else{
+      const key=["symbols","tickers","codes","symbol"].find(name=>properties[name]);
+      if(!key)throw new Error("Chưa nhận diện được tham số mã cổ phiếu của Algolab.");
+      args[key]=properties[key].type==="array"?symbols:symbols.join(",");
+      for(const required of schema.required||[])if(required!==key&&properties[required]?.type==="string")args[required]="HOSE";
+    }
+    for(const required of schema.required||[])if(args[required]===undefined&&properties[required]?.type==="string")throw new Error("Thiếu tham số Algolab: "+required);
+    const called=await mcpPost({jsonrpc:"2.0",id:3,method:"tools/call",params:{name:toolName,arguments:args}},sessionId);
+    if(called.parsed?.error)throw new Error(called.parsed.error.message||"Không lấy được dữ liệu từ Algolab.");
+    const payload=parseToolPayload(called.parsed?.result);
+    if(action==="history"){
+      const rows=asRows(payload?.data||payload),number=(v:any)=>{const n=Number(String(v??"").replace(/,/g,""));return Number.isFinite(n)?n:null;};
+      const bars=rows.map((row:any)=>({time:pickField(row,["time","date","datetime","timestamp","tradingDate","trading_date","tradeDate","trade_date","thoigian","ngay"])||null,open:number(pickField(row,["open","o","openPrice","open_price","giaMoCua"])),high:number(pickField(row,["high","h","highPrice","high_price","giaCaoNhat"])),low:number(pickField(row,["low","l","lowPrice","low_price","giaThapNhat"])),close:number(pickField(row,["close","c","closePrice","close_price","cActual","c_actual","adjClose","last","price","giaDongCua"])),volume:number(pickField(row,["volume","vol","totalVolume","total_volume","khoiLuong"]))})).filter((bar:any)=>bar.time&&bar.close!==null).sort((x:any,y:any)=>new Date(x.time).getTime()-new Date(y.time).getTime());
+      return new Response(JSON.stringify({source:"Algolab MCP Free",symbol,bars,asOf:payload?.meta?.as_of||null}),{status:200,headers});
+    }
+    const quotes=normalizeQuotes(payload,symbols);
+    return new Response(JSON.stringify({source:"Algolab MCP Free",fetchedAt:new Date().toISOString(),asOf:payload?.meta?.as_of||payload?.meta?.updated_at||payload?.as_of||null,quotes,missing:symbols.filter((item:string)=>!quotes[item])}),{status:200,headers});
   }catch(error){
     const message=error instanceof Error?error.message:"Lỗi kết nối nguồn dữ liệu chứng khoán.";
     return new Response(JSON.stringify({error:message,source:"Algolab MCP Free",fetchedAt:new Date().toISOString()}),{status:502,headers});

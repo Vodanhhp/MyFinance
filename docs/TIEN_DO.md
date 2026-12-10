@@ -99,3 +99,12 @@ Cập nhật lần cuối: 09/12/2026
 - Danh sách mã lưu riêng trên thiết bị theo tài khoản đăng nhập, mặc định ACB và VCB; tối đa 20 mã.
 - Khi thay đổi danh sách, ứng dụng yêu cầu nguồn giá theo đúng các mã đang theo dõi. Không ghi danh sách hay giá vào bảng giao dịch/tài sản Supabase.
 - Các thay đổi chỉ ở src/App.jsx, src/styles.css và tài liệu tiến độ. Không sửa dữ liệu tài chính, các đối tượng Supabase ngoài phạm vi MyFinance hoặc BAOTRI.
+
+
+## Cập nhật bảng giá và đồ thị cổ phiếu – 10/12/2026
+- Mã cổ phiếu trên bảng theo dõi là nút mở đồ thị; không hiển thị tên doanh nghiệp dài hoặc dòng mô tả sàn dư thừa.
+- Màu mã và giá theo biến động so với tham chiếu: xanh khi tăng, đỏ khi giảm, vàng khi đứng giá/không có biến động được báo về.
+- Bổ sung màn hình đồ thị riêng từng mã với các khung 1D, 1W, 1M, 3M, 6M, 1Y; biểu đồ đường giá đóng cửa và các mốc cao/thấp trong vùng dữ liệu.
+- Edge Function mf-stock-quotes hỗ trợ lấy giá theo danh sách mã người dùng theo dõi và lịch sử giá cho một mã/khung thời gian; không ghi dữ liệu giá vào cơ sở dữ liệu tài chính.
+- Algolab mô tả get_price_history trả dữ liệu OHLCV, khung 1m–1mo; nến ngày là giá điều chỉnh, nến phút là giá thô. MyFinance ghi chú rõ loại giá trên màn hình đồ thị.
+- Chỉ sửa App.jsx, styles.css, mã nguồn Edge Function mf-stock-quotes và tài liệu tiến độ. Không tạo bảng mới, không sửa giao dịch/số dư, không tác động BAOTRI hoặc đối tượng Loto Lab ngoài phạm vi mf-stock-quotes.
