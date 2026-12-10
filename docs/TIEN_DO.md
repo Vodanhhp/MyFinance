@@ -179,3 +179,12 @@ Cập nhật lần cuối: 09/12/2026
 - Giảm mức ưu tiên kênh thông báo Android và tắt rung do MyFinance cấu hình để thông báo mang tính nhắc việc thông thường, không giống báo thức.
 - Files: `src/App.jsx`, `src/lib/reminder-notifications.js`, `docs/TIEN_DO.md`.
 - Cần build APK mới và kiểm tra 3 lựa chọn trên điện thoại, cả khi ứng dụng mở và khi chạy nền/đóng.
+
+
+## Sửa thông báo nền và giờ hẹn 24 giờ — 10/12/2026
+- Tăng độ tin cậy của thông báo Android: kiểm tra quyền báo thức chính xác (Alarms & reminders) trên Android 12+, hướng dẫn mở trang cài đặt hệ thống nếu quyền chưa được cấp; tiếp tục dùng thông báo cục bộ native với `allowWhileIdle: true`.
+- Giữ nguyên quyền thông báo thông thường và kênh nhắc lịch; không chuyển sang báo thức toàn màn hình, không tạo push server.
+- Trường giờ hẹn chuyển sang nhập cố định dạng 24 giờ `HH:mm` (ví dụ `07:30`, `14:05`), tự chèn dấu hai chấm khi nhập 4 chữ số và kiểm tra giờ/phút hợp lệ trước khi lưu.
+- Danh sách lịch hiển thị giờ theo chu kỳ 24 giờ; không dùng AM/PM.
+- Không thay đổi bảng/cột Supabase, lịch hẹn hiện có, giao dịch, ví hoặc dữ liệu tài chính.
+- Cần build APK mới và thử trên Oppo: cấp quyền thông báo + Alarms & reminders; đặt lịch thử vài phút tới; thu nhỏ/khóa màn hình và kiểm tra. Nếu ColorOS vẫn giới hạn nền, cần cho phép MyFinance chạy nền/không tối ưu pin trong cài đặt pin của điện thoại.
