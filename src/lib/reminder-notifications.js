@@ -140,6 +140,40 @@ export async function clearReminderNotifications() {
 }
 
 
+// Đối chiếu lịch nhắc mà ứng dụng cần có với hàng đợi native Android.
+// Dữ liệu này giúp phân biệt lỗi lập lịch trong ứng dụng với giới hạn nền của ColorOS.
+export async function getReminderNotificationStatus(userId, reminders = []) {
+  if (!isAndroidApp()) return { supported: false, reason: "Chỉ hỗ trợ trong APK Android." };
+  const permission = await LocalNotifications.checkPermissions();
+  let exact = "unknown";
+  try {
+    const result = await LocalNotifications.checkExactNotificationSetting();
+    exact = result?.exact_alarm || "unknown";
+  } catch {}
+  const pendingResult = await LocalNotifications.getPending();
+  const pending = pendingResult?.notifications || [];
+  const now = Date.now();
+  const expected = (reminders || []).filter(item => {
+    if (item.status !== "active") return false;
+    const dueAt = new Date(item.due_at).getTime();
+    if (!Number.isFinite(dueAt) || dueAt <= now) return false;
+    const offset = getReminderOffset(userId, item.id);
+    return dueAt - offset * 60000 > now || dueAt > now;
+  }).map(item => notificationId(item.id));
+  const pendingIds = new Set(pending.map(item => Number(item.id)));
+  const missing = expected.filter(id => !pendingIds.has(id));
+  return {
+    supported: true,
+    permission: permission?.display || "unknown",
+    exact,
+    expected: expected.length,
+    pending: pending.length,
+    matched: expected.length - missing.length,
+    missing: missing.length
+  };
+}
+
+
 export async function sendTestReminderNotification() {
   if (!isAndroidApp()) return false;
   try {
