@@ -138,7 +138,7 @@ Cập nhật lần cuối: 09/12/2026
 - APK Android sử dụng Capacitor Local Notifications để lên lịch thông báo cục bộ, không cần máy chủ gửi push và vẫn có thể thông báo khi ứng dụng đã đóng.
 - Xin quyền thông báo lần đầu sau khi người dùng đăng nhập; cấu hình kênh thông báo có âm thanh và rung.
 - Mỗi lịch hẹn chọn được thời điểm nhắc: trước 1 ngày, 3 giờ, 1 giờ (mặc định) hoặc đúng giờ hẹn.
-- Khi thêm/sửa/xóa/hoàn thành lịch, danh sách thông báo trên thiết bị được đồng bộ lại; lịch lặp lại sẽ nhắc kỳ kế tiếp sau khi hoàn thành kỳ hiện tại.
+- Khi thêm/sửa/xóa/hoàn thành lịch, danh sách thông báo trên thiết bị được đồng bộ lại; lịch lặp lại sẽ nhắc kỳ kế tiếp sau khi hoàn thành kỳ hiện tại. Khi đăng xuất, thông báo đang chờ được hủy để tránh lộ nội dung giữa các tài khoản trên cùng thiết bị.
 - Lựa chọn thời điểm nhắc được lưu cục bộ theo tài khoản và mã lịch hẹn trên từng thiết bị; không thêm cột/bảng Supabase, không sửa dữ liệu lịch hẹn hiện có.
 - Bổ sung quyền Android `POST_NOTIFICATIONS`, `VIBRATE`, `SCHEDULE_EXACT_ALARM`; Android có thể yêu cầu người dùng bật quyền báo thức chính xác để giờ nhắc đạt độ chính xác cao. Nếu không được cấp, hệ thống có thể giao thông báo trễ theo cơ chế tiết kiệm pin.
 - Giới hạn: thông báo nền cục bộ được hỗ trợ trong APK Android; phiên bản mở bằng trình duyệt/PWA không có cơ chế bảo đảm nhắc lịch khi trình duyệt đã đóng.
