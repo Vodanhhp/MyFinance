@@ -143,3 +143,9 @@ Cập nhật lần cuối: 09/12/2026
 - Bổ sung quyền Android `POST_NOTIFICATIONS`, `VIBRATE`, `SCHEDULE_EXACT_ALARM`; Android có thể yêu cầu người dùng bật quyền báo thức chính xác để giờ nhắc đạt độ chính xác cao. Nếu không được cấp, hệ thống có thể giao thông báo trễ theo cơ chế tiết kiệm pin.
 - Giới hạn: thông báo nền cục bộ được hỗ trợ trong APK Android; phiên bản mở bằng trình duyệt/PWA không có cơ chế bảo đảm nhắc lịch khi trình duyệt đã đóng.
 - Cần kiểm tra build APK và thử thực tế trên điện thoại: cấp quyền, đóng ứng dụng, sửa/xóa lịch, lặp lại và âm thanh/rung.
+
+### Kiểm tra build sau tích hợp thông báo
+- Build web GitHub Actions run #144 (48486495889) — **success**.
+- Build APK GitHub Actions run #17 (48486495877) — **success**, artifact `MyFinance-Android-APK` đã được tạo.
+- Sau build #17, đã bổ sung thêm dọn thông báo khi đăng xuất, icon trạng thái thông báo riêng và chỉnh thông báo hướng dẫn trong màn hình Lịch hẹn. Các thay đổi cuối này đã có trên `main`; cần chạy lại APK build từ HEAD mới nhất trước khi phát hành bản cài đặt cuối.
+- Chưa kiểm thử thực tế trên điện thoại về cấp quyền, âm thanh/rung, đóng ứng dụng, chỉnh/xóa lịch và thời điểm báo thức.
