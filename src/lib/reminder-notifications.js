@@ -2,7 +2,8 @@ import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 
 const OFFSET_KEY = userId => `myfinance247.reminder-offsets.v1.${userId}`;
-const PERMISSION_KEY = userId => `myfinance247.notifications-prompted.v1.${userId}`;\nconst EXACT_PERMISSION_KEY = userId => `myfinance247.exact-alarm-prompted.v1.${userId}`;
+const PERMISSION_KEY = userId => `myfinance247.notifications-prompted.v1.${userId}`;
+const EXACT_PERMISSION_KEY = userId => `myfinance247.exact-alarm-prompted.v1.${userId}`;
 const CHANNEL_ID = "myfinance-reminders";
 
 export function getReminderOffset(userId, reminderId) {
@@ -47,7 +48,7 @@ export async function ensureReminderNotificationPermission(userId) {
     // unless the user enables the special "Alarms & reminders" access.
     try {
       const exact = await LocalNotifications.checkExactNotificationSetting();
-      if (exact?.exactAlarm !== "granted") {
+      if (exact?.exact_alarm !== "granted") {
         let exactPrompted = false;
         try { exactPrompted = localStorage.getItem(EXACT_PERMISSION_KEY(userId)) === "1"; } catch {}
         if (!exactPrompted) {
