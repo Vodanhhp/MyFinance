@@ -1,4 +1,5 @@
 name: Build MyFinance Android APK
+# Rebuild against the finalized reminder-notification integration.
 
 on:
   push:
