@@ -406,3 +406,57 @@ body.barcode-scanner-active .barcode-scanner-modal .payment-secondary-btn{backgr
   html.myfinance-android .payment-confirm-card select { height: 43px; font-size: 13px; }
   html.myfinance-android .payment-amount-preview { font-size: 22px; }
 }
+
+
+/* Android typography: readable text with balanced component proportions. */
+@media (max-width: 620px) {
+  html.myfinance-android body { font-size: 15px; }
+  html.myfinance-android .topbar { height: 64px; }
+  html.myfinance-android .brand b { font-size: 17px; }
+  html.myfinance-android .content { padding: 16px 14px 16px; }
+  html.myfinance-android .welcome h1,
+  html.myfinance-android .page-title h1 { font-size: 25px; line-height: 1.2; }
+  html.myfinance-android .balance-head { font-size: 12px; }
+  html.myfinance-android .secure { font-size: 10px; }
+  html.myfinance-android .balance-amount-row>strong { font-size: 29px; }
+  html.myfinance-android .balance-foot { font-size: 11px; }
+  html.myfinance-android .stat-top { font-size: 11px; }
+  html.myfinance-android .stat-card strong { font-size: 17px; }
+  html.myfinance-android .section-head h2 { font-size: 15px; }
+  html.myfinance-android .quick-grid b { font-size: 11px; }
+  html.myfinance-android .tx-main b { font-size: 13px; }
+  html.myfinance-android .tx-main small { font-size: 11px; }
+  html.myfinance-android .tx-row>strong { font-size: 12px; }
+  html.myfinance-android .primary-btn { font-size: 13px; }
+  html.myfinance-android .searchbar input { font-size: 14px; }
+  html.myfinance-android .chips button { font-size: 11px; }
+  html.myfinance-android .category-row,
+  html.myfinance-android .category-manage-row { font-size: 12px; }
+  html.myfinance-android .wallet-info b,
+  html.myfinance-android .wallet-card strong { font-size: 12px; }
+  html.myfinance-android .settings-card b,
+  html.myfinance-android .info-card b,
+  html.myfinance-android .setting-row b,
+  html.myfinance-android .danger-row b { font-size: 12px; }
+  html.myfinance-android .bottom-nav { height: calc(70px + env(safe-area-inset-bottom)); }
+  html.myfinance-android .bottom-nav button { font-size: 10px; gap: 4px; }
+  html.myfinance-android .bottom-nav button svg { width: 20px; height: 20px; }
+  html.myfinance-android .modal-sheet { padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); }
+  html.myfinance-android .modal-head h2 { font-size: 21px; }
+  html.myfinance-android .modal-sheet label,
+  html.myfinance-android .category-editor label { font-size: 13px; }
+  html.myfinance-android .modal-sheet input,
+  html.myfinance-android .modal-sheet select,
+  html.myfinance-android .category-editor input { height: 46px; font-size: 16px; }
+  html.myfinance-android .auth-card h1 { font-size: 26px; }
+  html.myfinance-android .auth-intro { font-size: 13px; }
+  html.myfinance-android .auth-input input { font-size: 16px; }
+  html.myfinance-android .payment-scan-card h2 { font-size: 20px; }
+  html.myfinance-android .payment-scan-card p { font-size: 14px; }
+  html.myfinance-android .payment-secondary-btn { font-size: 14px; }
+  html.myfinance-android .payment-detail-row b { font-size: 13px; }
+  html.myfinance-android .payment-confirm-card label { font-size: 14px; }
+  html.myfinance-android .payment-confirm-card input,
+  html.myfinance-android .payment-confirm-card select { height: 47px; font-size: 16px; }
+  html.myfinance-android .payment-amount-preview { font-size: 24px; }
+}
