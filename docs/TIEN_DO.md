@@ -213,3 +213,12 @@ Cập nhật lần cuối: 09/12/2026
 - Lưu danh sách ID thông báo lịch hẹn đã lập lịch cục bộ theo tài khoản; không thêm bảng/cột Supabase và không thay đổi dữ liệu lịch hẹn.
 - Giữ nguyên Capacitor Local Notifications, allowWhileIdle, lựa chọn đúng giờ/trước 5 phút/trước 1 ngày, quyền thông báo và quyền báo thức chính xác.
 - Việc vuốt đóng khỏi đa nhiệm vẫn phụ thuộc cách ColorOS quản lý nền; cần cài APK mới và thử thực tế trên Oppo. Không coi là hoàn tất chỉ dựa vào build thành công.
+
+## Chẩn đoán hàng đợi thông báo Android — 10/12/2026
+- Đã rà soát lại: MyFinance dùng Capacitor Local Notifications để đăng ký lịch cục bộ với Android; không dựa vào JavaScript timer để chạy khi ứng dụng đã đóng. Đây là hướng phù hợp cho lịch hẹn cá nhân, không cần máy chủ push như Zalo.
+- Bổ sung chức năng kiểm tra trong mục **Lịch hẹn**: đối chiếu số lịch nhắc đang hoạt động cần lập với hàng đợi thông báo native Android; hiển thị quyền thông báo, quyền Alarms & reminders, số lịch đã khớp và số lịch còn thiếu.
+- Mục tiêu: nếu Android vẫn giữ đủ lịch nhưng vuốt đóng app không hiện thông báo, tập trung xử lý giới hạn nền/tối ưu pin của ColorOS; nếu thiếu lịch ngay trong hàng đợi, tiếp tục sửa logic lập lịch trước khi quy lỗi cho hệ điều hành.
+- Không thêm bảng/cột Supabase, không thay đổi lịch hẹn, giao dịch, ví hoặc dữ liệu tài chính. Không chuyển sang push server và không yêu cầu MyFinance chạy thường trực.
+- Files: `src/App.jsx`, `src/lib/reminder-notifications.js`.
+- Commit: `31de71581c5eeaceedefb3480b51e3e639180d0e`, `0a660a65dfad8f031ec3f6d2e61114b3df7101e6`.
+- Cần cài APK build từ commit mới nhất, mở **Lịch hẹn → Kiểm tra lịch nhắc trên điện thoại**, sau đó đặt lịch thử trong 2–3 phút và vuốt đóng ứng dụng để kiểm tra thực tế. Build thành công không thay thế kiểm thử trên Oppo/ColorOS.
