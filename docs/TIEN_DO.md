@@ -295,3 +295,13 @@ Cập nhật lần cuối: 09/12/2026
 - Edge Function mf-bank-lookup đã deploy ACTIVE version 10. Frontend commit: 7153eff3bf3522de8ff7df7e2be41436926b6d52.
 - GitHub Actions: web deploy run 48581420733, Android APK run 48581420722, web build run 48581420668.
 - Chưa xác minh API live trả tên chủ tài khoản thật. Cần đợi build/deploy rồi quét QR VietQR thật. Credit miễn phí có thể bị trừ khi tra cứu thành công; chưa nạp tiền hoặc mua credit.
+
+
+## Mở ứng dụng ngân hàng từ VietQR và xác nhận quay lại — 10/12/2026
+- Bổ sung lựa chọn ứng dụng chuyển tiền: VietinBank iPay (icb), ACB ONE (acb) và MB Bank (mb); ghi nhớ lựa chọn gần nhất trên thiết bị.
+- Khi người dùng nhập số tiền và bấm mở ngân hàng, MyFinance tra mã ngân hàng nhận theo BIN từ danh mục VietQR, sau đó tạo deeplink gồm tài khoản nhận, ngân hàng nhận, số tiền, nội dung, tên người nhận (nếu có), ứng dụng chuyển tiền và URL quay lại myfinance://payment-return.
+- Tích hợp Capacitor Browser và App; APK Android khai báo intent-filter cho liên kết quay lại để nhận sự kiện appUrlOpen. Khi người dùng quay lại app, hiển thị nhắc kiểm tra trạng thái giao dịch.
+- Việc mở app ngân hàng hoặc quay lại MyFinance tuyệt đối không tự ghi nhận giao dịch. Chỉ nút “Tôi đã chuyển tiền — ghi nhận chi” mới gọi luồng ghi chi hiện có sau xác nhận thủ công.
+- Không yêu cầu PIN/OTP, không tự động chuyển tiền, không thêm bảng/cột hoặc sửa dữ liệu Supabase.
+- Nguồn deeplink: tài liệu VietQR Kit https://www.vietqr.io/deeplink; danh sách mã app và thông tin autofill phụ thuộc ngân hàng. VietinBank iPay, ACB ONE và MB Bank được VietQR công bố có hỗ trợ autofill.
+- Cần kiểm thử APK thực tế trên Oppo Reno5: cài đủ ba app ngân hàng, thử từng lựa chọn; kiểm tra đúng người nhận/số tiền/nội dung; kiểm tra quay lại bằng callback và nút Back; xác nhận MyFinance không ghi chi tự động. Build thành công chưa thay thế kiểm thử ngân hàng thực tế.
