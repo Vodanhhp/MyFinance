@@ -339,8 +339,8 @@ export default function App() {
   const dueReminders=reminders.filter(r=>r.status==="active"&&new Date(r.due_at)<=new Date());
   const signOut=async()=>{await supabase.auth.signOut();setCloudReady(false);setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setShowTotalBalance(false);setData({transactions:[],accounts:ACCOUNT_NAMES});};
     const saveQrPayment=async payment=>{
-    const category=categoryRows.find(x=>x.flow_type==="expense");
-    const item={id:keyId(),date:new Date().toISOString(),amount:-Math.abs(Number(payment.amount)||0),currency:"VND",wallet:payment.wallet,category:category?.canonical_name||"Chi tiêu",originalCategory:category?.original_name||category?.canonical_name||"Chi tiêu",canonicalGroup:category?.group_name||"Chi tiêu",note:"Thanh toán QR · "+(payment.receiver||payment.accountNo||"Người nhận"),raw:{paymentMethod:"vietqr",paymentId:payment.id,bankBin:payment.bankBin||"",accountNo:payment.accountNo||"",receiver:payment.receiver||"",transferNote:payment.transferNote||"",paymentStatus:"user_confirmed"},flowType:null,reviewFlag:""};
+    const category=categoryRows.find(x=>x.flow_type==="expense"&&x.canonical_name===payment.category)||categoryRows.find(x=>x.flow_type==="expense");
+    const item={id:keyId(),date:new Date().toISOString(),amount:-Math.abs(Number(payment.amount)||0),currency:"VND",wallet:payment.wallet,category:category?.canonical_name||payment.category||"Chi tiêu",originalCategory:category?.original_name||category?.canonical_name||payment.category||"Chi tiêu",canonicalGroup:category?.group_name||"Chi tiêu",note:"Thanh toán QR · "+(payment.receiver||payment.accountNo||"Người nhận"),raw:{paymentMethod:"vietqr",paymentId:payment.id,bankBin:payment.bankBin||"",accountNo:payment.accountNo||"",receiver:payment.receiver||"",transferNote:payment.transferNote||"",paymentStatus:"user_confirmed"},flowType:null,reviewFlag:""};
     await saveRows([item]);
     setData(d=>({...d,transactions:[item,...d.transactions],accounts:[...new Set([...d.accounts,item.wallet])]}));
     return item.id;
