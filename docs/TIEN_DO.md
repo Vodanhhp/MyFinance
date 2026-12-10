@@ -249,3 +249,10 @@ Cập nhật lần cuối: 09/12/2026
 - Thu gọn có chọn lọc tiêu đề, thẻ số dư, thẻ thống kê, thao tác nhanh, danh sách, ô nhập, thanh điều hướng, hộp thoại và màn hình QR; không dùng CSS zoom/transform toàn trang.
 - Giữ nguyên màu sắc, chức năng, schema/dữ liệu Supabase, lịch hẹn, giao dịch và ví.
 - Build APK mới để kiểm tra trực tiếp trên Oppo Reno5/ColorOS; nếu còn thành phần nào quá lớn cần tinh chỉnh tiếp theo ảnh thực tế.
+
+
+## Tăng độ dễ đọc và định dạng số tiền — 10/12/2026
+- Tăng cỡ chữ trên APK Android có kiểm soát, đồng bộ lại chiều cao thanh điều hướng, khoảng cách và kích thước ô nhập để không phóng đại toàn màn hình.
+- Các trường số tiền ở giao dịch, lịch hẹn, số dư ban đầu của ví và xác nhận thanh toán QR tự chèn dấu chấm phân cách hàng nghìn theo định dạng Việt Nam.
+- Trước khi lưu, ứng dụng loại bỏ dấu phân cách và chuyển về số nguyên VND; không thay đổi cấu trúc dữ liệu hoặc dữ liệu đã lưu.
+- Website/PWA không bị áp dụng CSS tăng cỡ chữ dành riêng cho Android.
