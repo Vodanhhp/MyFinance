@@ -122,3 +122,12 @@ Cập nhật lần cuối: 09/12/2026
 - Files: src/PaymentPage.jsx, src/App.jsx, src/styles.css, package.json; thêm dependency jsqr.
 - Build GitHub Actions run 48442735372 – success; GitHub Pages deploy run 48442735398 – success. Commit triển khai chức năng: 25d0677bdd272478e4066b830db06bb14db0a4a8.
 - Cần kiểm thử thực tế trên điện thoại với QR VietQR thật (camera và ảnh), xác nhận parser của nhiều ngân hàng trước khi xem đây là bản ổn định.
+
+
+## Nhật ký cập nhật — 10/12/2026
+
+- Theo yêu cầu, bỏ mục **Chứng khoán** khỏi thanh điều hướng và gỡ trang theo dõi giá/biểu đồ cổ phiếu cùng phần gọi nguồn giá.
+- Giữ nguyên ví/tài khoản đầu tư, giao dịch chứng khoán đã lưu, dữ liệu lịch sử và cách phân loại các khoản chuyển tiền/đầu tư. Không xóa dữ liệu trong Supabase.
+- Giữ nguyên các mục **Tổng quan, Giao dịch, Ví tiền, Thanh toán, Cài đặt**.
+- Giao diện tổng thể hiện tại được người dùng đánh giá là ổn; không thay đổi bố cục các mục còn lại.
+- Ghi chú: mục **Giao dịch** hiện là nơi xem nhật ký giao dịch; chưa đổi tên thành “Nhật ký”.
