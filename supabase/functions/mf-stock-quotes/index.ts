@@ -109,9 +109,28 @@ Deno.serve(async(req:Request)=>{
     if(called.parsed?.error)throw new Error(called.parsed.error.message||"Không lấy được dữ liệu từ Algolab.");
     const payload=parseToolPayload(called.parsed?.result);
     if(action==="history"){
-      const rows=asRows(payload?.data||payload),number=(v:any)=>{const n=Number(String(v??"").replace(/,/g,""));return Number.isFinite(n)?n:null;};
-      const bars=rows.map((row:any)=>({time:pickField(row,["time","date","datetime","timestamp","tradingDate","trading_date","tradeDate","trade_date","thoigian","ngay"])||null,open:number(pickField(row,["open","o","openPrice","open_price","giaMoCua"])),high:number(pickField(row,["high","h","highPrice","high_price","giaCaoNhat"])),low:number(pickField(row,["low","l","lowPrice","low_price","giaThapNhat"])),close:number(pickField(row,["close","c","closePrice","close_price","cActual","c_actual","adjClose","last","price","giaDongCua"])),volume:number(pickField(row,["volume","vol","totalVolume","total_volume","khoiLuong"]))})).filter((bar:any)=>bar.time&&bar.close!==null).sort((x:any,y:any)=>new Date(x.time).getTime()-new Date(y.time).getTime());
-      return new Response(JSON.stringify({source:"Algolab MCP Free",symbol,bars,asOf:payload?.meta?.as_of||null}),{status:200,headers});
+      const data=payload?.data??payload;
+      const columns=payload?.columns||data?.columns||[];
+      let rows:any[]=[];
+      if(Array.isArray(data?.rows)&&Array.isArray(columns)){
+        rows=data.rows.map((row:any)=>Array.isArray(row)
+          ?Object.fromEntries(columns.map((col:any,i:number)=>[typeof col==="string"?col:(col?.key||col?.name||col?.field||col?.id||col?.label||col?.title||String(i)),row[i]]))
+          :row);
+      }else{
+        const nested=data?.bars||data?.candles||data?.history||data?.items||data?.records;
+        rows=asRows(nested??data);
+      }
+      const number=(v:any)=>{if(v===null||v===undefined||v==="")return null;const n=Number(String(v).replace(/,/g,""));return Number.isFinite(n)?n:null;};
+      const timeValue=(v:any)=>{if(v===null||v===undefined||v==="")return null;if(typeof v==="number"||/^\\d{10,13}$/.test(String(v))){const n=Number(v);return new Date(n<1e12?n*1000:n).toISOString();}return String(v);};
+      const bars=rows.map((row:any)=>({
+        time:timeValue(pickField(row,["time","date","datetime","timestamp","tradingDate","trading_date","tradeDate","trade_date","tradeTime","trade_time","thoigian","ngay","ngayGd","ngayGiaoDich"])),
+        open:number(pickField(row,["open","o","openPrice","open_price","giaMoCua","moCua","mo"])),
+        high:number(pickField(row,["high","h","highPrice","high_price","giaCaoNhat","caoNhat","cao"])),
+        low:number(pickField(row,["low","l","lowPrice","low_price","giaThapNhat","thapNhat","thap"])),
+        close:number(pickField(row,["close","c","closePrice","close_price","cActual","c_actual","adjClose","last","price","giaDongCua","dongCua","dong"])),
+        volume:number(pickField(row,["volume","vol","totalVolume","total_volume","khoiLuong","kl"]))
+      })).filter((bar:any)=>bar.time&&bar.close!==null&&Number.isFinite(new Date(bar.time).getTime())).sort((x:any,y:any)=>new Date(x.time).getTime()-new Date(y.time).getTime());
+      return new Response(JSON.stringify({source:"Algolab MCP Free",symbol,bars,status:payload?.status||null,providerError:payload?.error?.message||payload?.error||null,asOf:payload?.meta?.as_of||null}),{status:200,headers});
     }
     const quotes=normalizeQuotes(payload,symbols);
     return new Response(JSON.stringify({source:"Algolab MCP Free",fetchedAt:new Date().toISOString(),asOf:payload?.meta?.as_of||payload?.meta?.updated_at||payload?.as_of||null,quotes,missing:symbols.filter((item:string)=>!quotes[item])}),{status:200,headers});
