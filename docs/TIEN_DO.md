@@ -149,3 +149,10 @@ Cập nhật lần cuối: 09/12/2026
 - Build APK GitHub Actions run #17 (48486495877) — **success**, artifact `MyFinance-Android-APK` đã được tạo.
 - Sau build #17, đã bổ sung thêm dọn thông báo khi đăng xuất, icon trạng thái thông báo riêng và chỉnh thông báo hướng dẫn trong màn hình Lịch hẹn. Các thay đổi cuối này đã có trên `main`; cần chạy lại APK build từ HEAD mới nhất trước khi phát hành bản cài đặt cuối.
 - Chưa kiểm thử thực tế trên điện thoại về cấp quyền, âm thanh/rung, đóng ứng dụng, chỉnh/xóa lịch và thời điểm báo thức.
+
+
+## Khắc phục và kiểm thử thông báo lịch hẹn — 10/12/2026
+- Sửa tình huống lịch được tạo sát giờ hẹn: nếu mốc nhắc trước 1 ngày/3 giờ/1 giờ đã trôi qua, ứng dụng không bỏ lịch nữa mà chuyển sang thông báo đúng giờ hẹn.
+- Thêm nút **Gửi thông báo thử sau 10 giây** ngay trong mục Lịch hẹn để kiểm tra riêng khả năng hiển thị thông báo Android, kể cả khi đã thoát ứng dụng.
+- Không thay đổi bảng, dữ liệu lịch hẹn, giao dịch, ví hoặc bất kỳ dữ liệu Supabase nào.
+- Cần build APK mới và kiểm tra trên Oppo: bấm gửi thử, đưa ứng dụng xuống nền/khóa màn hình, xác nhận thông báo xuất hiện; sau đó kiểm tra một lịch hẹn thật.
