@@ -233,3 +233,11 @@ Cập nhật lần cuối: 09/12/2026
 - Không ghi nhận giao dịch thành công tự động: người dùng chỉ ghi sổ sau khi tự kiểm tra kết quả trong ứng dụng ngân hàng.
 - Phạm vi hiện tại: VietQR chuyển khoản NAPAS; không nhận diện QR cửa hàng/QR ví điện tử khác.
 - Cần kiểm thử thực tế bằng QR tĩnh, QR động có số tiền, QR có nội dung tiếng Việt, QR ảnh thư viện và QR sai CRC trước khi phát hành APK.
+
+
+## Mở rộng đọc VietQR trên trình duyệt web — 10/12/2026
+- Bổ sung ZXing Browser làm bộ giải mã QR cho web, không phụ thuộc riêng vào BarcodeDetector vốn chưa được hỗ trợ đồng đều giữa các trình duyệt.
+- Quét camera web dùng ZXing; chọn ảnh từ thư viện web cũng giải mã bằng ZXing.
+- Giữ nguyên nhánh Android native dùng Google ML Kit và giữ nguyên parser EMVCo/NAPAS, kiểm tra CRC, cách hiển thị thông tin người nhận và quy trình người dùng tự xác nhận giao dịch.
+- Giai đoạn hiện tại chỉ biên dịch web; chưa build hoặc kiểm thử APK.
+- Cần kiểm tra trên trình duyệt desktop/mobile: camera sau (nếu có), ảnh QR tĩnh, QR có số tiền, nội dung tiếng Việt và QR sai CRC.
