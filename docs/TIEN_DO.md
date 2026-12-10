@@ -108,3 +108,17 @@ Cập nhật lần cuối: 09/12/2026
 - Edge Function mf-stock-quotes hỗ trợ lấy giá theo danh sách mã người dùng theo dõi và lịch sử giá cho một mã/khung thời gian; không ghi dữ liệu giá vào cơ sở dữ liệu tài chính.
 - Algolab mô tả get_price_history trả dữ liệu OHLCV, khung 1m–1mo; nến ngày là giá điều chỉnh, nến phút là giá thô. MyFinance ghi chú rõ loại giá trên màn hình đồ thị.
 - Chỉ sửa App.jsx, styles.css, mã nguồn Edge Function mf-stock-quotes và tài liệu tiến độ. Không tạo bảng mới, không sửa giao dịch/số dư, không tác động BAOTRI hoặc đối tượng Loto Lab ngoài phạm vi mf-stock-quotes.
+
+
+## Thanh toán QR – giai đoạn 1 (10/12/2026)
+- Thêm mục Thanh toán riêng vào thanh điều hướng, giữ giao diện tối và ưu tiên điện thoại.
+- Tích hợp thư viện jsQR để đọc QR từ camera và ảnh thư viện; hỗ trợ bước đầu mã VietQR chuyển khoản.
+- Đọc các trường ngân hàng (BIN), số tài khoản, tên người nhận, số tiền và nội dung chuyển khoản nếu QR có cung cấp.
+- Màn hình xác nhận cho phép chỉnh số tiền khi QR không chứa số tiền, chọn ví nguồn và danh mục chi.
+- Sau khi người dùng chủ động xác nhận đã chuyển tiền, tạo giao dịch chi trong mf_transactions; dữ liệu QR đi kèm original_data. Không tự động trừ tiền trước xác nhận.
+- Lịch sử QR đã ghi nhận lưu cục bộ theo tài khoản/thiết bị; giao dịch chi được đồng bộ lên Supabase như giao dịch MyFinance thông thường.
+- Bản đầu chưa có API xác minh giao dịch từ ngân hàng và chưa thể mở chung mọi app ngân hàng bằng một deep link. Người dùng sao chép thông tin rồi tự mở app ngân hàng để chuyển và xác thực.
+- Không lưu mật khẩu, PIN hoặc OTP ngân hàng; không tạo bảng mới hoặc sửa số dư mở đầu; không triển khai thanh toán trực tiếp.
+- Files: src/PaymentPage.jsx, src/App.jsx, src/styles.css, package.json; thêm dependency jsqr.
+- Build GitHub Actions run 48442735372 – success; GitHub Pages deploy run 48442735398 – success. Commit triển khai chức năng: 25d0677bdd272478e4066b830db06bb14db0a4a8.
+- Cần kiểm thử thực tế trên điện thoại với QR VietQR thật (camera và ảnh), xác nhận parser của nhiều ngân hàng trước khi xem đây là bản ổn định.
