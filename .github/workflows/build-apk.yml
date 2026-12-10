@@ -66,10 +66,10 @@ jobs:
           source = p.read_text()
           if "setTextZoom(100)" not in source:
               if "import android.os.Bundle;" not in source:
-                  source = source.replace("import com.getcapacitor.BridgeActivity;", "import android.os.Bundle;\\nimport com.getcapacitor.BridgeActivity;")
+                  source = source.replace("import com.getcapacitor.BridgeActivity;", "import android.os.Bundle;\nimport com.getcapacitor.BridgeActivity;")
               source = source.replace(
                   "public class MainActivity extends BridgeActivity {",
-                  "public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(Bundle savedInstanceState) {\\n        super.onCreate(savedInstanceState);\\n        getBridge().getWebView().getSettings().setTextZoom(100);\\n    }"
+                  "public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        super.onCreate(savedInstanceState);\n        getBridge().getWebView().getSettings().setTextZoom(100);\n    }"
               )
               p.write_text(source)
           PY
