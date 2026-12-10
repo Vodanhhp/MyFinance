@@ -1,48 +1,32 @@
-import React, { useEffect, useRef, useState } from "react";
-import jsQR from "jsqr";
-import { Camera, ImagePlus, ScanLine, History, Copy, CheckCircle2, AlertCircle, ArrowUpRight, X, RefreshCw } from "lucide-react";
+import React, { useState } from "react";
+import { Camera, ImagePlus, ScanLine, History, ShieldCheck, Clock3, ArrowRight } from "lucide-react";
 
-const money=n=>new Intl.NumberFormat("vi-VN",{maximumFractionDigits:0}).format(Number(n)||0)+" ₫";
-const readTLV=(s)=>{const out={};let i=0;while(i+4<=s.length){const id=s.slice(i,i+2);const len=Number.parseInt(s.slice(i+2,i+4),10);if(!Number.isFinite(len)||len<0)break;const start=i+4;out[id]=s.slice(start,start+len);i=start+len;}return out;};
-const parseVietQR=(payload)=>{
-  const tags=readTLV(String(payload||""));
-  const merchant=readTLV(tags["38"]||"");
-  const accountInfo=readTLV(merchant["01"]||"");
-  const additional=readTLV(tags["62"]||"");
-  const amount=Number(tags["54"]||0);
-  const bin=String(accountInfo["00"]||"").match(/\d{6}/)?.[0]||"";
-  const accountNo=accountInfo["01"]||"";
-  const receiver=tags["59"]||"";
-  const transferNote=additional["08"]||"";
-  const isVietQR=String(payload).startsWith("000201")&&(!!bin||!!accountNo);
-  if(!isVietQR)throw new Error("Mã QR này chưa phải mã chuyển khoản VietQR được hỗ trợ.");
-  return {payload,bankBin:bin,accountNo,receiver,transferNote,amount:Number.isFinite(amount)?amount:0};
-};
-function decodeImage(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{try{const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0);const data=ctx.getImageData(0,0,canvas.width,canvas.height);const code=jsQR(data.data,data.width,data.height,{inversionAttempts:"attemptBoth"});URL.revokeObjectURL(url);if(!code)reject(new Error("Không tìm thấy mã QR trong ảnh."));else resolve(code.data);}catch(e){URL.revokeObjectURL(url);reject(e);}};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Không đọc được ảnh."));};img.src=url;});}
-export default function PaymentPage({userId,accounts,categories,onSavePayment,onToast}){
- const [historyRows,setHistoryRows]=useState([]),[payment,setPayment]=useState(null),[amount,setAmount]=useState(""),[wallet,setWallet]=useState(accounts[0]||""),[category,setCategory]=useState(categories[0]?.canonical_name||"Chi tiêu"),[showHistory,setShowHistory]=useState(false),[scanning,setScanning]=useState(false),[error,setError]=useState(""),[busy,setBusy]=useState(false),[cameraError,setCameraError]=useState("");
- const videoRef=useRef(null),canvasRef=useRef(null),streamRef=useRef(null),frameRef=useRef(null),fileRef=useRef(null),historyKey="myfinance247.qr-history.v1."+userId;
- useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem(historyKey)||"[]");if(Array.isArray(saved))setHistoryRows(saved);}catch{}},[historyKey]);
- useEffect(()=>{try{localStorage.setItem(historyKey,JSON.stringify(historyRows.slice(0,100)));}catch{}},[historyRows,historyKey]);
- useEffect(()=>{setWallet(accounts[0]||"");},[accounts.join("|")]);
- const stopCamera=()=>{if(frameRef.current)cancelAnimationFrame(frameRef.current);frameRef.current=null;if(streamRef.current)streamRef.current.getTracks().forEach(t=>t.stop());streamRef.current=null;setScanning(false);};
- useEffect(()=>()=>{if(frameRef.current)cancelAnimationFrame(frameRef.current);if(streamRef.current)streamRef.current.getTracks().forEach(t=>t.stop());},[]);
- const acceptPayload=raw=>{try{const parsed=parseVietQR(raw);setPayment({...parsed,id:crypto.randomUUID?.()||String(Date.now()),createdAt:new Date().toISOString(),status:"pending"});setAmount(parsed.amount?String(parsed.amount):"");setTransferNote(parsed.transferNote||"");setError("");setShowHistory(false);stopCamera();}catch(e){setError(e.message||"Không đọc được mã QR.");}};
- const [transferNote,setTransferNote]=useState("");
- const startCamera=async()=>{setError("");setCameraError("");try{if(!navigator.mediaDevices?.getUserMedia)throw new Error("Trình duyệt không hỗ trợ camera. Hãy chọn ảnh QR.");const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});streamRef.current=stream;setScanning(true);requestAnimationFrame(()=>{if(videoRef.current){videoRef.current.srcObject=stream;videoRef.current.play().catch(()=>{});}});const tick=()=>{if(!videoRef.current||!canvasRef.current||!streamRef.current)return;const video=videoRef.current;if(video.readyState>=2){const canvas=canvasRef.current;canvas.width=video.videoWidth;canvas.height=video.videoHeight;const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(video,0,0,canvas.width,canvas.height);const image=ctx.getImageData(0,0,canvas.width,canvas.height);const code=jsQR(image.data,image.width,image.height,{inversionAttempts:"attemptBoth"});if(code){acceptPayload(code.data);return;}}frameRef.current=requestAnimationFrame(tick);};frameRef.current=requestAnimationFrame(tick);}catch(e){setScanning(false);setCameraError(e.message||"Không mở được camera.");}};
- const chooseImage=async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;try{acceptPayload(await decodeImage(file));}catch(err){setError(err.message||"Không đọc được QR.");}};
- const copyText=async value=>{try{await navigator.clipboard.writeText(String(value||""));onToast?.("Đã sao chép.");}catch{onToast?.("Không thể sao chép trên trình duyệt này.");}};
- const confirmPaid=async()=>{const n=Number(amount);if(!n||n<=0){setError("Nhập số tiền hợp lệ trước khi tiếp tục.");return;}if(!wallet){setError("Chọn tài khoản nguồn.");return;}if(!window.confirm("Bạn xác nhận đã tự chuyển "+money(n)+" cho người nhận này trong ứng dụng ngân hàng? MyFinance sẽ ghi nhận khoản chi theo xác nhận của bạn, không phải xác nhận trực tiếp từ ngân hàng."))return;setBusy(true);setError("");try{const row={...payment,amount:n,wallet,category,transferNote,status:"user_confirmed"};await onSavePayment(row);setHistoryRows(rows=>[{...row,confirmedAt:new Date().toISOString()},...rows.filter(x=>x.id!==row.id)]);setPayment(null);setAmount("");setTransferNote("");onToast?.("Đã ghi nhận khoản chi QR vào giao dịch.");}catch(e){setError("Chưa lưu được giao dịch: "+(e.message||"Lỗi kết nối"));}finally{setBusy(false);}};
- const openBank=()=>{onToast?.("Đã sao chép số tài khoản. Hãy mở ứng dụng ngân hàng để chuyển tiền.");};
- return <section className="payment-page">
-  <div className="page-title"><div><h1>Thanh toán</h1><small className="stock-subtitle">Quét mã chuyển khoản ngân hàng</small></div><button className="text-btn payment-history-toggle" onClick={()=>{setShowHistory(v=>!v);setPayment(null);}}><History size={17}/> Lịch sử</button></div>
-  {!payment&&!showHistory&&<><div className="payment-scan-card"><div className="payment-scan-icon"><ScanLine size={42}/></div><h2>Thanh toán bằng QR</h2><p>Quét mã VietQR hoặc chọn ảnh QR từ thư viện.</p><button className="primary-btn full" onClick={startCamera}><Camera size={18}/> Quét bằng camera</button><button className="payment-secondary-btn full" onClick={()=>fileRef.current?.click()}><ImagePlus size={18}/> Chọn ảnh QR</button><input ref={fileRef} type="file" accept="image/*" hidden onChange={chooseImage}/></div>
-   {scanning&&<div className="payment-camera"><video ref={videoRef} playsInline muted/><div className="payment-scan-frame"/><button className="payment-secondary-btn full" onClick={stopCamera}><X size={17}/> Đóng camera</button><canvas ref={canvasRef} hidden/></div>}
-   {cameraError&&<div className="notice-card"><AlertCircle size={18}/><div><b>Không mở được camera</b><p>{cameraError}</p></div></div>}
-   <div className="info-card"><b>Lưu ý an toàn</b><p>MyFinance chỉ đọc thông tin trên QR. Bạn tự kiểm tra và xác thực chuyển tiền trong ứng dụng ngân hàng. Không nhập mật khẩu, PIN hoặc OTP ngân hàng vào MyFinance.</p></div>
-  </>}
-  {payment&&<div className="payment-confirm-card"><div className="payment-card-head"><b>Kiểm tra người nhận</b><button className="icon-btn" onClick={()=>setPayment(null)}><X size={18}/></button></div><div className="payment-recipient"><span>Người nhận</span><strong>{payment.receiver||"Chưa có tên trong QR"}</strong></div><div className="payment-detail-row"><span>Mã ngân hàng</span><b>{payment.bankBin||"—"}</b></div><div className="payment-detail-row"><span>Số tài khoản</span><b>{payment.accountNo||"—"}</b><button onClick={()=>copyText(payment.accountNo)}><Copy size={15}/></button></div><label>Số tiền (VND)<input type="number" inputMode="numeric" min="1" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="Nhập số tiền"/></label><label>Nội dung chuyển khoản<input value={transferNote} onChange={e=>setTransferNote(e.target.value)} placeholder="Nội dung chuyển khoản"/></label><label>Tài khoản nguồn<select value={wallet} onChange={e=>setWallet(e.target.value)}>{accounts.map(x=><option key={x}>{x}</option>)}</select></label><label>Danh mục chi<select value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(x=><option key={x.id} value={x.canonical_name}>{x.canonical_name}</option>)}{!categories.length&&<option>Chi tiêu</option>}</select></label><div className="payment-amount-preview">{money(amount)}</div><button className="payment-secondary-btn full" onClick={()=>{copyText(payment.accountNo);openBank();}}><ArrowUpRight size={17}/> Sao chép số tài khoản</button><p className="payment-disclaimer">Tiếp theo, bạn tự mở ứng dụng ngân hàng, nhập số tiền và nội dung rồi xác thực chuyển khoản.</p><button className="primary-btn full" disabled={busy} onClick={confirmPaid}>{busy?<RefreshCw className="spin"/>:<CheckCircle2 size={18}/>} Tôi đã chuyển khoản</button><small className="payment-disclaimer">Chỉ bấm sau khi hoàn tất chuyển tiền. MyFinance không tự xác minh giao dịch từ ngân hàng.</small></div>}
-  {showHistory&&<div className="payment-history-list"><div className="section-head"><h2>Lịch sử QR</h2><span>{historyRows.length} giao dịch</span></div>{historyRows.length?historyRows.map(row=><article className="payment-history-row" key={row.id}><div><b>{row.receiver||row.accountNo||"Người nhận"}</b><small>{new Date(row.confirmedAt||row.createdAt).toLocaleString("vi-VN")} · {row.wallet}</small><em>Đã ghi nhận theo xác nhận của bạn</em></div><strong>{money(row.amount)}</strong></article>):<div className="stock-empty">Chưa có giao dịch QR nào được ghi nhận trên thiết bị này.</div>}</div>}
-  {error&&<div className="notice-card"><AlertCircle size={18}/><div><b>Thông báo</b><p>{error}</p></div></div>}
- </section>;
+export default function PaymentPage() {
+  const [showHistory, setShowHistory] = useState(false);
+  return <section className="payment-page">
+    <div className="page-title">
+      <div><span className="eyebrow">THANH TOÁN AN TOÀN</span><h1>Thanh toán</h1><small className="stock-subtitle">Chuyển khoản bằng mã VietQR</small></div>
+      <button className="text-btn payment-history-toggle" onClick={() => setShowHistory(v => !v)}><History size={17}/> {showHistory ? "Quét QR" : "Lịch sử"}</button>
+    </div>
+    {showHistory ? <div className="payment-history-list">
+      <div className="section-head"><h2>Lịch sử giao dịch QR</h2><span>0 giao dịch</span></div>
+      <div className="payment-empty"><Clock3 size={30}/><b>Chưa có giao dịch QR</b><p>Các khoản chuyển khoản QR được bạn xác nhận sẽ xuất hiện tại đây.</p></div>
+    </div> : <>
+      <div className="payment-scan-card">
+        <div className="payment-scan-icon"><ScanLine size={42}/></div>
+        <h2>Thanh toán bằng QR</h2>
+        <p>Quét mã VietQR hoặc chọn ảnh mã QR để chuẩn bị thông tin chuyển khoản.</p>
+        <button className="primary-btn full payment-disabled-action" disabled><Camera size={18}/> Quét bằng camera <span>Sắp có</span></button>
+        <button className="payment-secondary-btn full payment-disabled-action" disabled><ImagePlus size={18}/> Chọn ảnh QR <span>Sắp có</span></button>
+      </div>
+      <div className="payment-flow-card">
+        <b>Quy trình thanh toán</b>
+        <div className="payment-flow-step"><span>1</span><div><strong>Quét mã VietQR</strong><small>Đọc ngân hàng, số tài khoản và số tiền.</small></div></div>
+        <div className="payment-flow-step"><span>2</span><div><strong>Kiểm tra thông tin</strong><small>Chọn ví và danh mục chi trong MyFinance.</small></div></div>
+        <div className="payment-flow-step"><span>3</span><div><strong>Chuyển tiền tại ngân hàng</strong><small>Bạn tự xác thực trong ứng dụng ngân hàng.</small></div></div>
+        <div className="payment-flow-step"><span>4</span><div><strong>Xác nhận đã chuyển</strong><small>MyFinance mới ghi nhận khoản chi vào sổ giao dịch.</small></div></div>
+      </div>
+      <div className="payment-safety-note"><ShieldCheck size={20}/><div><b>Bảo mật là ưu tiên</b><p>MyFinance không giữ tiền, không tự chuyển tiền và không yêu cầu mật khẩu, PIN hay OTP ngân hàng. Chỉ ghi nhận khoản chi sau khi bạn xác nhận.</p></div></div>
+    </>}
+  </section>;
 }
