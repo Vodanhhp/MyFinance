@@ -169,7 +169,27 @@ export default function App() {
   const [showWalletForm,setShowWalletForm] = useState(false);
   const [walletForm,setWalletForm] = useState({name:"",type:"bank",opening:"0"});
   const [walletBusy,setWalletBusy] = useState(false);
-  const [toast,setToast] = useState("");
+  const [toast,setToastState] = useState("");
+  const setToast = message => {
+    setToastState(message);
+    if (!message) return;
+    try { if (navigator.vibrate) navigator.vibrate([90, 45, 90]); } catch {}
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.16);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.17);
+        osc.onended = () => ctx.close().catch(() => {});
+      }
+    } catch {}
+  };
   const [selectedWallet,setSelectedWallet] = useState("");
   const [walletOrder,setWalletOrder] = useState([]);
   const walletHoldTimer = useRef(null);
