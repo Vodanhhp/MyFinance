@@ -306,3 +306,11 @@ Cập nhật lần cuối: 09/12/2026
 - Không yêu cầu PIN/OTP, không tự động chuyển tiền, không thêm bảng/cột hoặc sửa dữ liệu Supabase.
 - Nguồn deeplink: tài liệu VietQR Kit https://www.vietqr.io/deeplink; danh sách mã app và thông tin autofill phụ thuộc ngân hàng. VietinBank iPay, ACB ONE và MB Bank được VietQR công bố có hỗ trợ autofill.
 - Cần kiểm thử APK thực tế trên Oppo Reno5: cài đủ ba app ngân hàng, thử từng lựa chọn; kiểm tra đúng người nhận/số tiền/nội dung; kiểm tra quay lại bằng callback và nút Back; xác nhận MyFinance không ghi chi tự động. Build thành công chưa thay thế kiểm thử ngân hàng thực tế.
+
+
+## Sửa cách mở liên kết ngân hàng – 10/12/2026
+- VietQR Android deeplink API xác nhận VietinBank iPay (icb), ACB ONE (acb), MB Bank (mb) đều được đánh dấu hỗ trợ autofill.
+- Giữ cấu trúc tham số thanh toán VietQR: app là ngân hàng gửi do người dùng chọn; ba là tài khoản + mã ngân hàng nhận; am/tn là số tiền/nội dung; bn chỉ gửi khi tên người nhận đã xác minh; url là liên kết quay lại MyFinance.
+- Thay cách gọi deeplink Android từ Capacitor Browser Custom Tab sang Capacitor App Launcher để bàn giao URL qua cơ chế mở ứng dụng bên ngoài của Android; giữ luồng web fallback và xử lý callback quay lại.
+- Không tự xác nhận giao dịch, không tự ghi khoản chi và không thay đổi dữ liệu tài chính.
+- Cần cài APK mới và kiểm tra thực tế cả 3 app trên thiết bị; chưa kết luận đã khắc phục cho đến khi xác nhận màn hình chuyển tiền/điền sẵn thông tin.
