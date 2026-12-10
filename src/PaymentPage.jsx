@@ -338,14 +338,14 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       deeplink.searchParams.set("ba", qr.account + "@" + recipientBankCode);
       deeplink.searchParams.set("am", String(numericAmount));
       deeplink.searchParams.set("tn", note.trim() || ("Chuyen khoan " + (qr.name || qr.account)));
-      if (qr.name) deeplink.searchParams.set("bn", qr.name.toUpperCase());
+      if (qr.verifiedName && qr.name) deeplink.searchParams.set("bn", qr.name.toUpperCase());
       deeplink.searchParams.set("url", PAYMENT_RETURN_URL);
       setBankAppOpened(true);
       setBankReturnPending(false);
       if (Capacitor.isNativePlatform()) {
         await Browser.open({ url: deeplink.toString() });
       } else {
-        const opened = window.open(deeplink.toString(), "_blank", "noopener,noreferrer");
+        const opened = window.open(deeplink.toString(), "_blank");
         if (!opened) window.location.assign(deeplink.toString());
       }
     } catch (e) {
