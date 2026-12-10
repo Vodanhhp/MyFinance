@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { Camera, ImagePlus, ScanLine, History, ShieldCheck, Clock3, X, RefreshCw, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
+import { BrowserMultiFormatReader } from "@zxing/browser";
 
 function readTlv(source) {
   const bytes = source instanceof Uint8Array ? source : new TextEncoder().encode(String(source ?? ""));
@@ -113,6 +114,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
   const fileRef = useRef(null);
   const nativeScannerRef = useRef(false);
   const nativeListenerRef = useRef(null);
+  const browserReaderRef = useRef(null);
   const expenseCategories = categories.filter(x => x.flow_type === "expense");
   const storageKey = "myfinance247.qr-history." + userId;
 
@@ -124,26 +126,26 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
     if (!category && expenseCategories.length) setCategory(expenseCategories[0].canonical_name);
   }, [expenseCategories, category]);
   useEffect(() => {
-    if (!scanning || Capacitor.isNativePlatform() || !streamRef.current || !videoRef.current) return;
-    const video = videoRef.current;
-    video.srcObject = streamRef.current;
-    video.play().catch(() => setError("Không phát được hình ảnh camera."));
-    if (!("BarcodeDetector" in window)) return;
-    const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+    if (!scanning || Capacitor.isNativePlatform() || !videoRef.current) return;
     scanRef.current = true;
-    let frame = 0;
-    const scanFrame = async () => {
-      if (!scanRef.current || !videoRef.current) return;
-      if (video.readyState >= 2) {
-        try {
-          const codes = await detector.detect(video);
-          if (codes.length && codes[0].rawValue) { acceptRaw(codes[0].rawValue); return; }
-        } catch {}
+    const reader = new BrowserMultiFormatReader();
+    let controls;
+    reader.decodeFromVideoDevice(undefined, videoRef.current, (result, error, activeControls) => {
+      if (activeControls) controls = activeControls;
+      if (result?.getText?.() && scanRef.current) {
+        scanRef.current = false;
+        acceptRaw(result.getText());
       }
-      if (scanRef.current) frame = requestAnimationFrame(scanFrame);
+    }).then(activeControls => {
+      controls = activeControls;
+      if (!scanRef.current) controls?.stop?.();
+    }).catch(error => {
+      if (scanRef.current) setError(error?.name === "NotAllowedError" ? "Bạn chưa cấp quyền camera. Hãy cho phép camera hoặc chọn ảnh QR." : "Không mở được camera hoặc trình duyệt không hỗ trợ quét QR.");
+    });
+    return () => {
+      scanRef.current = false;
+      controls?.stop?.();
     };
-    frame = requestAnimationFrame(scanFrame);
-    return () => cancelAnimationFrame(frame);
   }, [scanning]);
   useEffect(() => () => {
     scanRef.current = false;
@@ -167,6 +169,8 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
     }
     if (streamRef.current) streamRef.current.getTracks().forEach(track => track.stop());
     streamRef.current = null;
+    try { browserReaderRef.current?.reset?.(); } catch {}
+    browserReaderRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
     setScanning(false);
   }
@@ -207,18 +211,12 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       }
       return;
     }
-    if (!navigator.mediaDevices?.getUserMedia || !("BarcodeDetector" in window)) {
-      setError("Trình duyệt này chưa hỗ trợ quét QR trực tiếp. Bạn có thể chọn ảnh mã QR từ thư viện.");
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError("Trình duyệt không hỗ trợ camera. Bạn có thể chọn ảnh mã QR từ thư viện.");
       return;
     }
-    try {
-      streamRef.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-      scanRef.current = true;
-      setScanning(true);
-    } catch (e) {
-      await stopCamera();
-      setError(e.name === "NotAllowedError" ? "Bạn chưa cấp quyền camera. Hãy cho phép camera hoặc chọn ảnh QR." : "Không mở được camera trên thiết bị này.");
-    }
+    scanRef.current = true;
+    setScanning(true);
   }
   async function readImage(file) {
     setError("");
@@ -232,7 +230,18 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         result = await BarcodeScanner.readBarcodesFromImage({ path: photo.path, formats: [BarcodeFormat.QrCode] });
       } else {
         if (!file) return;
-        result = await BarcodeScanner.readBarcodesFromImage({ blob: file, formats: [BarcodeFormat.QrCode] });
+        const reader = new BrowserMultiFormatReader();
+        const imageUrl = URL.createObjectURL(file);
+        try {
+          const decoded = await reader.decodeFromImageUrl(imageUrl);
+          const raw = decoded?.getText?.();
+          if (!raw) throw new Error("Không tìm thấy mã QR trong ảnh đã chọn.");
+          acceptRaw(raw);
+        } finally {
+          URL.revokeObjectURL(imageUrl);
+          reader.reset();
+        }
+        return;
       }
       const raw = result.barcodes?.find(item => item.rawValue)?.rawValue;
       if (!raw) throw new Error("Không tìm thấy mã QR trong ảnh đã chọn.");
