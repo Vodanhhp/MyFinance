@@ -8,7 +8,7 @@ const CHANNEL_ID = "myfinance-reminders";
 export function getReminderOffset(userId, reminderId) {
   try {
     const values = JSON.parse(localStorage.getItem(OFFSET_KEY(userId)) || "{}");
-    return Number.isFinite(Number(values[reminderId])) ? Number(values[reminderId]) : 60;
+    return Number.isFinite(Number(values[reminderId])) ? Number(values[reminderId]) : 0;
   } catch { return 60; }
 }
 
@@ -46,9 +46,9 @@ export async function ensureReminderNotificationPermission(userId) {
       id: CHANNEL_ID,
       name: "Nhắc lịch MyFinance",
       description: "Thông báo lịch hẹn và việc cần nhớ",
-      importance: 5,
+      importance: 4,
       visibility: 1,
-      vibration: true,
+      vibration: false,
     });
     return true;
   } catch (error) {
