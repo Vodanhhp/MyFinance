@@ -2,7 +2,7 @@ import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 
 const OFFSET_KEY = userId => `myfinance247.reminder-offsets.v1.${userId}`;
-const PERMISSION_KEY = userId => `myfinance247.notifications-prompted.v1.${userId}`;
+const PERMISSION_KEY = userId => `myfinance247.notifications-prompted.v1.${userId}`;\nconst EXACT_PERMISSION_KEY = userId => `myfinance247.exact-alarm-prompted.v1.${userId}`;
 const CHANNEL_ID = "myfinance-reminders";
 
 export function getReminderOffset(userId, reminderId) {
@@ -43,6 +43,21 @@ export async function ensureReminderNotificationPermission(userId) {
       status = await LocalNotifications.requestPermissions();
     }
     if (status.display !== "granted") return false;
+    // Android 12+ can silently downgrade scheduled reminders to inexact alarms
+    // unless the user enables the special "Alarms & reminders" access.
+    try {
+      const exact = await LocalNotifications.checkExactNotificationSetting();
+      if (exact?.exactAlarm !== "granted") {
+        let exactPrompted = false;
+        try { exactPrompted = localStorage.getItem(EXACT_PERMISSION_KEY(userId)) === "1"; } catch {}
+        if (!exactPrompted) {
+          try { localStorage.setItem(EXACT_PERMISSION_KEY(userId), "1"); } catch {}
+          await LocalNotifications.changeExactNotificationSetting();
+        }
+      }
+    } catch (error) {
+      console.warn("Chưa xác minh được quyền báo thức chính xác:", error);
+    }
     await LocalNotifications.createChannel({
       id: CHANNEL_ID,
       name: "Nhắc lịch MyFinance",
