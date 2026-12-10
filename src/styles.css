@@ -291,3 +291,10 @@ body{font-size:16px}
 .payment-flow-card{padding:17px;background:#151f1b;border:1px solid #2b3a34;border-radius:17px;color:#edf6f0}.payment-flow-card>b{display:block;font-size:14px;margin-bottom:13px}.payment-flow-step{display:flex;align-items:flex-start;gap:11px;padding:10px 0;border-top:1px solid #2b3a34}.payment-flow-step>span{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border-radius:9px;background:#1d4932;color:#70e1a5;font-size:12px;font-weight:800}.payment-flow-step strong,.payment-flow-step small{display:block}.payment-flow-step strong{font-size:12px}.payment-flow-step small{margin-top:4px;color:#9aaca1;font-size:11px;line-height:1.5}
 .payment-safety-note{display:flex;gap:11px;padding:14px;background:#1a3024;border:1px solid #315641;border-radius:15px;color:#6fe0a3}.payment-safety-note>div{min-width:0}.payment-safety-note b{display:block;color:#e8f5ec;font-size:12px}.payment-safety-note p{margin:5px 0 0;color:#a9bdb0;font-size:11px;line-height:1.6}
 @media(max-width:370px){.bottom-nav button{font-size:8px;gap:3px}.bottom-nav button svg{width:19px;height:19px}}
+
+/* Bottom navigation: five evenly spaced items after removing the stock tab. */
+.bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.bottom-nav button{min-width:0;padding:0 2px;font-size:9px;line-height:1.15;gap:4px;white-space:nowrap}
+.bottom-nav button span{display:block;max-width:100%;letter-spacing:-.2px}
+.bottom-nav button svg{flex:0 0 auto}
+@media(max-width:370px){.bottom-nav button{font-size:8px;gap:3px}.bottom-nav button svg{width:18px;height:18px}}
