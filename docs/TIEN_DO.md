@@ -222,3 +222,14 @@ Cập nhật lần cuối: 09/12/2026
 - Files: `src/App.jsx`, `src/lib/reminder-notifications.js`.
 - Commit: `31de71581c5eeaceedefb3480b51e3e639180d0e`, `0a660a65dfad8f031ec3f6d2e61114b3df7101e6`.
 - Cần cài APK build từ commit mới nhất, mở **Lịch hẹn → Kiểm tra lịch nhắc trên điện thoại**, sau đó đặt lịch thử trong 2–3 phút và vuốt đóng ứng dụng để kiểm tra thực tế. Build thành công không thay thế kiểm thử trên Oppo/ColorOS.
+
+
+## VietQR – nâng cấp bộ quét và kiểm tra dữ liệu (10/12/2026)
+- Chuyển quét QR trên APK Android sang Google ML Kit qua Capacitor plugin, không phụ thuộc BarcodeDetector của Android WebView.
+- Chọn ảnh QR trên Android dùng bộ chọn ảnh hệ thống và ML Kit đọc ảnh; bản web tiếp tục đọc ảnh qua API Barcode Detection của plugin.
+- Bộ phân tích kiểm tra cấu trúc EMVCo TLV theo độ dài byte UTF-8, yêu cầu VND (704), quốc gia VN, NAPAS AID `A000000727`, BIN 6 số, số tài khoản/định danh và CRC-16/CCITT-FALSE hợp lệ.
+- Đọc số tiền ở trường 54, nội dung chuyển khoản ở trường 62/08, dịch vụ NAPAS nếu có.
+- Không tự coi trường tên hiển thị trong QR là tên chủ tài khoản đã được ngân hàng xác minh; giao diện đã ghi rõ giới hạn này.
+- Không ghi nhận giao dịch thành công tự động: người dùng chỉ ghi sổ sau khi tự kiểm tra kết quả trong ứng dụng ngân hàng.
+- Phạm vi hiện tại: VietQR chuyển khoản NAPAS; không nhận diện QR cửa hàng/QR ví điện tử khác.
+- Cần kiểm thử thực tế bằng QR tĩnh, QR động có số tiền, QR có nội dung tiếng Việt, QR ảnh thư viện và QR sai CRC trước khi phát hành APK.
