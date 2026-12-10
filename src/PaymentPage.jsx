@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { Camera, ImagePlus, ScanLine, History, ShieldCheck, Clock3, X, RefreshCw, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
 import { BrowserMultiFormatReader } from "@zxing/browser";
+import { supabase } from "./lib/supabase";
 
 const parseVndInput = value => Number(String(value ?? "").replace(/[^0-9]/g, "")) || 0;
 const formatVndInput = value => { const digits = String(value ?? "").replace(/[^0-9]/g, ""); return digits ? new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(Number(digits)) : ""; };
@@ -85,6 +86,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
   const [showHistory, setShowHistory] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [qr, setQr] = useState(null);
+  const [lookup, setLookup] = useState({ status: "idle", message: "" });
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [wallet, setWallet] = useState(wallets[0] || "");
@@ -179,14 +181,36 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
     if (videoRef.current) videoRef.current.srcObject = null;
     setScanning(false);
   }
+  async function lookupAccount(parsed) {
+    setLookup({ status: "loading", message: "Đang xác minh tên chủ tài khoản..." });
+    try {
+      if (!supabase) throw new Error("MyFinance chưa kết nối dịch vụ dữ liệu.");
+      const { data, error } = await supabase.functions.invoke("mf-bank-lookup", {
+        body: { bin: parsed.bankBin, accountNumber: parsed.account }
+      });
+      if (error) throw error;
+      if (!data?.verified || !data?.accountName) {
+        setLookup({ status: "unverified", message: data?.error || "Ngân hàng hoặc tài khoản chưa hỗ trợ tra cứu." });
+        return;
+      }
+      setQr(current => current && current.bankBin === parsed.bankBin && current.account === parsed.account
+        ? { ...current, name: data.accountName, verifiedName: true }
+        : current);
+      setLookup({ status: "verified", message: "Đã tra cứu được tên chủ tài khoản." });
+    } catch (e) {
+      setLookup({ status: "error", message: e?.message || "Chưa tra cứu được tên chủ tài khoản. Bạn vẫn có thể kiểm tra thông tin trong ứng dụng ngân hàng." });
+    }
+  }
   function acceptRaw(raw) {
     try {
       const parsed = parseVietQr(raw);
       setQr(parsed);
+      setLookup({ status: "loading", message: "Đang xác minh tên chủ tài khoản..." });
       setAmount(formatVndInput(parsed.amount || ""));
       setNote(parsed.note || "");
       setError("");
       void stopCamera();
+      void lookupAccount(parsed);
     } catch (e) { setError(e.message || "Không đọc được mã QR."); }
   }
   async function startCamera() {
@@ -304,7 +328,9 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       </div>}
       {qr && <div className="payment-confirm-card">
         <div className="payment-card-head"><b>Kiểm tra người nhận</b><button className="icon-btn" onClick={() => setQr(null)}><X/></button></div>
-        <div className="payment-recipient"><span>Tên hiển thị trong mã QR (chưa xác minh từ ngân hàng)</span><strong>{qr.name || "Mã QR không cung cấp tên hiển thị"}</strong></div>
+        <div className="payment-recipient"><span>{qr.verifiedName ? "Tên chủ tài khoản đã tra cứu" : "Tên hiển thị trong mã QR (chưa xác minh)"}</span><strong>{qr.name || "Mã QR không cung cấp tên hiển thị"}</strong></div>
+        <div className={"payment-detail-row payment-lookup-status " + (lookup.status === "verified" ? "is-verified" : "")}><span>Tra cứu ngân hàng</span><b>{lookup.status === "loading" ? "Đang tra cứu..." : lookup.status === "verified" ? "Đã xác minh tên" : lookup.status === "unverified" ? "Chưa tra cứu được" : lookup.status === "error" ? "Lỗi tra cứu" : "Chưa tra cứu"}</b></div>
+        {lookup.message && <small className="payment-disclaimer">{lookup.message}</small>}
         <div className="payment-detail-row"><span>Mã ngân hàng (BIN)</span><b>{qr.bankBin || "—"}</b></div>
         <div className="payment-detail-row"><span>Số tài khoản / định danh</span><b>{qr.account}</b></div>
         {qr.serviceCode && <div className="payment-detail-row"><span>Dịch vụ NAPAS</span><b>{qr.serviceCode}</b></div>}
@@ -315,7 +341,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         <label>Danh mục chi<select value={category} onChange={e => setCategory(e.target.value)}>{expenseCategories.map(x => <option key={x.id} value={x.canonical_name}>{x.canonical_name}</option>)}</select></label>
         <div className="payment-amount-preview">{amount ? money(amount) : "Chưa nhập số tiền"}</div>
         <button className="primary-btn full" onClick={confirmPaid} disabled={busy || !amount || !wallet || !category}><CheckCircle2 size={18}/>{busy ? "Đang lưu..." : "Tôi đã chuyển tiền"}</button>
-        <small className="payment-disclaimer">Tên hiển thị được đọc từ QR, không phải xác nhận chủ tài khoản từ ngân hàng. Chỉ ghi nhận sau khi ứng dụng ngân hàng báo chuyển khoản thành công.</small>
+        <small className="payment-disclaimer">MyFinance tra cứu tên người nhận qua Casso/VietQR khi có hỗ trợ. Nếu không tra cứu được, hãy tự đối chiếu trong ứng dụng ngân hàng. Chỉ ghi nhận sau khi ứng dụng ngân hàng báo chuyển khoản thành công.</small>
       </div>}
       {error && !scanning && <div className="notice-card payment-error"><AlertTriangle size={19}/><div><b>Thông báo</b><p>{error}</p></div></div>}
       {!qr && <div className="payment-flow-card">
