@@ -248,6 +248,14 @@ body{font-size:16px}
 .payment-secondary-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#20332a;border:1px solid #3b5847;border-radius:12px;color:#d8e9df;padding:13px 15px;font-size:14px;font-weight:800;cursor:pointer}
 .payment-secondary-btn.full{width:100%;margin-top:9px}
 .payment-camera{position:relative;padding:10px;background:#050907;border:1px solid #345440;border-radius:16px;overflow:hidden}
+.payment-camera-heading{display:grid;gap:4px;padding:4px 3px 11px;color:#eff8f2}
+.payment-camera-heading b{font-size:15px}
+.payment-camera-heading small{font-size:12px;color:#a9b9af}
+.payment-camera-toast{position:absolute;z-index:5;left:50%;top:47%;transform:translate(-50%,-50%);width:min(88%,360px);display:flex;align-items:center;gap:10px;padding:14px 13px;background:rgba(18,27,22,.96);border:1px solid #e3b85b;border-radius:14px;box-shadow:0 12px 35px #0009;color:#fff4d5;font-size:14px;line-height:1.4;backdrop-filter:blur(8px)}
+.payment-camera-toast>svg{flex:0 0 auto;color:#f3c65d}
+.payment-camera-toast span{flex:1;min-width:0}
+.payment-camera-toast button{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border:0;border-radius:50%;background:#ffffff18;color:#fff}
+
 .payment-camera video{display:block;width:100%;max-height:55vh;object-fit:cover;border-radius:10px}
 .payment-scan-frame{position:absolute;left:15%;right:15%;top:14%;bottom:28%;border:2px solid #4ce29b;border-radius:18px;box-shadow:0 0 0 999px #0003;pointer-events:none}
 .payment-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
