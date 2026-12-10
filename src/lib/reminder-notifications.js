@@ -89,3 +89,15 @@ export async function syncReminderNotifications(userId, reminders) {
     console.warn("Không thể đồng bộ lịch thông báo MyFinance:", error);
   }
 }
+
+export async function clearReminderNotifications() {
+  if (!isAndroidApp()) return;
+  try {
+    const pending = await LocalNotifications.getPending();
+    if (pending.notifications.length) {
+      await LocalNotifications.cancel({ notifications: pending.notifications.map(item => ({ id: item.id })) });
+    }
+  } catch (error) {
+    console.warn("Không thể hủy thông báo MyFinance:", error);
+  }
+}
