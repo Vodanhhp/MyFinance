@@ -52,9 +52,13 @@ export async function ensureReminderNotificationPermission(userId) {
         let exactPrompted = false;
         try { exactPrompted = localStorage.getItem(EXACT_PERMISSION_KEY(userId)) === "1"; } catch {}
         if (!exactPrompted) {
+          // Chỉ tự mở trang cài đặt một lần để tránh làm phiền ở mỗi lần mở app.
           try { localStorage.setItem(EXACT_PERMISSION_KEY(userId), "1"); } catch {}
           await LocalNotifications.changeExactNotificationSetting();
         }
+        // Chờ người dùng quay lại từ Cài đặt rồi kiểm tra lại quyền.
+        // Nếu chưa cấp, syncReminderNotifications vẫn đặt lịch inexact làm phương án dự phòng.
+        try { await LocalNotifications.checkExactNotificationSetting(); } catch {}
       }
     } catch (error) {
       console.warn("Chưa xác minh được quyền báo thức chính xác:", error);
