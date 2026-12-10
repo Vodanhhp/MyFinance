@@ -188,3 +188,12 @@ Cập nhật lần cuối: 09/12/2026
 - Danh sách lịch hiển thị giờ theo chu kỳ 24 giờ; không dùng AM/PM.
 - Không thay đổi bảng/cột Supabase, lịch hẹn hiện có, giao dịch, ví hoặc dữ liệu tài chính.
 - Cần build APK mới và thử trên Oppo: cấp quyền thông báo + Alarms & reminders; đặt lịch thử vài phút tới; thu nhỏ/khóa màn hình và kiểm tra. Nếu ColorOS vẫn giới hạn nền, cần cho phép MyFinance chạy nền/không tối ưu pin trong cài đặt pin của điện thoại.
+
+
+## Tăng độ tin cậy đồng bộ thông báo Android khi quay lại ứng dụng — 10/12/2026
+- Giữ thông báo lịch hẹn bằng Capacitor Local Notifications; không dùng JavaScript timer làm cơ chế nền.
+- Bổ sung đồng bộ lại lịch thông báo native khi ứng dụng được đưa về foreground/focus hoặc WebView chuyển sang trạng thái visible. Việc này xử lý trường hợp Android xóa lịch exact alarm sau khi người dùng thay đổi quyền Alarms & reminders.
+- Khi quyền exact alarm chưa được cấp, vẫn tạo lịch thông báo theo cơ chế inexact của Android làm phương án dự phòng; khi người dùng cấp quyền và quay lại ứng dụng, lịch được đồng bộ lại để dùng exact alarm.
+- Không mở trang cài đặt quyền exact alarm lặp đi lặp lại; chỉ tự mở một lần, người dùng có thể bật quyền sau trong cài đặt hệ thống.
+- Không thay đổi giao diện, schema/dữ liệu Supabase, lịch hẹn, giao dịch hoặc ví.
+- Cần build APK mới và kiểm tra trên Oppo: cấp quyền thông báo; bật Alarms & reminders; đặt lịch thử; thu nhỏ app/khóa màn hình; mở lại app rồi kiểm tra lịch vẫn còn sau khi quay lại foreground.
