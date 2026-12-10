@@ -1,0 +1,98 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+const APP_ID = "trial-app_3c1e7aa6dabfbc3b9e51517e";
+const APP_SECRET = "sec_JNc1O6gF313FJOiG6IfejyTcVkc7G3xI";
+const API_BASE = "https://openapi.casso.vn";
+const ALLOWED_ORIGINS = new Set([
+  "https://myfinance.vieclamhp247.com",
+  "https://vodanhhp.github.io",
+  "http://localhost:5173",
+]);
+let cachedToken = "";
+let tokenExpiresAt = 0;
+
+function headersFor(origin: string | null) {
+  return {
+    "Access-Control-Allow-Origin": origin && ALLOWED_ORIGINS.has(origin)
+      ? origin
+      : "https://myfinance.vieclamhp247.com",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store",
+  };
+}
+
+async function getAccessToken(): Promise<string> {
+  if (cachedToken && Date.now() < tokenExpiresAt - 60_000) return cachedToken;
+  const response = await fetch(API_BASE + "/oauth/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ app_id: APP_ID, app_secret: APP_SECRET }),
+    signal: AbortSignal.timeout(12_000),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || !payload?.access_token) {
+    throw new Error("Không xác thực được với dịch vụ tra cứu tài khoản.");
+  }
+  cachedToken = String(payload.access_token);
+  const expiresIn = Math.max(60, Number(payload.expires_in) || 900);
+  tokenExpiresAt = Date.now() + expiresIn * 1000;
+  return cachedToken;
+}
+
+Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("Origin");
+  const headers = headersFor(origin);
+  if (req.method === "OPTIONS") return new Response("ok", { headers });
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers });
+  }
+  try {
+    if (!(req.headers.get("Authorization") || "").startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Bạn cần đăng nhập MyFinance để tra cứu." }), { status: 401, headers });
+    }
+    const body = await req.json().catch(() => ({}));
+    const bin = String(body?.bin ?? "").trim();
+    const accountNumber = String(body?.accountNumber ?? "").trim();
+    if (!/^\d{6}$/.test(bin)) {
+      return new Response(JSON.stringify({ error: "Mã BIN ngân hàng không hợp lệ." }), { status: 400, headers });
+    }
+    if (!/^\d{6,19}$/.test(accountNumber)) {
+      return new Response(JSON.stringify({ error: "Số tài khoản phải có từ 6 đến 19 chữ số để tra cứu." }), { status: 400, headers });
+    }
+
+    const token = await getAccessToken();
+    const response = await fetch(API_BASE + "/paykit/v1/lookup", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ bin: Number(bin), accountNumber }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      cachedToken = "";
+      tokenExpiresAt = 0;
+      throw new Error("Phiên tra cứu hết hạn. Vui lòng thử lại.");
+    }
+    if (response.status === 429) {
+      return new Response(JSON.stringify({ error: "Dịch vụ tra cứu đã hết hạn mức hoặc đang giới hạn lượt gọi." }), { status: 429, headers });
+    }
+    if (!response.ok) throw new Error("Dịch vụ tra cứu đang tạm thời không khả dụng.");
+    if (payload?.code !== "00" || !payload?.data?.accountName) {
+      return new Response(JSON.stringify({
+        verified: false,
+        code: String(payload?.code ?? ""),
+        error: String(payload?.desc ?? "Không tra cứu được tên chủ tài khoản."),
+      }), { status: 200, headers });
+    }
+    return new Response(JSON.stringify({
+      verified: true,
+      accountName: String(payload.data.accountName).trim(),
+    }), { status: 200, headers });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Lỗi kết nối dịch vụ tra cứu.";
+    return new Response(JSON.stringify({ error: message }), { status: 502, headers });
+  }
+});
