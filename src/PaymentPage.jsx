@@ -279,7 +279,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         <button className="payment-secondary-btn full" onClick={() => Capacitor.isNativePlatform() ? readImage() : fileRef.current?.click()}><ImagePlus size={18}/> Chọn ảnh QR từ thư viện</button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => readImage(e.target.files?.[0])}/>
       </div>}
-      {scanning && <div className="payment-camera">
+      {scanning && <div className={`payment-camera ${Capacitor.isNativePlatform() ? "barcode-scanner-modal" : ""}`}>
         <div className="payment-camera-heading"><b>Đưa mã QR vào khung quét</b><small>Giữ điện thoại ổn định, đủ ánh sáng</small></div>
         {!Capacitor.isNativePlatform() && <video ref={videoRef} autoPlay muted playsInline/>}
         {Capacitor.isNativePlatform() && <div className="native-scanner-hint">Đưa mã VietQR vào vùng camera. MyFinance sẽ tự đọc khi nhận diện được mã.</div>}
