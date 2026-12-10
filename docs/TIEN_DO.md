@@ -168,3 +168,14 @@ Cập nhật lần cuối: 09/12/2026
 - Files: `src/App.jsx`, `src/styles.css`.
 - Commit: `17f39f6ba7e4d3ecf9aea02150b7e861e1a6e4dc`, `4acb4fcdb6ab4885176e0ef29cea63e72b4d1e50`.
 - Cần build và kiểm tra trên trình duyệt/APK: tạo lịch thử cách hiện tại 1–2 phút, để MyFinance mở, xác nhận cửa sổ nhắc tự xuất hiện đúng hạn; sau đó kiểm tra khi chuyển ứng dụng rồi quay lại.
+
+
+## Đơn giản hóa nhắc lịch theo kiểu lịch Google — 10/12/2026
+- Đã thống nhất trải nghiệm nhắc lịch đơn giản, không biến lịch hẹn thành báo thức hoặc hộp thoại yêu cầu thao tác.
+- Mỗi lịch chọn một trong ba mốc: đúng giờ hẹn, trước 5 phút hoặc trước 1 ngày; mặc định cho lịch mới là đúng giờ.
+- Android lên lịch thông báo cục bộ theo mốc đã chọn; khi MyFinance đang mở, ứng dụng cũng hiện một thông báo ngắn theo cùng mốc.
+- Bỏ cửa sổ nhắc lịch dạng hộp thoại và các nút “Mở lịch hẹn/Đã xem”; bỏ nút thông báo thử khỏi giao diện thường ngày. Sửa, hoàn thành và xóa lịch vẫn thực hiện tại danh sách Lịch hẹn như trước.
+- Không thay đổi bảng/cột Supabase, lịch hẹn đã lưu, giao dịch, ví hoặc dữ liệu tài chính. Các lựa chọn nhắc đã lưu trên thiết bị cho lịch cũ được giữ nguyên; lịch mới mặc định đúng giờ.
+- Giảm mức ưu tiên kênh thông báo Android và tắt rung do MyFinance cấu hình để thông báo mang tính nhắc việc thông thường, không giống báo thức.
+- Files: `src/App.jsx`, `src/lib/reminder-notifications.js`, `docs/TIEN_DO.md`.
+- Cần build APK mới và kiểm tra 3 lựa chọn trên điện thoại, cả khi ứng dụng mở và khi chạy nền/đóng.
