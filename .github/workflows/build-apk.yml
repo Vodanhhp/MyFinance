@@ -3,8 +3,6 @@ name: Build MyFinance Android APK
 on:
   push:
     branches: [main]
-    paths:
-      - ".github/workflows/build-apk.yml"
   workflow_dispatch:
 
 permissions:
