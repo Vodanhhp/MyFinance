@@ -90,3 +90,12 @@ Cập nhật lần cuối: 09/12/2026
 - Hiển thị giá khớp gần nhất, phần trăm thay đổi và mốc dữ liệu; khi thị trường đóng cửa dùng giá khớp gần nhất do nguồn cung cấp.
 - Không ghi dữ liệu giá vào giao dịch/tài sản, không thay đổi bảng dữ liệu MyFinance.
 - Cần kiểm tra runtime thực tế sau deploy; chưa tuyên bố đã lấy thành công cho đến khi thấy phản hồi từ Algolab.
+
+
+## Cập nhật tab Chứng khoán – giao diện và danh sách mã
+- Rút gọn mỗi thẻ: chỉ hiện mã cổ phiếu, giá khớp gần nhất và phần trăm thay đổi; bỏ tên doanh nghiệp dài.
+- Tối ưu thẻ nền tối, giá nổi bật, tăng/giảm dùng màu riêng; giữ thời điểm cập nhật chung ở cuối danh sách.
+- Bổ sung ô nhập mã và nút Thêm mã; mỗi thẻ có nút bỏ theo dõi.
+- Danh sách mã lưu riêng trên thiết bị theo tài khoản đăng nhập, mặc định ACB và VCB; tối đa 20 mã.
+- Khi thay đổi danh sách, ứng dụng yêu cầu nguồn giá theo đúng các mã đang theo dõi. Không ghi danh sách hay giá vào bảng giao dịch/tài sản Supabase.
+- Các thay đổi chỉ ở src/App.jsx, src/styles.css và tài liệu tiến độ. Không sửa dữ liệu tài chính, các đối tượng Supabase ngoài phạm vi MyFinance hoặc BAOTRI.
