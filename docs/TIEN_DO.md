@@ -285,3 +285,13 @@ Cập nhật lần cuối: 09/12/2026
 - Mã nguồn: `src/AccountSecurity.jsx`, tích hợp trong `src/App.jsx`.
 - Commit: `9214b39395f0a464157fadd250c8756cb46353eb`, `42fa9530fd3a08539a6c720ed2b68f99991bec49`, `b68a46ad6d54b2b6e4d4f7cd96e2c2ea391c853e`, `087ca4ed91c5bbe93a9bde0bc356e72abfb48ff2`.
 - Build APK GitHub Actions run #90 đang được kiểm tra; chưa phát hành APK cho đến khi build thành công và xác minh artifact.
+
+
+## Chuyển tra cứu tên chủ tài khoản QR sang BankLookup – 10/12/2026
+- Người dùng đã thêm BANKLOOKUP_API_KEY và BANKLOOKUP_API_SECRET vào Supabase Secrets của project Loto Lab. Không đọc hoặc hiển thị giá trị secret trong chat hay mã nguồn.
+- Frontend gửi chuỗi VietQR đã giải mã (parsed.raw) tới Edge Function mf-bank-lookup; Edge Function gọi BankLookup endpoint POST https://api.banklookup.net/qr-content bằng hai header x-api-key và x-api-secret lấy từ Supabase env.
+- Giữ verify_jwt=true, kiểm tra đăng nhập, kiểm tra payload QR, timeout 15 giây, không cache response; API Secret không đưa vào APK, browser hoặc GitHub.
+- Xử lý hết credit (402), giới hạn tốc độ (429), lỗi xác thực/IP và không tìm thấy tài khoản; không tự động chuyển tiền.
+- Edge Function mf-bank-lookup đã deploy ACTIVE version 10. Frontend commit: 7153eff3bf3522de8ff7df7e2be41436926b6d52.
+- GitHub Actions: web deploy run 48581420733, Android APK run 48581420722, web build run 48581420668.
+- Chưa xác minh API live trả tên chủ tài khoản thật. Cần đợi build/deploy rồi quét QR VietQR thật. Credit miễn phí có thể bị trừ khi tra cứu thành công; chưa nạp tiền hoặc mua credit.
