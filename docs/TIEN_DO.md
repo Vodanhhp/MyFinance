@@ -131,3 +131,15 @@ Cập nhật lần cuối: 09/12/2026
 - Giữ nguyên các mục **Tổng quan, Giao dịch, Ví tiền, Thanh toán, Cài đặt**.
 - Giao diện tổng thể hiện tại được người dùng đánh giá là ổn; không thay đổi bố cục các mục còn lại.
 - Ghi chú: mục **Giao dịch** hiện là nơi xem nhật ký giao dịch; chưa đổi tên thành “Nhật ký”.
+
+
+## Thông báo lịch hẹn Android — 10/12/2026
+- Nâng cấp ngay trong mục **Lịch hẹn** hiện có; không tạo mục/menu mới.
+- APK Android sử dụng Capacitor Local Notifications để lên lịch thông báo cục bộ, không cần máy chủ gửi push và vẫn có thể thông báo khi ứng dụng đã đóng.
+- Xin quyền thông báo lần đầu sau khi người dùng đăng nhập; cấu hình kênh thông báo có âm thanh và rung.
+- Mỗi lịch hẹn chọn được thời điểm nhắc: trước 1 ngày, 3 giờ, 1 giờ (mặc định) hoặc đúng giờ hẹn.
+- Khi thêm/sửa/xóa/hoàn thành lịch, danh sách thông báo trên thiết bị được đồng bộ lại; lịch lặp lại sẽ nhắc kỳ kế tiếp sau khi hoàn thành kỳ hiện tại.
+- Lựa chọn thời điểm nhắc được lưu cục bộ theo tài khoản và mã lịch hẹn trên từng thiết bị; không thêm cột/bảng Supabase, không sửa dữ liệu lịch hẹn hiện có.
+- Bổ sung quyền Android `POST_NOTIFICATIONS`, `VIBRATE`, `SCHEDULE_EXACT_ALARM`; Android có thể yêu cầu người dùng bật quyền báo thức chính xác để giờ nhắc đạt độ chính xác cao. Nếu không được cấp, hệ thống có thể giao thông báo trễ theo cơ chế tiết kiệm pin.
+- Giới hạn: thông báo nền cục bộ được hỗ trợ trong APK Android; phiên bản mở bằng trình duyệt/PWA không có cơ chế bảo đảm nhắc lịch khi trình duyệt đã đóng.
+- Cần kiểm tra build APK và thử thực tế trên điện thoại: cấp quyền, đóng ứng dụng, sửa/xóa lịch, lặp lại và âm thanh/rung.
