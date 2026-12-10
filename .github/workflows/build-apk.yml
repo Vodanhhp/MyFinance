@@ -55,6 +55,25 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Lock Android WebView text scale
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          files = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
+          if len(files) != 1:
+              raise SystemExit(f"Expected one MainActivity.java, found {len(files)}")
+          p = files[0]
+          source = p.read_text()
+          if "setTextZoom(100)" not in source:
+              if "import android.os.Bundle;" not in source:
+                  source = source.replace("import com.getcapacitor.BridgeActivity;", "import android.os.Bundle;\\nimport com.getcapacitor.BridgeActivity;")
+              source = source.replace(
+                  "public class MainActivity extends BridgeActivity {",
+                  "public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(Bundle savedInstanceState) {\\n        super.onCreate(savedInstanceState);\\n        getBridge().getWebView().getSettings().setTextZoom(100);\\n    }"
+              )
+              p.write_text(source)
+          PY
+
       - name: Apply MyFinance launcher icon
         run: |
           python3 -m pip install --quiet cairosvg
