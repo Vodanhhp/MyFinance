@@ -300,6 +300,7 @@ Cập nhật lần cuối: 09/12/2026
 ## Mở ứng dụng ngân hàng từ VietQR và xác nhận quay lại — 10/12/2026
 - Bổ sung lựa chọn ứng dụng chuyển tiền: VietinBank iPay (icb), ACB ONE (acb) và MB Bank (mb); ghi nhớ lựa chọn gần nhất trên thiết bị.
 - Khi người dùng nhập số tiền và bấm mở ngân hàng, MyFinance tra mã ngân hàng nhận theo BIN từ danh mục VietQR, sau đó tạo deeplink gồm tài khoản nhận, ngân hàng nhận, số tiền, nội dung, tên người nhận (nếu có), ứng dụng chuyển tiền và URL quay lại myfinance://payment-return.
+- Chỉ truyền tên người nhận vào deeplink khi BankLookup đã xác minh; tên có sẵn trong payload QR nhưng chưa xác minh không được dùng làm tên đã kiểm chứng.
 - Tích hợp Capacitor Browser và App; APK Android khai báo intent-filter cho liên kết quay lại để nhận sự kiện appUrlOpen. Khi người dùng quay lại app, hiển thị nhắc kiểm tra trạng thái giao dịch.
 - Việc mở app ngân hàng hoặc quay lại MyFinance tuyệt đối không tự ghi nhận giao dịch. Chỉ nút “Tôi đã chuyển tiền — ghi nhận chi” mới gọi luồng ghi chi hiện có sau xác nhận thủ công.
 - Không yêu cầu PIN/OTP, không tự động chuyển tiền, không thêm bảng/cột hoặc sửa dữ liệu Supabase.
