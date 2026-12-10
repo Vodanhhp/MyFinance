@@ -338,7 +338,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       deeplink.searchParams.set("ba", qr.account + "@" + recipientBankCode);
       deeplink.searchParams.set("am", String(numericAmount));
       deeplink.searchParams.set("tn", note.trim() || ("Chuyen khoan " + (qr.name || qr.account)));
-      if (qr.name) deeplink.searchParams.set("bn", qr.name.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toUpperCase());
+      if (qr.name) deeplink.searchParams.set("bn", qr.name.toUpperCase());
       deeplink.searchParams.set("url", PAYMENT_RETURN_URL);
       setBankAppOpened(true);
       setBankReturnPending(false);
