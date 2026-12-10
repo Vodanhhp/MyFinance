@@ -32,7 +32,7 @@ function parseVietQr(raw) {
   const account = accountInfo["01"] || "";
   const additional = readTlv(data["62"] || "");
   const crcValue = data["63"] || "";
-  const crcValid = !!crcValue && crc16(raw.slice(0, raw.lastIndexOf("6304"))) === crcValue.toUpperCase();
+  const crcValid = !!crcValue && crc16(raw.slice(0, raw.lastIndexOf("6304") + 4)) === crcValue.toUpperCase();
   const amount = data["54"] || "";
   if (!raw.startsWith("000201") || !merchant || !account) throw new Error("Mã này chưa đúng định dạng VietQR chuyển khoản hoặc không có thông tin tài khoản nhận.");
   if (amount && (!/^\\d+(\\.\\d{1,2})?$/.test(amount) || Number(amount) <= 0)) throw new Error("Số tiền trong mã QR không hợp lệ.");
@@ -120,7 +120,6 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       return;
     }
     try {
-      const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
       streamRef.current = stream;
       scanRef.current = true;
