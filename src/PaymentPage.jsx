@@ -1,66 +1,78 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { Camera, ImagePlus, ScanLine, History, ShieldCheck, Clock3, X, RefreshCw, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
 
 function readTlv(source) {
-  const out = {};
-  let i = 0;
-  while (i + 4 <= source.length) {
-    const tag = source.slice(i, i + 2);
-    const size = Number(source.slice(i + 2, i + 4));
-    if (!Number.isInteger(size) || size < 0 || i + 4 + size > source.length) break;
-    out[tag] = source.slice(i + 4, i + 4 + size);
-    i += 4 + size;
+  const bytes = source instanceof Uint8Array ? source : new TextEncoder().encode(String(source ?? ""));
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  const fields = Object.create(null);
+  let offset = 0;
+  while (offset < bytes.length) {
+    if (offset + 4 > bytes.length) throw new Error("Dữ liệu QR bị thiếu phần độ dài TLV.");
+    const tag = String.fromCharCode(bytes[offset], bytes[offset + 1]);
+    const lengthText = String.fromCharCode(bytes[offset + 2], bytes[offset + 3]);
+    if (!/^\d{2}$/.test(tag) || !/^\d{2}$/.test(lengthText)) throw new Error("Cấu trúc TLV của mã QR không hợp lệ.");
+    const length = Number(lengthText);
+    offset += 4;
+    if (offset + length > bytes.length) throw new Error("Độ dài trường dữ liệu QR không khớp.");
+    if (Object.prototype.hasOwnProperty.call(fields, tag)) throw new Error("Mã QR có trường dữ liệu bị lặp.");
+    try { fields[tag] = decoder.decode(bytes.slice(offset, offset + length)); }
+    catch { throw new Error("Mã QR chứa dữ liệu không đúng chuẩn UTF-8."); }
+    offset += length;
   }
-  return out;
+  return fields;
 }
 function crc16(text) {
   let crc = 0xffff;
-  for (let i = 0; i < text.length; i++) {
-    crc ^= text.charCodeAt(i) << 8;
-    for (let b = 0; b < 8; b++) crc = crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1;
+  for (const byte of new TextEncoder().encode(text)) {
+    crc ^= byte << 8;
+    for (let bit = 0; bit < 8; bit++) crc = crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1;
     crc &= 0xffff;
   }
   return crc.toString(16).toUpperCase().padStart(4, "0");
 }
 function parseVietQr(raw) {
-  const payload = String(raw || "").replace(/[\r\n\t ]/g, "");
+  const payload = String(raw ?? "").replace(/[\r\n]+$/g, "");
+  if (!payload || payload.length < 20) throw new Error("Mã QR trống hoặc không đủ dữ liệu.");
   const data = readTlv(payload);
-  // VietQR NAPAS may use merchant account templates 26–51;
-  // tag 38 is common in bank-issued transfer QR codes.
-  const merchantEntries = Object.entries(data)
-    .filter(([tag, value]) => Number(tag) >= 26 && Number(tag) <= 51 && value)
-    .map(([, value]) => readTlv(value));
-  let bankBin = "";
-  let account = "";
-  for (const merchant of merchantEntries) {
-    const candidates = [merchant["01"], merchant["02"], merchant["03"]].filter(Boolean);
-    for (const candidate of candidates) {
-      const accountInfo = readTlv(candidate);
-      const bin = accountInfo["00"] || "";
-      const number = accountInfo["01"] || "";
-      if (/^\d{6}$/.test(bin) && /^[0-9A-Za-z.-]{4,30}$/.test(number)) {
-        bankBin = bin;
-        account = number;
-        break;
-      }
+  if (data["00"] !== "01" || !["11", "12"].includes(data["01"])) throw new Error("Đây không phải mã QR thanh toán theo cấu trúc EMVCo.");
+  if (data["53"] !== "704" || data["58"] !== "VN") throw new Error("Mã QR không khai báo tiền tệ VND và quốc gia Việt Nam.");
+
+  const crcOffset = payload.length - 8;
+  if (crcOffset < 0 || payload.slice(crcOffset, crcOffset + 4) !== "6304") throw new Error("Mã QR thiếu trường CRC ở cuối dữ liệu.");
+  const expectedCrc = payload.slice(crcOffset + 4).toUpperCase();
+  if (!/^[0-9A-F]{4}$/.test(expectedCrc) || crc16(payload.slice(0, crcOffset + 4)) !== expectedCrc) {
+    throw new Error("Mã QR không vượt qua kiểm tra CRC. Không sử dụng mã này để chuyển tiền.");
+  }
+
+  let bankBin = "", account = "", serviceCode = "";
+  for (const [tag, value] of Object.entries(data)) {
+    const id = Number(tag);
+    if (id < 26 || id > 51 || !value) continue;
+    let merchant;
+    try { merchant = readTlv(value); } catch { continue; }
+    if (merchant["00"] !== "A000000727" || !merchant["01"]) continue;
+    let consumer;
+    try { consumer = readTlv(merchant["01"]); } catch { continue; }
+    const candidateBin = consumer["00"] || "";
+    const candidateAccount = consumer["01"] || "";
+    const candidateService = consumer["02"] || "";
+    if (/^\d{6}$/.test(candidateBin) && /^[A-Za-z0-9.-]{4,30}$/.test(candidateAccount)) {
+      bankBin = candidateBin; account = candidateAccount; serviceCode = candidateService; break;
     }
-    if (account) break;
   }
-  const additional = readTlv(data["62"] || "");
-  const crcValue = data["63"] || "";
-  const crcMarker = payload.lastIndexOf("6304");
-  const crcValid = !!crcValue && crcMarker >= 0 && crc16(payload.slice(0, crcMarker + 4)) === crcValue.toUpperCase();
+  if (!bankBin || !account) throw new Error("Không tìm thấy thông tin tài khoản NAPAS VietQR hợp lệ (AID, BIN và số tài khoản).");
+  if (serviceCode && !/^QRIBFTT/.test(serviceCode)) throw new Error("Mã QR này không phải luồng chuyển khoản VietQR được MyFinance hỗ trợ.");
+
   const amount = data["54"] || "";
-  if (!payload.startsWith("000201") || !account) {
-    throw new Error("Không nhận diện được cấu trúc VietQR trong ảnh. Hãy chọn ảnh QR rõ nét, không bị cắt mép; ứng dụng hiện hỗ trợ mã QR chuyển khoản ngân hàng.");
+  if (amount && (!/^\d+(?:\.\d{1,2})?$/.test(amount) || !Number.isFinite(Number(amount)) || Number(amount) <= 0)) {
+    throw new Error("Số tiền VND trong mã QR không hợp lệ.");
   }
-  if (amount && (!/^\d+(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0)) {
-    throw new Error("Số tiền trong mã QR không hợp lệ.");
-  }
+  const additional = data["62"] ? readTlv(data["62"]) : {};
   return {
     bankBin, account, name: data["59"] || "", amount,
-    note: additional["08"] || "", currency: data["53"] || "704",
-    crcValid, raw: payload
+    note: additional["08"] || "", serviceCode,
+    currency: data["53"], country: data["58"], crcValid: true, raw: payload
   };
 }
 const money = n => new Intl.NumberFormat("vi-VN").format(Number(n) || 0) + " ₫";
@@ -99,6 +111,8 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
   const streamRef = useRef(null);
   const scanRef = useRef(false);
   const fileRef = useRef(null);
+  const nativeScannerRef = useRef(false);
+  const nativeListenerRef = useRef(null);
   const expenseCategories = categories.filter(x => x.flow_type === "expense");
   const storageKey = "myfinance247.qr-history." + userId;
 
@@ -110,7 +124,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
     if (!category && expenseCategories.length) setCategory(expenseCategories[0].canonical_name);
   }, [expenseCategories, category]);
   useEffect(() => {
-    if (!scanning || !streamRef.current || !videoRef.current) return;
+    if (!scanning || Capacitor.isNativePlatform() || !streamRef.current || !videoRef.current) return;
     const video = videoRef.current;
     video.srcObject = streamRef.current;
     video.play().catch(() => setError("Không phát được hình ảnh camera."));
@@ -129,15 +143,28 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       if (scanRef.current) frame = requestAnimationFrame(scanFrame);
     };
     frame = requestAnimationFrame(scanFrame);
-    return () => { cancelAnimationFrame(frame); };
-  }, [scanning]); 
+    return () => cancelAnimationFrame(frame);
+  }, [scanning]);
   useEffect(() => () => {
     scanRef.current = false;
     if (streamRef.current) streamRef.current.getTracks().forEach(track => track.stop());
+    nativeListenerRef.current?.remove?.();
+    if (nativeScannerRef.current) import("@capacitor-mlkit/barcode-scanning").then(({ BarcodeScanner }) => BarcodeScanner.stopScan()).catch(() => {});
+    document.body.classList.remove("barcode-scanner-active");
   }, []);
 
-  function stopCamera() {
+  async function stopCamera() {
     scanRef.current = false;
+    if (nativeScannerRef.current) {
+      nativeScannerRef.current = false;
+      try { await nativeListenerRef.current?.remove?.(); } catch {}
+      nativeListenerRef.current = null;
+      try {
+        const { BarcodeScanner } = await import("@capacitor-mlkit/barcode-scanning");
+        await BarcodeScanner.stopScan();
+      } catch {}
+      document.body.classList.remove("barcode-scanner-active");
+    }
     if (streamRef.current) streamRef.current.getTracks().forEach(track => track.stop());
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
@@ -149,39 +176,72 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       setQr(parsed);
       setAmount(parsed.amount || "");
       setNote(parsed.note || "");
-      setError(parsed.crcValid ? "" : "Không xác minh được mã CRC của QR. Hãy kiểm tra kỹ thông tin người nhận trước khi chuyển.");
-      stopCamera();
+      setError("");
+      void stopCamera();
     } catch (e) { setError(e.message || "Không đọc được mã QR."); }
   }
   async function startCamera() {
     setError("");
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const { BarcodeScanner, BarcodeFormat } = await import("@capacitor-mlkit/barcode-scanning");
+        const { supported } = await BarcodeScanner.isSupported();
+        if (!supported) throw new Error("Thiết bị không hỗ trợ camera quét mã QR.");
+        const permission = await BarcodeScanner.requestPermissions();
+        if (permission.camera !== "granted") throw new Error("Bạn chưa cấp quyền camera cho MyFinance.");
+        scanRef.current = true;
+        setScanning(true);
+        document.body.classList.add("barcode-scanner-active");
+        nativeScannerRef.current = true;
+        nativeListenerRef.current = await BarcodeScanner.addListener("barcodesScanned", async event => {
+          if (!scanRef.current) return;
+          const raw = event.barcodes?.find(item => item.rawValue)?.rawValue;
+          if (!raw) return;
+          await stopCamera();
+          acceptRaw(raw);
+        });
+        await BarcodeScanner.startScan({ formats: [BarcodeFormat.QrCode] });
+      } catch (e) {
+        await stopCamera();
+        setError(e.message || "Không khởi động được bộ quét QR trên điện thoại.");
+      }
+      return;
+    }
     if (!navigator.mediaDevices?.getUserMedia || !("BarcodeDetector" in window)) {
       setError("Trình duyệt này chưa hỗ trợ quét QR trực tiếp. Bạn có thể chọn ảnh mã QR từ thư viện.");
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-      streamRef.current = stream;
+      streamRef.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
       scanRef.current = true;
       setScanning(true);
     } catch (e) {
-      stopCamera();
+      await stopCamera();
       setError(e.name === "NotAllowedError" ? "Bạn chưa cấp quyền camera. Hãy cho phép camera hoặc chọn ảnh QR." : "Không mở được camera trên thiết bị này.");
     }
   }
   async function readImage(file) {
-    if (!file) return;
     setError("");
     try {
-      if (!("BarcodeDetector" in window) || !window.createImageBitmap) throw new Error("Trình duyệt chưa hỗ trợ đọc QR từ ảnh. Hãy thử Chrome phiên bản mới.");
-      const bitmap = await createImageBitmap(file);
-      try {
-        const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
-        const codes = await detector.detect(bitmap);
-        if (!codes.length) throw new Error("Không tìm thấy mã QR trong ảnh đã chọn.");
-        acceptRaw(codes[0].rawValue);
-      } finally { bitmap.close?.(); }
-    } catch (e) { setError(e.message || "Không đọc được ảnh QR."); }
+      const { BarcodeScanner, BarcodeFormat } = await import("@capacitor-mlkit/barcode-scanning");
+      let result;
+      if (Capacitor.isNativePlatform()) {
+        const { Camera, CameraResultType, CameraSource } = await import("@capacitor/camera");
+        const photo = await Camera.getPhoto({ quality: 100, allowEditing: false, resultType: CameraResultType.Uri, source: CameraSource.Photos });
+        if (!photo.path) throw new Error("Không lấy được đường dẫn ảnh từ thư viện.");
+        result = await BarcodeScanner.readBarcodesFromImage({ path: photo.path, formats: [BarcodeFormat.QrCode] });
+      } else {
+        if (!file) return;
+        result = await BarcodeScanner.readBarcodesFromImage({ blob: file, formats: [BarcodeFormat.QrCode] });
+      }
+      const raw = result.barcodes?.find(item => item.rawValue)?.rawValue;
+      if (!raw) throw new Error("Không tìm thấy mã QR trong ảnh đã chọn.");
+      acceptRaw(raw);
+    } catch (e) {
+      setError(e.message || "Không đọc được ảnh QR. Hãy chọn ảnh rõ nét, đủ bốn góc mã.");
+    } finally {
+      if (fileRef.current) fileRef.current.value = "";
+    }
   }
   async function confirmPaid() {
     const numericAmount = Number(String(amount).replace(/,/g, ""));
@@ -216,29 +276,31 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         <h2>Thanh toán bằng QR</h2>
         <p>Quét mã VietQR hoặc chọn ảnh mã QR để đọc thông tin chuyển khoản.</p>
         <button className="primary-btn full" onClick={startCamera}><Camera size={18}/> Quét bằng camera</button>
-        <button className="payment-secondary-btn full" onClick={() => fileRef.current?.click()}><ImagePlus size={18}/> Chọn ảnh QR từ thư viện</button>
+        <button className="payment-secondary-btn full" onClick={() => Capacitor.isNativePlatform() ? readImage() : fileRef.current?.click()}><ImagePlus size={18}/> Chọn ảnh QR từ thư viện</button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => readImage(e.target.files?.[0])}/>
       </div>}
       {scanning && <div className="payment-camera">
         <div className="payment-camera-heading"><b>Đưa mã QR vào khung quét</b><small>Giữ điện thoại ổn định, đủ ánh sáng</small></div>
-        <video ref={videoRef} autoPlay muted playsInline/>
+        {!Capacitor.isNativePlatform() && <video ref={videoRef} autoPlay muted playsInline/>}
+        {Capacitor.isNativePlatform() && <div className="native-scanner-hint">Đưa mã VietQR vào vùng camera. MyFinance sẽ tự đọc khi nhận diện được mã.</div>}
         <div className="payment-scan-frame"/>
         {error && <div className="payment-camera-toast"><AlertTriangle size={19}/><span>{error}</span><button onClick={() => setError("")} aria-label="Đóng thông báo"><X size={17}/></button></div>}
         <button className="payment-secondary-btn full" onClick={stopCamera}><X size={17}/> Đóng camera</button>
       </div>}
       {qr && <div className="payment-confirm-card">
         <div className="payment-card-head"><b>Kiểm tra người nhận</b><button className="icon-btn" onClick={() => setQr(null)}><X/></button></div>
-        <div className="payment-recipient"><span>Người nhận</span><strong>{qr.name || "Chưa có tên người nhận"}</strong></div>
+        <div className="payment-recipient"><span>Tên hiển thị trong mã QR (chưa xác minh từ ngân hàng)</span><strong>{qr.name || "Mã QR không cung cấp tên hiển thị"}</strong></div>
         <div className="payment-detail-row"><span>Mã ngân hàng (BIN)</span><b>{qr.bankBin || "—"}</b></div>
-        <div className="payment-detail-row"><span>Số tài khoản</span><b>{qr.account}</b></div>
-        <div className="payment-detail-row"><span>Trạng thái mã</span><b>{qr.crcValid ? "CRC hợp lệ" : "Chưa xác minh CRC"}</b></div>
+        <div className="payment-detail-row"><span>Số tài khoản / định danh</span><b>{qr.account}</b></div>
+        {qr.serviceCode && <div className="payment-detail-row"><span>Dịch vụ NAPAS</span><b>{qr.serviceCode}</b></div>}
+        <div className="payment-detail-row"><span>Trạng thái mã</span><b>VietQR · CRC hợp lệ</b></div>
         <label>Số tiền (VND)<input type="number" inputMode="numeric" min="1" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Nhập số tiền"/></label>
         <label>Nội dung chuyển khoản<input value={note} onChange={e => setNote(e.target.value)} placeholder="Nội dung chuyển khoản"/></label>
         <label>Ví trừ tiền<select value={wallet} onChange={e => setWallet(e.target.value)}>{wallets.map(x => <option key={x} value={x}>{x}</option>)}</select></label>
         <label>Danh mục chi<select value={category} onChange={e => setCategory(e.target.value)}>{expenseCategories.map(x => <option key={x.id} value={x.canonical_name}>{x.canonical_name}</option>)}</select></label>
         <div className="payment-amount-preview">{amount ? money(amount) : "Chưa nhập số tiền"}</div>
         <button className="primary-btn full" onClick={confirmPaid} disabled={busy || !amount || !wallet || !category}><CheckCircle2 size={18}/>{busy ? "Đang lưu..." : "Tôi đã chuyển tiền"}</button>
-        <small className="payment-disclaimer">Chỉ bấm sau khi ngân hàng đã báo chuyển khoản thành công. MyFinance không thể tự xác minh giao dịch tại ngân hàng.</small>
+        <small className="payment-disclaimer">Tên hiển thị được đọc từ QR, không phải xác nhận chủ tài khoản từ ngân hàng. Chỉ ghi nhận sau khi ứng dụng ngân hàng báo chuyển khoản thành công.</small>
       </div>}
       {error && !scanning && <div className="notice-card payment-error"><AlertTriangle size={19}/><div><b>Thông báo</b><p>{error}</p></div></div>}
       {!qr && <div className="payment-flow-card">
