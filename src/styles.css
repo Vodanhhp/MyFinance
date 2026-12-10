@@ -198,3 +198,27 @@ body{font-size:16px}
 .market-watch-quote .stock-flat{color:#aebbb4}
 .market-watch-quote .stock-no-price{font-size:12px;color:#a0b1a8;font-weight:600}
 @media(max-width:390px){.market-watch-card{padding:12px 10px;gap:8px}.market-ticker{width:44px;height:44px;flex-basis:44px}.market-watch-quote{min-width:95px}.market-watch-quote strong{font-size:15px}.stock-page-actions{gap:5px}.market-source-link{padding:8px}}
+
+
+/* Professional compact stock watchlist */
+.stock-subtitle{display:block;margin-top:5px;color:#91a79a;font-size:11px}
+.stock-page-actions .stock-refresh{width:38px;height:38px;justify-content:center;padding:0;border:1px solid #31463a;border-radius:12px;background:#17241d}
+.stock-page-actions .stock-refresh{font-size:0}
+.stock-page-actions .stock-refresh svg{width:17px;height:17px}
+.stock-add-form{display:flex;gap:8px;margin:14px 0 4px}
+.stock-add-form input{min-width:0;flex:1;background:#111b16;border:1px solid #304238;border-radius:12px;padding:0 13px;color:#edf6f0;font-size:14px;outline:none}
+.stock-add-form input:focus{border-color:#35c982}
+.stock-add-form .primary-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding:11px 13px;font-size:12px}
+.market-watchlist{gap:9px;margin-top:12px}
+.market-watch-card{padding:13px 11px;gap:9px;border-radius:14px;background:linear-gradient(110deg,#17231d,#121c17);border-color:#2b3c33}
+.market-watch-main{gap:10px}
+.market-ticker{width:45px;height:45px;flex-basis:45px;border-radius:12px;background:#1d4a35;color:#6ee3a8;font-size:16px;letter-spacing:.2px}
+.market-watch-name{gap:4px}
+.market-watch-name small{font-size:10px;color:#7f9a8b}
+.market-watch-name span{font-size:10px;color:#a9bbb0}
+.market-watch-quote{min-width:100px;gap:4px}
+.market-watch-quote strong{font-size:17px}
+.market-watch-quote span{font-size:11px}
+.stock-remove{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border:1px solid #3b3937;border-radius:9px;background:#241d1d;color:#e28b87}
+.stock-empty{padding:22px 14px;text-align:center;border:1px dashed #3a5044;border-radius:14px;color:#a0b1a8;font-size:12px;line-height:1.6}
+@media(max-width:390px){.stock-add-form .primary-btn{padding:10px;font-size:11px}.market-watch-card{gap:7px}.market-watch-quote{min-width:88px}.market-watch-quote strong{font-size:15px}.stock-remove{width:27px;height:27px;flex-basis:27px}}
