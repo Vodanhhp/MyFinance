@@ -135,6 +135,18 @@ jobs:
           p.write_text(s)
           PY
 
+      - name: Configure ML Kit barcode model
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          meta = '<meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />'
+          if "com.google.mlkit.vision.DEPENDENCIES" not in s:
+              s = s.replace("<application", "<application\n        " + meta, 1)
+          p.write_text(s)
+          PY
+
       - name: Sync Capacitor
         run: npx cap sync android
 
