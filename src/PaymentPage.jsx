@@ -422,7 +422,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         {bankAppOpened && <div className="payment-bank-return" role="status"><b>{bankReturnPending ? "Bạn đã quay lại MyFinance" : "Đã mở ứng dụng ngân hàng"}</b><span>{bankReturnPending ? "Hãy kiểm tra trạng thái giao dịch trong ngân hàng. Việc quay lại không tự xác nhận đã chuyển tiền." : "Sau khi kiểm tra và xác nhận chuyển khoản ở ngân hàng, hãy quay lại MyFinance."}</span></div>}
         <button className="primary-btn full payment-open-bank" onClick={openBankApp} disabled={openingBank || !amount}><ArrowUpRight size={18}/>{openingBank ? "Đang mở ngân hàng..." : "Mở " + (BANK_APPS.find(app => app.id === bankApp)?.name || "ngân hàng")}</button>
         <button className="primary-btn full" onClick={confirmPaid} disabled={busy || !amount || !wallet || !category}><CheckCircle2 size={18}/>{busy ? "Đang lưu..." : "Tôi đã chuyển tiền — ghi nhận chi"}</button>
-        <small className="payment-disclaimer">Thông tin người nhận, số tiền và nội dung được chuyển sang ứng dụng ngân hàng qua VietQR deeplink nếu ứng dụng hỗ trợ. Bạn phải tự kiểm tra và xác thực trong ngân hàng. MyFinance chỉ ghi khoản chi khi bạn bấm xác nhận; quay lại ứng dụng không có nghĩa là giao dịch thành công.</small>
+        
       </div>}
       {error && !scanning && <div className="notice-card payment-error"><AlertTriangle size={19}/><div><b>Thông báo</b><p>{error}</p></div></div>}
       {!qr && <div className="payment-flow-card">
@@ -432,7 +432,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         <div className="payment-flow-step"><span>3</span><div><strong>Mở VietinBank, ACB hoặc MB</strong><small>MyFinance chuyển thông tin người nhận, số tiền và nội dung sang app ngân hàng khi được hỗ trợ.</small></div></div>
         <div className="payment-flow-step"><span>4</span><div><strong>Quay lại và xác nhận thủ công</strong><small>Kiểm tra ngân hàng báo thành công rồi bấm ghi nhận chi trong MyFinance.</small></div></div>
       </div>}
-      <div className="payment-safety-note"><ShieldCheck size={20}/><div><b>Bảo mật là ưu tiên</b><p>MyFinance không giữ tiền, không tự chuyển tiền và không yêu cầu mật khẩu, PIN hay OTP ngân hàng. Chỉ ghi nhận khoản chi sau khi bạn xác nhận.</p></div></div>
+      
     </>}
   </section>;
 }
