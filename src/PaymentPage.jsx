@@ -85,7 +85,8 @@ function parseVietQr(raw) {
 }
 const money = n => new Intl.NumberFormat("vi-VN").format(Number(n) || 0) + " ₫";
 const BANK_APPS = [{ id: "icb", name: "VietinBank iPay" }, { id: "acb", name: "ACB ONE" }, { id: "mb", name: "MB Bank" }];
-const PAYMENT_RETURN_URL = "myfinance://payment-return";
+const PAYMENT_RETURN_URL = "https://myfinance.vieclamhp247.com/";
+const normalizeTransferText = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^\\x20-\\x7E]/g, " ").replace(/\\s+/g, " ").trim();
 
 export default function PaymentPage({ wallets = [], categories = [], onConfirmPayment, userId = "user" }) {
   const [showHistory, setShowHistory] = useState(false);
@@ -327,19 +328,22 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
     setOpeningBank(true);
     setError("");
     try {
-      const response = await fetch("https://api.vietqr.io/v2/banks", { headers: { Accept: "application/json" } });
+      const response = await fetch("https://api.vietqr.io/v3/banks", { headers: { Accept: "application/json" } });
       if (!response.ok) throw new Error("Chưa lấy được danh sách mã ngân hàng nhận tiền từ VietQR.");
       const payload = await response.json();
       const banks = Array.isArray(payload?.data) ? payload.data : [];
       const recipientBank = banks.find(item => String(item?.bin || "") === String(qr.bankBin));
-      const recipientBankCode = String(recipientBank?.code || "").toLowerCase();
-      if (!recipientBankCode) throw new Error("Không xác định được mã ngân hàng nhận từ BIN " + qr.bankBin + ". Bạn hãy kiểm tra lại QR hoặc chuyển thủ công trong ngân hàng.");
+      const recipientBankCode = String(recipientBank?.code || "").trim().toLowerCase();
+      if (!recipientBankCode || recipientBank?.transferSupported === false) {
+        throw new Error("VietQR chưa xác nhận mã ngân hàng nhận " + qr.bankBin + " hỗ trợ chuyển khoản. Bạn hãy kiểm tra lại QR hoặc chuyển thủ công trong ngân hàng.");
+      }
+      const transferContent = normalizeTransferText(note || ("Chuyen khoan " + (qr.name || qr.account))).slice(0, 40);
       const deeplink = new URL("https://dl.vietqr.io/pay");
       deeplink.searchParams.set("app", bankApp);
       deeplink.searchParams.set("ba", qr.account + "@" + recipientBankCode);
       deeplink.searchParams.set("am", String(numericAmount));
-      deeplink.searchParams.set("tn", note.trim() || ("Chuyen khoan " + (qr.name || qr.account)));
-      if (qr.verifiedName && qr.name) deeplink.searchParams.set("bn", qr.name.toUpperCase());
+      deeplink.searchParams.set("tn", transferContent);
+      if (qr.name) deeplink.searchParams.set("bn", normalizeTransferText(qr.name).toUpperCase().slice(0, 70));
       deeplink.searchParams.set("url", PAYMENT_RETURN_URL);
       setBankAppOpened(true);
       setBankReturnPending(false);
