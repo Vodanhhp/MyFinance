@@ -86,6 +86,16 @@ function normalizeRow(row, index) {
 function Stat({ label, value, icon: Icon, tone, sub }) { return <div className="stat-card"><div className="stat-top"><span>{label}</span><span className={"stat-icon "+tone}><Icon size={18}/></span></div><strong>{value}</strong>{sub && <small>{sub}</small>}</div>; }
 function Empty({title,desc,action}) { return <div className="empty"><div className="empty-icon"><FileSpreadsheet size={25}/></div><b>{title}</b><p>{desc}</p>{action}</div>; }
 
+class AppRenderBoundary extends React.Component {
+  constructor(props){super(props);this.state={error:null};}
+  static getDerivedStateFromError(error){return {error};}
+  componentDidCatch(error,info){console.error("MyFinance render error:",error,info);}
+  render(){
+    if(this.state.error)return <div className="auth-shell"><div className="auth-card"><h2>Không tải được nội dung trang</h2><p className="auth-intro">{String(this.state.error?.message||this.state.error)}</p><button className="primary-btn full" onClick={()=>window.location.reload()}>Tải lại ứng dụng</button></div></div>;
+    return this.props.children;
+  }
+}
+
 function PinGate({mode,onSubmit,onCancel,error,busy,onBiometric,biometricAvailable}) {
   const [currentPin,setCurrentPin]=useState("");
   const [newPin,setNewPin]=useState("");
@@ -453,7 +463,7 @@ export default function App() {
 
   return <div className="app-shell">
     <header className="topbar"><div className="brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div><div className={`topbar-sync ${cloudMessage?"is-warning":""}`}>{cloudBusy?<><LoaderCircle className="spin" size={14}/><span>Đang đồng bộ</span></>:cloudMessage?<><Cloud size={14}/><span>Chưa đồng bộ</span></>:<><Cloud size={14}/><span>Đã đồng bộ</span></>}</div></header>
-    <main className="content">
+    <AppRenderBoundary key={tab}><main className="content">
       {cloudMessage&&<div className="notice-card"><Cloud size={20}/><div><b>Chưa kết nối được dữ liệu đám mây</b><p>{cloudMessage}</p></div></div>}
       {cloudBusy&&<div className="sync-strip"><LoaderCircle className="spin" size={15}/> Đang đồng bộ dữ liệu...</div>}
       {tab==="home"&&<><section className="welcome"><div className="welcome-greeting"><div className="welcome-avatar">{session.user.user_metadata?.avatar_url&&<img src={session.user.user_metadata.avatar_url} alt="Avatar" onError={e=>{e.currentTarget.style.display="none";if(e.currentTarget.nextElementSibling)e.currentTarget.nextElementSibling.style.display="grid";}}/>}<span style={{display:session.user.user_metadata?.avatar_url?"none":"grid"}}>{(session.user.user_metadata?.full_name||session.user.email||"M").trim().charAt(0).toUpperCase()}</span>}</div><div><span className="eyebrow">TỔNG QUAN TÀI CHÍNH</span><h1>Xin chào, {(session.user.user_metadata?.full_name||"bạn").trim().split(/\s+/)[0]}!</h1><p>Theo dõi dòng tiền của bạn mỗi ngày.</p></div></div><div className="welcome-art"><Activity size={32}/></div></section>
@@ -481,7 +491,7 @@ export default function App() {
 <div className="section-head"><h2>Quản lý thẻ</h2></div>
 <div className="section-head"><h2>Quản lý danh mục</h2></div>
 <div className="category-editor"><div className="kind-switch"><button className={categoryForm.kind==="income"?"active income":""} onClick={()=>setCategoryForm(f=>({...f,kind:"income"}))}>Nguồn thu</button><button className={categoryForm.kind==="expense"?"active expense":""} onClick={()=>setCategoryForm(f=>({...f,kind:"expense"}))}>Khoản chi</button></div><label>Tên danh mục<input value={categoryForm.name} onChange={e=>setCategoryForm(f=>({...f,name:e.target.value}))} placeholder={categoryForm.kind==="income"?"Tên nguồn thu":"Tên khoản chi"}/></label><div className="category-actions"><button className="primary-btn" disabled={categoryBusy} onClick={saveCategory}>{categoryForm.id?"Cập nhật":"Thêm danh mục"}</button>{categoryForm.id&&<button className="text-btn" onClick={()=>setCategoryForm({id:"",name:"",kind:"expense"})}>Hủy</button>}</div><div className="category-manage-list"><div><b>{categoryForm.kind==="income"?"Danh sách nguồn Thu":"Danh sách khoản Chi"}</b>{[...new Map(categoryRows.filter(x=>x.flow_type===categoryForm.kind).map(x=>[String(x.canonical_name||"").trim().normalize("NFC").toLocaleLowerCase("vi"),x])).values()].sort((a,b)=>{const order=["Doanh thu bán hàng","Doanh thu Sửa chữa","Lãi nhập vốn","Rút tiết kiệm","Rút chứng khoán","Lương","Thưởng","Thu nhập khác"];if(categoryForm.kind==="income"){const ai=order.indexOf(a.canonical_name),bi=order.indexOf(b.canonical_name);return (ai<0?99:ai)-(bi<0?99:bi);}return String(a.canonical_name||"").localeCompare(String(b.canonical_name||""),"vi");}).map(x=><div className="category-manage-row" key={x.id}><span>{x.canonical_name}{x.is_system?<small> · Mặc định</small>:null}</span>{!x.is_system&&<span><button className="text-btn" onClick={()=>setCategoryForm({id:x.id,name:x.canonical_name,kind:categoryForm.kind})}>Sửa</button><button className="text-btn danger-text" onClick={()=>deleteCategory(x.id)}>Xóa</button></span>}</div>)}{categoryRows.filter(x=>x.flow_type===categoryForm.kind).length===0&&<p className="muted">Chưa có danh mục.</p>}</div></div></div></>}
-    </main>
+    </main></AppRenderBoundary>
     <nav className="bottom-nav">{nav.map(([id,label,Icon])=><button key={id} className={tab===id||(id==="settings"&&tab==="reports")?"selected":""} onClick={()=>{setTab(id);setQuery("");}}><Icon size={21}/><span>{label}</span></button>)}</nav>
 
     {showAccountPanel&&<div className="account-panel-backdrop" onClick={()=>setShowAccountPanel(false)}><section className="account-panel" role="dialog" aria-modal="true" aria-label="Tài khoản và bảo mật" onClick={e=>e.stopPropagation()}><AccountSecurity user={session.user} onSignOut={signOut} onClose={()=>setShowAccountPanel(false)} onProfileUpdated={updatedUser=>setSession(current=>current?({...current,user:{...current.user,user_metadata:updatedUser.user_metadata}}):current)}/></section></div>}
