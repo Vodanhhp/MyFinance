@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { Browser } from "@capacitor/browser";
-import { AppLauncher } from "@capacitor/app-launcher";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Camera, ImagePlus, ScanLine, History, ShieldCheck, Clock3, X, RefreshCw, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
 import { BrowserMultiFormatReader } from "@zxing/browser";
@@ -328,18 +327,24 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
     setOpeningBank(true);
     setError("");
     try {
-      const response = await fetch("https://api.vietqr.io/v3/banks", { headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error("Chưa lấy được danh sách mã ngân hàng nhận tiền từ VietQR.");
-      const payload = await response.json();
-      const banks = Array.isArray(payload?.data) ? payload.data : [];
+      const [banksResponse, appLinksResponse] = await Promise.all([
+        fetch("https://api.vietqr.io/v3/banks", { headers: { Accept: "application/json" } }),
+        fetch("https://api.vietqr.io/v2/android-app-deeplinks", { headers: { Accept: "application/json" } })
+      ]);
+      if (!banksResponse.ok) throw new Error("Chưa lấy được danh sách mã ngân hàng nhận tiền từ VietQR.");
+      if (!appLinksResponse.ok) throw new Error("Chưa lấy được liên kết chính thức của ứng dụng ngân hàng.");
+      const [banksPayload, appLinksPayload] = await Promise.all([banksResponse.json(), appLinksResponse.json()]);
+      const banks = Array.isArray(banksPayload?.data) ? banksPayload.data : [];
       const recipientBank = banks.find(item => String(item?.bin || "") === String(qr.bankBin));
       const recipientBankCode = String(recipientBank?.code || "").trim().toLowerCase();
       if (!recipientBankCode || recipientBank?.transferSupported === false) {
         throw new Error("VietQR chưa xác nhận mã ngân hàng nhận " + qr.bankBin + " hỗ trợ chuyển khoản. Bạn hãy kiểm tra lại QR hoặc chuyển thủ công trong ngân hàng.");
       }
+      const supportedApp = (Array.isArray(appLinksPayload?.apps) ? appLinksPayload.apps : []).find(item => String(item?.appId || "").toLowerCase() === bankApp);
+      if (!supportedApp?.deeplink) throw new Error("Không tìm thấy deeplink chính thức cho ứng dụng " + bankApp + ".");
+      if (Number(supportedApp.autofill) !== 1) throw new Error((supportedApp.appName || "Ứng dụng đã chọn") + " hiện chưa được VietQR đánh dấu hỗ trợ tự điền thông tin chuyển khoản.");
       const transferContent = normalizeTransferText(note || ("Chuyen khoan " + (qr.name || qr.account))).slice(0, 40);
-      const deeplink = new URL("https://dl.vietqr.io/pay");
-      deeplink.searchParams.set("app", bankApp);
+      const deeplink = new URL(supportedApp.deeplink);
       deeplink.searchParams.set("ba", qr.account + "@" + recipientBankCode);
       deeplink.searchParams.set("am", String(numericAmount));
       deeplink.searchParams.set("tn", transferContent);
@@ -348,8 +353,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       setBankAppOpened(true);
       setBankReturnPending(false);
       if (Capacitor.isNativePlatform()) {
-        const launchResult = await AppLauncher.openUrl({ url: deeplink.toString() });
-        if (!launchResult?.completed) throw new Error("Android chưa bàn giao được liên kết thanh toán cho ứng dụng bên ngoài.");
+        await Browser.open({ url: deeplink.toString() });
       } else {
         const opened = window.open(deeplink.toString(), "_blank");
         if (!opened) window.location.assign(deeplink.toString());
