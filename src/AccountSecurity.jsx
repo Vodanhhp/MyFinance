@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
 import { Mail, LockKeyhole, ShieldCheck, LogOut, LoaderCircle, KeyRound, RefreshCw, UserRound, Camera, Phone, Pencil } from "lucide-react";
 import { supabase } from "./lib/supabase";
 
@@ -11,6 +12,11 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onC
   const [profileMessage, setProfileMessage] = useState("");
   const [profileError, setProfileError] = useState("");
   const avatarInput = useRef(null);
+  const [quickPin,setQuickPin] = useState("");
+  const [quickPinConfirm,setQuickPinConfirm] = useState("");
+  const [quickPinMessage,setQuickPinMessage] = useState("");
+  const [quickPinError,setQuickPinError] = useState("");
+  const [bioEnabled,setBioEnabled] = useState(()=>{try{return localStorage.getItem("mf.quicklock.bio.v1."+user.id)==="1";}catch{return false;}});
   const [mode, setMode] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -40,13 +46,38 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onC
         img.src = source;
       });
       const canvas = document.createElement("canvas");
-      canvas.width = 192; canvas.height = 192;
+      canvas.width = 96; canvas.height = 96;
       const ctx = canvas.getContext("2d");
       const side = Math.min(image.width, image.height);
-      ctx.drawImage(image, (image.width-side)/2, (image.height-side)/2, side, side, 0, 0, 192, 192);
-      setAvatarUrl(canvas.toDataURL("image/jpeg", 0.76));
+      ctx.drawImage(image, (image.width-side)/2, (image.height-side)/2, side, side, 0, 0, 96, 96);
+      setAvatarUrl(canvas.toDataURL("image/jpeg", 0.62));
     } catch (e) { setProfileError(e.message || "Không xử lý được ảnh đại diện."); }
   };
+
+  const saveQuickPin = async event => {
+    event.preventDefault(); setQuickPinError(""); setQuickPinMessage("");
+    if(!/^\\d{4,6}$/.test(quickPin)){setQuickPinError("Passcode phải gồm 4–6 chữ số.");return;}
+    if(quickPin!==quickPinConfirm){setQuickPinError("Hai lần nhập passcode không khớp.");return;}
+    try {
+      if(!globalThis.crypto?.subtle) throw new Error("Cần kết nối HTTPS để lưu passcode an toàn.");
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(quickPin),"PBKDF2",false,["deriveBits"]);
+      const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},key,256);
+      const record={salt:btoa(String.fromCharCode(...salt)),hash:btoa(String.fromCharCode(...new Uint8Array(bits))),iterations:150000};
+      localStorage.setItem("myfinance247.pin.v1."+user.id,JSON.stringify(record));
+      setQuickPin("");setQuickPinConfirm("");setQuickPinMessage("Đã bật mở khóa bằng passcode trên thiết bị này.");
+    } catch(e){setQuickPinError(e.message||"Không lưu được passcode.");}
+  };
+  const enableBiometric = async () => {
+    setQuickPinError("");setQuickPinMessage("");
+    try {
+      const info=await BiometricAuth.checkBiometry();
+      if(!info.isAvailable) throw new Error(info.reason||"Chưa đăng ký vân tay trong cài đặt Android.");
+      await BiometricAuth.authenticate({reason:"Bật mở khóa MyFinance",allowDeviceCredential:true,androidTitle:"Bật vân tay MyFinance",androidSubtitle:"Xác nhận danh tính",cancelTitle:"Hủy",iosFallbackTitle:"Dùng mã thiết bị"});
+      localStorage.setItem("mf.quicklock.bio.v1."+user.id,"1");setBioEnabled(true);setQuickPinMessage("Đã bật mở khóa sinh trắc học.");
+    } catch(e){setQuickPinError(e.message||"Không bật được vân tay.");}
+  };
+  const disableBiometric=()=>{localStorage.removeItem("mf.quicklock.bio.v1."+user.id);setBioEnabled(false);setQuickPinMessage("Đã tắt mở khóa sinh trắc học.");};
 
   const saveProfile = async event => {
     event.preventDefault(); setProfileBusy(true); setProfileError(""); setProfileMessage("");
@@ -123,6 +154,14 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onC
       {profileError&&<div className="auth-message">{profileError}</div>}
       {profileMessage&&<div className="auth-message">{profileMessage}</div>}
     </form>
+    <div className="profile-security-heading"><ShieldCheck size={18}/><b>Mở khóa nhanh</b></div>
+    <div className="category-editor"><form onSubmit={saveQuickPin}>
+      <label>Passcode 4–6 chữ số<input type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" value={quickPin} onChange={e=>setQuickPin(e.target.value.replace(/\\D/g,""))} placeholder="Tạo mã mở khóa"/></label>
+      <label>Nhập lại passcode<input type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" value={quickPinConfirm} onChange={e=>setQuickPinConfirm(e.target.value.replace(/\\D/g,""))} placeholder="Nhập lại mã"/></label>
+      <button className="primary-btn full">Lưu passcode</button>
+    </form>
+    {bioEnabled?<button type="button" className="setting-row" onClick={disableBiometric}><ShieldCheck/><span><b>Tắt mở khóa vân tay</b></span></button>:<button type="button" className="setting-row" onClick={enableBiometric}><ShieldCheck/><span><b>Bật mở khóa bằng vân tay</b></span></button>}
+    {quickPinError&&<div className="auth-message">{quickPinError}</div>}{quickPinMessage&&<div className="auth-message">{quickPinMessage}</div>}</div>
     <div className="profile-security-heading"><ShieldCheck size={18}/><b>Bảo mật tài khoản</b></div>
     <div className="notice-card"><Mail size={20}/><div><b>{user.email}</b></div></div>
     {recoveryMode && <div className="category-editor">
