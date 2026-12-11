@@ -86,7 +86,7 @@ function parseVietQr(raw) {
 const money = n => new Intl.NumberFormat("vi-VN").format(Number(n) || 0) + " ₫";
 const BANK_APPS = [{ id: "icb", name: "VietinBank iPay" }, { id: "acb", name: "ACB ONE" }, { id: "mb", name: "MB Bank" }];
 const PAYMENT_RETURN_URL = "https://myfinance.vieclamhp247.com/";
-const normalizeTransferText = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^\\x20-\\x7E]/g, " ").replace(/\\s+/g, " ").trim();
+const normalizeTransferText = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^\x20-\x7E]/g, " ").replace(/\s+/g, " ").trim();
 
 export default function PaymentPage({ wallets = [], categories = [], onConfirmPayment, userId = "user" }) {
   const [showHistory, setShowHistory] = useState(false);
