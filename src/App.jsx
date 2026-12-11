@@ -183,6 +183,7 @@ export default function App() {
   const [guideBusy,setGuideBusy] = useState(false);
   const [guideError,setGuideError] = useState("");
   const [isLocked,setIsLocked] = useState(false);
+  const [appIsActive,setAppIsActive] = useState(false);
   const [lockError,setLockError] = useState("");
   const [lockBusy,setLockBusy] = useState(false);
   const biometricAttempted = useRef(false);
@@ -248,23 +249,30 @@ export default function App() {
   useEffect(()=>{
     let handle;
     let active=true;
-    CapacitorApp.addListener("appStateChange", ({isActive})=>{
-      if(!isActive && session?.user?.id) {
-        try { if(localStorage.getItem(pinStorageKey(session.user.id))) setIsLocked(true); } catch {}
+    const onAppState=({isActive})=>{
+      setAppIsActive(!!isActive);
+      if(!isActive) {
+        biometricAttempted.current=false;
+        if(session?.user?.id) {
+          try { if(localStorage.getItem(pinStorageKey(session.user.id))) setIsLocked(true); } catch {}
+        }
       }
-    }).then(h=>{handle=h;if(!active)h.remove();}).catch(()=>{});
+    };
+    CapacitorApp.addListener("appStateChange",onAppState).then(h=>{handle=h;if(!active)h.remove();}).catch(()=>{});
+    CapacitorApp.getState().then(state=>{if(active)setAppIsActive(!!state.isActive);}).catch(()=>{if(active)setAppIsActive(true);});
     return ()=>{active=false;handle?.remove();};
   },[session?.user?.id]);
 
   useEffect(()=>{
-    if(!isLocked || !session?.user?.id || biometricAttempted.current) return;
+    if(!appIsActive || !isLocked || !session?.user?.id || biometricAttempted.current) return;
     let enabled=false;
     try { enabled=localStorage.getItem("mf.quicklock.bio.v1."+session.user.id)==="1"; } catch {}
     if(!enabled) return;
     biometricAttempted.current=true;
-    BiometricAuth.authenticate({reason:"Mở khóa MyFinance",allowDeviceCredential:true,androidTitle:"Mở khóa MyFinance",androidSubtitle:"Xác thực để xem dữ liệu tài chính",cancelTitle:"Dùng mã passcode",iosFallbackTitle:"Dùng mã thiết bị"})
-      .then(()=>{setIsLocked(false);setLockError("");}).catch(()=>{});
-  },[isLocked,session?.user?.id]);
+    BiometricAuth.authenticate({reason:"Mở khóa MyFinance",allowDeviceCredential:true,androidTitle:"Mở khóa MyFinance",androidSubtitle:"Xác thực để xem dữ liệu tài chính",cancelTitle:"Dùng passcode",iosFallbackTitle:"Dùng mã thiết bị"})
+      .then(()=>{setIsLocked(false);setLockError("");})
+      .catch(()=>{biometricAttempted.current=false;});
+  },[appIsActive,isLocked,session?.user?.id]);
 
   useEffect(()=>{
     let alive=true;
