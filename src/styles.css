@@ -468,3 +468,41 @@ body.barcode-scanner-active .barcode-scanner-modal .payment-secondary-btn{backgr
 .payment-bank-return span{font-size:11px;line-height:1.55;color:#c1d8c8}
 .payment-open-bank{background:#167c4c}
 .payment-open-bank:disabled{opacity:.6}
+
+
+/* Tăng nhẹ cỡ chữ để dễ đọc hơn trên điện thoại, không phóng to toàn bộ bố cục. */
+.welcome p{font-size:13px}
+.balance-head{font-size:12px}
+.secure{font-size:10px}
+.balance-foot{font-size:11px}
+.stat-top{font-size:11px}
+.stat-card small{font-size:10px}
+.section-head h2{font-size:15px}
+.text-btn{font-size:12px}
+.tx-main b{font-size:12px}
+.tx-main small{font-size:10px}
+.tx-main em{font-size:9px}
+.tx-row>strong{font-size:12px}
+.empty b{font-size:14px}
+.empty p{font-size:11px}
+.primary-btn{font-size:13px}
+.searchbar input{font-size:12px}
+.chips button{font-size:11px}
+.list-summary{font-size:10px}
+.bar-row{font-size:10px}
+.bar-row b{font-size:11px}
+.muted-note{font-size:10px}
+.notice-card b,.settings-card b,.info-card b{font-size:11px}
+.notice-card p,.settings-card p,.info-card p{font-size:10px}
+.category-row{font-size:11px}
+.wallet-info b{font-size:12px}
+.wallet-info small{font-size:10px}
+.wallet-card strong{font-size:12px}
+.setting-row b,.danger-row b{font-size:12px}
+.setting-row small,.danger-row small{font-size:10px}
+.bottom-nav button{font-size:10px}
+.modal-sheet label{font-size:11px}
+.modal-sheet input,.modal-sheet select{font-size:13px}
+.auth-intro{font-size:12px}
+.auth-card label{font-size:11px}
+.auth-input input{font-size:13px}
