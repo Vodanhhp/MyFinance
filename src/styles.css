@@ -543,3 +543,28 @@ body.barcode-scanner-active .barcode-scanner-modal .payment-secondary-btn{backgr
 .account-security .profile-card{gap:12px}
 .account-security .profile-security-heading{margin-top:18px}
 .account-panel .account-panel-title .eyebrow{display:none}
+
+
+/* Quản lý tài khoản QR */
+.qr-manager{background:var(--panel,rgba(255,255,255,.035));border:1px solid var(--line,rgba(255,255,255,.09));border-radius:18px;padding:14px;margin-bottom:20px}
+.qr-name-label{display:grid;gap:7px;margin:12px 0;color:var(--muted);font-size:13px}
+.qr-name-label input{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--input-bg,rgba(255,255,255,.05));color:var(--text);padding:12px;font:inherit}
+.qr-upload-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;cursor:pointer;margin:10px 0 14px}
+.qr-upload-btn input{display:none}
+.qr-empty{display:flex;flex-direction:column;align-items:center;gap:7px;padding:26px 12px;color:var(--muted);text-align:center}
+.qr-empty b{color:var(--text)}
+.qr-empty span{font-size:12px}
+.qr-code-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qr-code-card{min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px;background:rgba(255,255,255,.025)}
+.qr-code-open{width:100%;display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;color:var(--text);cursor:pointer;padding:0}
+.qr-code-open img{width:100%;max-width:190px;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:9px;padding:5px}
+.qr-code-open b{font-size:13px;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.qr-code-open small{font-size:11px;color:var(--muted)}
+.qr-delete-btn{display:flex;align-items:center;gap:5px;margin:8px auto 0}
+.qr-fullscreen{position:fixed;inset:0;z-index:3000;background:#080b0a;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:#fff}
+.qr-fullscreen-head{position:absolute;top:max(18px,env(safe-area-inset-top));left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.qr-fullscreen-head b{font-size:16px;overflow-wrap:anywhere}
+.qr-fullscreen .icon-btn{color:#fff;background:rgba(255,255,255,.12);border-radius:50%}
+.qr-fullscreen img{display:block;width:min(92vw,680px);max-height:78vh;object-fit:contain;background:#fff;padding:10px;border-radius:8px}
+.qr-fullscreen>span{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));font-size:12px;color:#c4cbc7}
+@media(max-width:380px){.qr-code-grid{grid-template-columns:1fr}}
