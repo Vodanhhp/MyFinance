@@ -1,9 +1,9 @@
 import React, { useRef, useState } from "react";
 import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
-import { Mail, LockKeyhole, ShieldCheck, LogOut, LoaderCircle, KeyRound, RefreshCw, UserRound, Camera, Phone, Pencil } from "lucide-react";
+import { Mail, LockKeyhole, ShieldCheck, LogOut, LoaderCircle, KeyRound, RefreshCw, UserRound, Camera, Phone, Pencil, Trash2, AlertTriangle } from "lucide-react";
 import { supabase } from "./lib/supabase";
 
-export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onClose }) {
+export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onAccountDeleted, onClose }) {
   const meta = user?.user_metadata || {};
   const [fullName, setFullName] = useState(meta.full_name || "");
   const [phone, setPhone] = useState(meta.phone_number || "");
@@ -25,6 +25,11 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onC
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [deleteOpen,setDeleteOpen] = useState(false);
+  const [deletePassword,setDeletePassword] = useState("");
+  const [deletePhrase,setDeletePhrase] = useState("");
+  const [deleteBusy,setDeleteBusy] = useState(false);
+  const [deleteError,setDeleteError] = useState("");
   const recoveryMode = typeof window !== "undefined" && window.location.hash.includes("type=recovery");
 
   const chooseAvatar = async file => {
@@ -191,5 +196,27 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onC
     {error&&<div className="auth-message">{error}</div>}
     {message&&<div className="auth-message">{message}</div>}
     <button className="danger-row" onClick={onSignOut}><LogOut/><span><b>Đăng xuất</b></span></button>
+    <button type="button" className="danger-row" onClick={()=>{setDeleteOpen(v=>!v);setDeletePassword("");setDeletePhrase("");setDeleteError("");}}><Trash2/><span><b>Xóa tài khoản MyFinance</b><small>Xóa vĩnh viễn tài khoản và dữ liệu tài chính</small></span></button>
+    {deleteOpen&&<div className="category-editor account-delete-box">
+      <div className="notice-card"><AlertTriangle size={20}/><div><b>Cảnh báo: không thể hoàn tác</b><p>Tài khoản đăng nhập và toàn bộ ví, giao dịch, lịch nhắc, danh mục và lịch sử nhập dữ liệu của tài khoản này sẽ bị xóa vĩnh viễn. Không ảnh hưởng dữ liệu của tài khoản khác.</p></div></div>
+      <form onSubmit={async event=>{
+        event.preventDefault();setDeleteBusy(true);setDeleteError("");
+        try{
+          if(!deletePassword)throw new Error("Nhập mật khẩu hiện tại để xác thực.");
+          if(deletePhrase!=="XOA TAI KHOAN")throw new Error("Hãy nhập chính xác cụm từ XOA TAI KHOAN.");
+          const {data:result,error:invokeError}=await supabase.functions.invoke("mf-delete-account",{body:{password:deletePassword}});
+          if(invokeError)throw invokeError;
+          if(result?.error)throw new Error(result.error);
+          await onAccountDeleted?.();
+        }catch(e){setDeleteError(e.message||"Không xóa được tài khoản. Vui lòng thử lại.");}
+        finally{setDeleteBusy(false);}
+      }}>
+        <label>Mật khẩu hiện tại<input type="password" autoComplete="current-password" required value={deletePassword} onChange={e=>setDeletePassword(e.target.value)} placeholder="Nhập mật khẩu tài khoản"/></label>
+        <label>Nhập chính xác cụm từ xác nhận<input value={deletePhrase} onChange={e=>setDeletePhrase(e.target.value)} autoCapitalize="characters" placeholder="XOA TAI KHOAN" required/></label>
+        {deleteError&&<div className="auth-message">{deleteError}</div>}
+        <button type="submit" className="danger-row" disabled={deleteBusy||deletePhrase!=="XOA TAI KHOAN"}><Trash2/><span><b>{deleteBusy?"Đang xác thực và xóa...":"Xác nhận xóa vĩnh viễn"}</b></span></button>
+      </form>
+      <button type="button" className="text-btn" onClick={()=>{setDeleteOpen(false);setDeletePassword("");setDeletePhrase("");}}>Hủy, giữ tài khoản</button>
+    </div>}
   </div>;
 }
