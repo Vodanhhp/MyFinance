@@ -1,8 +1,16 @@
-import React, { useState } from "react";
-import { Mail, LockKeyhole, ShieldCheck, LogOut, LoaderCircle, KeyRound, RefreshCw } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { Mail, LockKeyhole, ShieldCheck, LogOut, LoaderCircle, KeyRound, RefreshCw, UserRound, Camera, Phone, Pencil } from "lucide-react";
 import { supabase } from "./lib/supabase";
 
 export default function AccountSecurity({ user, onSignOut }) {
+  const meta = user?.user_metadata || {};
+  const [fullName, setFullName] = useState(meta.full_name || "");
+  const [phone, setPhone] = useState(meta.phone_number || "");
+  const [avatarUrl, setAvatarUrl] = useState(meta.avatar_url || "");
+  const [profileBusy, setProfileBusy] = useState(false);
+  const [profileMessage, setProfileMessage] = useState("");
+  const [profileError, setProfileError] = useState("");
+  const avatarInput = useRef(null);
   const [mode, setMode] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -13,112 +21,135 @@ export default function AccountSecurity({ user, onSignOut }) {
   const [error, setError] = useState("");
   const recoveryMode = typeof window !== "undefined" && window.location.hash.includes("type=recovery");
 
-  const reset = () => {
-    setMode("");
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
-    setNewEmail("");
-    setMessage("");
-    setError("");
+  const chooseAvatar = async file => {
+    if (!file) return;
+    setProfileError(""); setProfileMessage("");
+    if (!file.type.startsWith("image/")) { setProfileError("Hãy chọn tệp hình ảnh."); return; }
+    if (file.size > 8 * 1024 * 1024) { setProfileError("Ảnh quá lớn. Hãy chọn ảnh dưới 8 MB."); return; }
+    try {
+      const source = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Không đọc được ảnh."));
+        reader.readAsDataURL(file);
+      });
+      const image = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("Ảnh không hợp lệ."));
+        img.src = source;
+      });
+      const canvas = document.createElement("canvas");
+      canvas.width = 192; canvas.height = 192;
+      const ctx = canvas.getContext("2d");
+      const side = Math.min(image.width, image.height);
+      ctx.drawImage(image, (image.width-side)/2, (image.height-side)/2, side, side, 0, 0, 192, 192);
+      setAvatarUrl(canvas.toDataURL("image/jpeg", 0.76));
+    } catch (e) { setProfileError(e.message || "Không xử lý được ảnh đại diện."); }
   };
 
+  const saveProfile = async event => {
+    event.preventDefault(); setProfileBusy(true); setProfileError(""); setProfileMessage("");
+    try {
+      const name = fullName.trim();
+      if (!name) throw new Error("Hãy nhập họ tên.");
+      const { error: updateError } = await supabase.auth.updateUser({ data: {
+        ...meta, full_name: name, phone_number: phone.trim(), avatar_url: avatarUrl
+      }});
+      if (updateError) throw updateError;
+      setProfileMessage("Đã lưu hồ sơ cá nhân.");
+    } catch (e) { setProfileError(e.message || "Không lưu được hồ sơ."); }
+    finally { setProfileBusy(false); }
+  };
+
+  const reset = () => {
+    setMode(""); setCurrentPassword(""); setNewPassword(""); setConfirmPassword("");
+    setNewEmail(""); setMessage(""); setError("");
+  };
   const reauthenticate = async () => {
-    const { error: authError } = await supabase.auth.signInWithPassword({
-      email: user.email,
-      password: currentPassword
-    });
+    const { error: authError } = await supabase.auth.signInWithPassword({ email: user.email, password: currentPassword });
     if (authError) throw new Error("Mật khẩu hiện tại không chính xác.");
   };
-
-  const changePassword = async (event) => {
-    event.preventDefault();
-    setBusy(true); setError(""); setMessage("");
+  const changePassword = async event => {
+    event.preventDefault(); setBusy(true); setError(""); setMessage("");
     try {
       if (newPassword.length < 8) throw new Error("Mật khẩu mới cần ít nhất 8 ký tự.");
       if (newPassword !== confirmPassword) throw new Error("Mật khẩu xác nhận không khớp.");
       if (!recoveryMode) await reauthenticate();
       const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
       if (updateError) throw updateError;
-      reset();
-      setMessage("Đã cập nhật mật khẩu. Hãy ghi nhớ mật khẩu mới và không chia sẻ cho người khác.");
+      reset(); setMessage("Đã cập nhật mật khẩu.");
       if (recoveryMode) window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
-    } catch (e) {
-      setError(e.message || "Không thể cập nhật mật khẩu.");
-    } finally { setBusy(false); }
+    } catch (e) { setError(e.message || "Không thể cập nhật mật khẩu."); }
+    finally { setBusy(false); }
   };
-
-  const changeEmail = async (event) => {
-    event.preventDefault();
-    setBusy(true); setError(""); setMessage("");
+  const changeEmail = async event => {
+    event.preventDefault(); setBusy(true); setError(""); setMessage("");
     try {
       if (!newEmail.trim() || newEmail.trim() === user.email) throw new Error("Hãy nhập địa chỉ email mới khác email hiện tại.");
       await reauthenticate();
       const { error: updateError } = await supabase.auth.updateUser({ email: newEmail.trim() });
       if (updateError) throw updateError;
-      setMessage("Đã gửi yêu cầu đổi email. Hãy mở hộp thư theo hướng dẫn xác nhận của Supabase; email chỉ thay đổi sau khi xác nhận thành công.");
-      setNewEmail(""); setCurrentPassword("");
-      setMode("");
-    } catch (e) {
-      setError(e.message || "Không thể gửi yêu cầu đổi email.");
-    } finally { setBusy(false); }
+      setMessage("Đã gửi yêu cầu đổi email. Email chỉ thay đổi sau khi xác nhận.");
+      setNewEmail(""); setCurrentPassword(""); setMode("");
+    } catch (e) { setError(e.message || "Không thể gửi yêu cầu đổi email."); }
+    finally { setBusy(false); }
   };
-
   const sendRecovery = async () => {
     setBusy(true); setError(""); setMessage("");
     try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(user.email, {
-        redirectTo: window.location.origin + window.location.pathname
-      });
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(user.email, { redirectTo: window.location.origin + window.location.pathname });
       if (resetError) throw resetError;
-      setMessage("Đã gửi email khôi phục mật khẩu. Mở email và làm theo liên kết để đặt mật khẩu mới.");
-    } catch (e) {
-      setError(e.message || "Không gửi được email khôi phục.");
-    } finally { setBusy(false); }
+      setMessage("Đã gửi email khôi phục mật khẩu.");
+    } catch (e) { setError(e.message || "Không gửi được email khôi phục."); }
+    finally { setBusy(false); }
   };
 
   return <div className="account-security">
-    <div className="section-head"><h2><ShieldCheck size={18}/> Tài khoản và bảo mật</h2></div>
-    <div className="notice-card"><Mail size={20}/><div><b>{user.email}</b><p>Email đăng nhập hiện tại. Mọi thay đổi email cần xác nhận qua hộp thư.</p></div></div>
-
+    <div className="section-head"><h2><UserRound size={18}/> Tài khoản và bảo mật</h2></div>
+    <form className="profile-card" onSubmit={saveProfile}>
+      <div className="profile-card-heading"><b>Hồ sơ cá nhân</b><small>Thông tin hiển thị trong MyFinance</small></div>
+      <div className="profile-avatar-row">
+        <button type="button" className="profile-avatar-edit" onClick={() => avatarInput.current?.click()} aria-label="Thay ảnh đại diện">
+          {avatarUrl ? <img src={avatarUrl} alt="Ảnh đại diện"/> : <span>{(fullName || user.email || "M").trim().charAt(0).toUpperCase()}</span>}
+          <i><Camera size={15}/></i>
+        </button>
+        <div><b>Ảnh đại diện</b><small>Chạm vào ảnh để thay đổi</small><input ref={avatarInput} type="file" accept="image/*" hidden onChange={e => chooseAvatar(e.target.files?.[0])}/></div>
+      </div>
+      <label>Họ và tên<input value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Nhập họ và tên" autoComplete="name" required/></label>
+      <label>Số điện thoại<input value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Nhập số điện thoại" inputMode="tel" autoComplete="tel"/></label>
+      <button className="primary-btn full" disabled={profileBusy}>{profileBusy?<LoaderCircle className="spin"/>:"Lưu hồ sơ"}</button>
+      {profileError&&<div className="auth-message">{profileError}</div>}
+      {profileMessage&&<div className="auth-message">{profileMessage}</div>}
+    </form>
+    <div className="profile-security-heading"><ShieldCheck size={18}/><b>Bảo mật tài khoản</b></div>
+    <div className="notice-card"><Mail size={20}/><div><b>{user.email}</b><p>Email đăng nhập hiện tại</p></div></div>
     {recoveryMode && <div className="category-editor">
       <h3>Đặt mật khẩu mới</h3>
-      <p className="muted-note">Bạn đã mở liên kết khôi phục. Hãy tạo mật khẩu mới cho tài khoản.</p>
       <form onSubmit={changePassword}>
         <label>Mật khẩu mới<input type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="Tối thiểu 8 ký tự"/></label>
         <label>Nhập lại mật khẩu<input type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Nhập lại mật khẩu mới"/></label>
         <button className="primary-btn full" disabled={busy}>{busy?<LoaderCircle className="spin"/>:"Lưu mật khẩu mới"}</button>
       </form>
     </div>}
-
     {!recoveryMode && <>
       <button className="setting-row" onClick={()=>{reset();setMode("password");}}><KeyRound/><span><b>Đổi mật khẩu</b><small>Xác minh mật khẩu hiện tại trước khi đổi</small></span></button>
       <button className="setting-row" onClick={()=>{reset();setMode("email");}}><Mail/><span><b>Đổi email đăng nhập</b><small>Gửi yêu cầu xác nhận đến email mới</small></span></button>
-      <button className="setting-row" onClick={sendRecovery} disabled={busy}><RefreshCw/><span><b>Khôi phục mật khẩu qua email</b><small>Gửi liên kết đặt lại mật khẩu đến email hiện tại</small></span></button>
+      <button className="setting-row" onClick={sendRecovery} disabled={busy}><RefreshCw/><span><b>Khôi phục mật khẩu qua email</b><small>Gửi liên kết đặt lại mật khẩu</small></span></button>
     </>}
-
-    {mode==="password" && <div className="category-editor">
-      <h3>Đổi mật khẩu</h3>
-      <form onSubmit={changePassword}>
-        <label>Mật khẩu hiện tại<input type="password" autoComplete="current-password" required value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)} /></label>
-        <label>Mật khẩu mới<input type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="Tối thiểu 8 ký tự"/></label>
-        <label>Nhập lại mật khẩu mới<input type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} /></label>
-        <div className="category-actions"><button className="primary-btn" disabled={busy}>{busy?<LoaderCircle className="spin"/>:"Cập nhật mật khẩu"}</button><button type="button" className="text-btn" onClick={reset}>Hủy</button></div>
-      </form>
-    </div>}
-
-    {mode==="email" && <div className="category-editor">
-      <h3>Đổi email đăng nhập</h3>
-      <form onSubmit={changeEmail}>
-        <label>Email mới<input type="email" autoComplete="email" required value={newEmail} onChange={e=>setNewEmail(e.target.value)} placeholder="email-moi@example.com"/></label>
-        <label>Mật khẩu hiện tại<input type="password" autoComplete="current-password" required value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)} /></label>
-        <div className="category-actions"><button className="primary-btn" disabled={busy}>{busy?<LoaderCircle className="spin"/>:"Gửi yêu cầu đổi email"}</button><button type="button" className="text-btn" onClick={reset}>Hủy</button></div>
-      </form>
-    </div>}
-
-    {error && <div className="auth-message">{error}</div>}
-    {message && <div className="auth-message">{message}</div>}
-    <div className="info-card"><b>Bảo vệ tài khoản</b><p>Không chia sẻ mật khẩu hoặc mã xác nhận. MyFinance không yêu cầu cung cấp mật khẩu qua tin nhắn. Dữ liệu giao dịch vẫn gắn với tài khoản hiện tại.</p></div>
+    {mode==="password" && <div className="category-editor"><h3>Đổi mật khẩu</h3><form onSubmit={changePassword}>
+      <label>Mật khẩu hiện tại<input type="password" autoComplete="current-password" required value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)}/></label>
+      <label>Mật khẩu mới<input type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="Tối thiểu 8 ký tự"/></label>
+      <label>Nhập lại mật khẩu mới<input type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/></label>
+      <div className="category-actions"><button className="primary-btn" disabled={busy}>{busy?<LoaderCircle className="spin"/>:"Cập nhật mật khẩu"}</button><button type="button" className="text-btn" onClick={reset}>Hủy</button></div>
+    </form></div>}
+    {mode==="email" && <div className="category-editor"><h3>Đổi email đăng nhập</h3><form onSubmit={changeEmail}>
+      <label>Email mới<input type="email" autoComplete="email" required value={newEmail} onChange={e=>setNewEmail(e.target.value)} placeholder="email-moi@example.com"/></label>
+      <label>Mật khẩu hiện tại<input type="password" autoComplete="current-password" required value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)}/></label>
+      <div className="category-actions"><button className="primary-btn" disabled={busy}>{busy?<LoaderCircle className="spin"/>:"Gửi yêu cầu đổi email"}</button><button type="button" className="text-btn" onClick={reset}>Hủy</button></div>
+    </form></div>}
+    {error&&<div className="auth-message">{error}</div>}
+    {message&&<div className="auth-message">{message}</div>}
     <button className="danger-row" onClick={onSignOut}><LogOut/><span><b>Đăng xuất</b><small>Đóng phiên làm việc trên thiết bị này</small></span></button>
   </div>;
 }
