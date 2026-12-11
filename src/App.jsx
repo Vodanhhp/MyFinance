@@ -36,7 +36,7 @@ const readCache = userId => { try { return JSON.parse(localStorage.getItem(cache
 function WalletVisual({name}) {
   const n=String(name||"").toLocaleLowerCase("vi");
   if(/\bacb\b/.test(n)) return <span className="wallet-brand-mark acb">ACB</span>;
-  if(/vietin/.test(n)) return <span className="wallet-brand-mark vietin" aria-label="VietinBank" title="VietinBank"><svg viewBox="0 0 40 40" role="img" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#006095"/><path d="M12 11h16v4h-5v10h5v4H12v-4h5V15h-5z" fill="#fff"/><path d="M8.3 24.5a13 13 0 0 0 23.4 0l-3.5-1.7a9.1 9.1 0 0 1-16.4 0z" fill="#D7153A"/></svg></span>;
+  if(/vietin/.test(n)) return <span className="wallet-brand-mark vietin" aria-label="VietinBank" title="VietinBank"><svg viewBox="0 0 40 40" role="img" aria-hidden="true"><path d="M20 3.5 36 12.7v14.6L20 36.5 4 27.3V12.7z" fill="#D71920"/><path d="M11 13h18v4h-7v10h-4V17h-7z" fill="#fff"/><path d="M10 28h20" stroke="#fff" strokeWidth="2.4" strokeLinecap="round"/></svg></span>;
   if(/tiết kiệm|tiet kiem|savings/.test(n)) return <span className="wallet-kind-mark savings"><PiggyBank size={21}/></span>;
   if(/tiền mặt|tien mat|cash/.test(n)) return <span className="wallet-kind-mark cash"><Banknote size={21}/></span>;
   if(/bank|ngân hàng|ngan hang|mb |vietcom|bidv|techcom|vpbank|tpbank|agribank|shb|sacombank/.test(n)) return <span className="wallet-kind-mark bank"><Landmark size={21}/></span>;
