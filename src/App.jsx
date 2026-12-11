@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { App as CapacitorApp } from "@capacitor/app";
+import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
 import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, BarChart3, Check, ChevronDown, CircleHelp, Cloud, Download, Eye, EyeOff, FileSpreadsheet, Filter, Home, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X, LogOut, LockKeyhole, Mail, LoaderCircle, PiggyBank, Banknote, Landmark } from "lucide-react";
 import { ACCOUNT_NAMES, CATEGORY_MAP, TRANSFER_GROUPS, categoryFor } from "./category-map";
 import PaymentPage from "./PaymentPage";
@@ -165,6 +167,10 @@ export default function App() {
   const [cloudMessage,setCloudMessage] = useState("");
   const [tab,setTab] = useState("home");
   const [showAccountPanel,setShowAccountPanel] = useState(false);
+  const [isLocked,setIsLocked] = useState(false);
+  const [lockError,setLockError] = useState("");
+  const [lockBusy,setLockBusy] = useState(false);
+  const biometricAttempted = useRef(false);
   const [query,setQuery] = useState("");
   const [period,setPeriod] = useState("all");
   const [showForm,setShowForm] = useState(false);
@@ -210,8 +216,34 @@ export default function App() {
   },[]);
 
   useEffect(()=>{
-    if(session?.user?.id){try{localStorage.removeItem(pinStorageKey(session.user.id));}catch{}}
+    if(!session?.user?.id) { setIsLocked(false); return; }
+    let enabled=false;
+    try { enabled=!!localStorage.getItem(pinStorageKey(session.user.id)); } catch {}
+    setIsLocked(enabled);
+    setLockError("");
+    biometricAttempted.current=false;
   },[session?.user?.id]);
+
+  useEffect(()=>{
+    let handle;
+    let active=true;
+    CapacitorApp.addListener("appStateChange", ({isActive})=>{
+      if(!isActive && session?.user?.id) {
+        try { if(localStorage.getItem(pinStorageKey(session.user.id))) setIsLocked(true); } catch {}
+      }
+    }).then(h=>{handle=h;if(!active)h.remove();}).catch(()=>{});
+    return ()=>{active=false;handle?.remove();};
+  },[session?.user?.id]);
+
+  useEffect(()=>{
+    if(!isLocked || !session?.user?.id || biometricAttempted.current) return;
+    let enabled=false;
+    try { enabled=localStorage.getItem("mf.quicklock.bio.v1."+session.user.id)==="1"; } catch {}
+    if(!enabled) return;
+    biometricAttempted.current=true;
+    BiometricAuth.authenticate({reason:"Mở khóa MyFinance",allowDeviceCredential:true,androidTitle:"Mở khóa MyFinance",androidSubtitle:"Xác thực để xem dữ liệu tài chính",cancelTitle:"Dùng mã passcode",iosFallbackTitle:"Dùng mã thiết bị"})
+      .then(()=>{setIsLocked(false);setLockError("");}).catch(()=>{});
+  },[isLocked,session?.user?.id]);
 
   useEffect(()=>{
     let alive=true;
@@ -415,6 +447,7 @@ export default function App() {
   if(!isSupabaseConfigured)return <div className="auth-shell"><div className="auth-card"><div className="brand auth-brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div><h1>Chưa cấu hình máy chủ</h1><p className="auth-intro">Website đã được dựng nhưng cần URL và Publishable Key của Supabase trong biến môi trường để bật đăng nhập và đồng bộ.</p></div></div>;
   if(!authChecked)return <div className="auth-shell"><LoaderCircle className="spin"/></div>;
   if(!session)return <AuthScreen/>;
+  if(isLocked)return <PinGate mode="unlock" onSubmit={async ({currentPin})=>{setLockBusy(true);setLockError("");try{const raw=localStorage.getItem(pinStorageKey(session.user.id));if(!raw){setIsLocked(false);return;}const ok=await checkPin(currentPin,JSON.parse(raw));if(ok)setIsLocked(false);else setLockError("Mã passcode chưa đúng. Hãy thử lại.");}catch(e){setLockError(e.message||"Không kiểm tra được passcode.");}finally{setLockBusy(false);}}} busy={lockBusy} error={lockError} />;
   if(!cloudReady)return <div className="auth-shell"><div className="sync-strip"><LoaderCircle className="spin" size={16}/> Đang tải dữ liệu riêng của bạn...</div></div>;
 
   return <div className="app-shell">
