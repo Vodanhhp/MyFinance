@@ -314,3 +314,10 @@ Cập nhật lần cuối: 09/12/2026
 - Thay cách gọi deeplink Android từ Capacitor Browser Custom Tab sang Capacitor App Launcher để bàn giao URL qua cơ chế mở ứng dụng bên ngoài của Android; giữ luồng web fallback và xử lý callback quay lại.
 - Không tự xác nhận giao dịch, không tự ghi khoản chi và không thay đổi dữ liệu tài chính.
 - Cần cài APK mới và kiểm tra thực tế cả 3 app trên thiết bị; chưa kết luận đã khắc phục cho đến khi xác nhận màn hình chuyển tiền/điền sẵn thông tin.
+
+
+## Điều chỉnh thao tác lịch sắp tới trên Tổng quan – 11/12/2026
+- Trang Tổng quan chỉ hiển thị danh sách lịch sắp tới và nút “Xem tất cả”; bỏ nút “Sửa” trên từng lịch để không chỉnh sửa trực tiếp tại đây.
+- Muốn thêm/sửa/xóa lịch hẹn, người dùng vào mục Lịch hẹn. Giữ nguyên chức năng chỉnh sửa và dữ liệu lịch hẹn ở mục này.
+- Chỉ thay đổi giao diện, không thay đổi bảng hoặc dữ liệu Supabase.
+- Commit mã nguồn: c5521dc9527f828f0b0dc1923dc7971c55d289bf.
