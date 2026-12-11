@@ -56,7 +56,7 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onC
 
   const saveQuickPin = async event => {
     event.preventDefault(); setQuickPinError(""); setQuickPinMessage("");
-    if(!/^\\d{4,6}$/.test(quickPin)){setQuickPinError("Passcode phải gồm 4–6 chữ số.");return;}
+    if(!/^\d{4,6}$/.test(quickPin)){setQuickPinError("Passcode phải gồm 4–6 chữ số.");return;}
     if(quickPin!==quickPinConfirm){setQuickPinError("Hai lần nhập passcode không khớp.");return;}
     try {
       if(!globalThis.crypto?.subtle) throw new Error("Cần kết nối HTTPS để lưu passcode an toàn.");
@@ -156,8 +156,8 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onC
     </form>
     <div className="profile-security-heading"><ShieldCheck size={18}/><b>Mở khóa nhanh</b></div>
     <div className="category-editor"><form onSubmit={saveQuickPin}>
-      <label>Passcode 4–6 chữ số<input type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" value={quickPin} onChange={e=>setQuickPin(e.target.value.replace(/\\D/g,""))} placeholder="Tạo mã mở khóa"/></label>
-      <label>Nhập lại passcode<input type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" value={quickPinConfirm} onChange={e=>setQuickPinConfirm(e.target.value.replace(/\\D/g,""))} placeholder="Nhập lại mã"/></label>
+      <label>Passcode 4–6 chữ số<input type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" value={quickPin} onChange={e=>setQuickPin(e.target.value.replace(/\D/g,""))} placeholder="Tạo mã mở khóa"/></label>
+      <label>Nhập lại passcode<input type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" value={quickPinConfirm} onChange={e=>setQuickPinConfirm(e.target.value.replace(/\D/g,""))} placeholder="Nhập lại mã"/></label>
       <button className="primary-btn full">Lưu passcode</button>
     </form>
     {bioEnabled?<button type="button" className="setting-row" onClick={disableBiometric}><ShieldCheck/><span><b>Tắt mở khóa vân tay</b></span></button>:<button type="button" className="setting-row" onClick={enableBiometric}><ShieldCheck/><span><b>Bật mở khóa bằng vân tay</b></span></button>}
