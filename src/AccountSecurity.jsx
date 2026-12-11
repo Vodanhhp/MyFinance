@@ -112,7 +112,7 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onC
       <div className="profile-card-heading"><b>Hồ sơ cá nhân</b></div>
       <div className="profile-avatar-row">
         <button type="button" className="profile-avatar-edit" onClick={() => avatarInput.current?.click()} aria-label="Thay ảnh đại diện">
-          {avatarUrl ? <img src={avatarUrl} alt="Ảnh đại diện" onError={e=>{e.currentTarget.style.display="none";}}/> : <span>{(fullName || user.email || "M").trim().charAt(0).toUpperCase()}</span>}
+          {avatarUrl&&<img src={avatarUrl} alt="Ảnh đại diện" onError={e=>{e.currentTarget.style.display="none";if(e.currentTarget.nextElementSibling)e.currentTarget.nextElementSibling.style.display="grid";}}/>}<span style={{display:avatarUrl?"none":"grid"}}>{(fullName || user.email || "M").trim().charAt(0).toUpperCase()}</span>
           <i><Camera size={15}/></i>
         </button>
         <div><b>Ảnh đại diện</b><input ref={avatarInput} type="file" accept="image/*" hidden onChange={e => chooseAvatar(e.target.files?.[0])}/></div>
