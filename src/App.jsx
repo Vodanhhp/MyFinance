@@ -259,7 +259,8 @@ export default function App() {
   useEffect(()=>{
     let alive=true;
     const load=async()=>{
-      if(!session?.user?.id){setCloudReady(false);setData({transactions:[],accounts:ACCOUNT_NAMES});setReminders([]);return;}
+      if(!session?.user?.id){setCloudReady(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setSelectedWallet("");return;}
+      setCloudReady(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setSelectedWallet("");dueAlertKeys.current.clear();
       setCloudBusy(true);setCloudMessage("");
       const [a,t,c,r]=await Promise.all([
         supabase.from("mf_accounts").select("*").eq("user_id",session.user.id).order("name"),
@@ -451,7 +452,7 @@ export default function App() {
   const completeReminder=async r=>{setReminderBusy(true);try{if(r.recurrence_days){const next=new Date(r.due_at);do{next.setDate(next.getDate()+Number(r.recurrence_days));}while(next<=new Date());const {data:updated,error}=await supabase.from("mf_reminders").update({due_at:next.toISOString(),last_completed_at:new Date().toISOString()}).eq("id",r.id).eq("user_id",session.user.id).select().single();if(error)throw error;setReminders(rows=>rows.map(x=>x.id===r.id?updated:x));setToast("Đã hoàn thành kỳ này. Lịch tiếp theo đã được tạo.");}else{const {data:updated,error}=await supabase.from("mf_reminders").update({status:"completed",last_completed_at:new Date().toISOString()}).eq("id",r.id).eq("user_id",session.user.id).select().single();if(error)throw error;setReminders(rows=>rows.map(x=>x.id===r.id?updated:x));setToast("Đã hoàn thành lịch hẹn.");}}catch(e){setToast("Chưa cập nhật được: "+(e.message||"Lỗi"));}finally{setReminderBusy(false);}};
   const deleteReminder=async r=>{if(!window.confirm("Xóa lịch hẹn này?"))return;setReminderBusy(true);try{const {error}=await supabase.from("mf_reminders").delete().eq("id",r.id).eq("user_id",session.user.id);if(error)throw error;setReminders(rows=>rows.filter(x=>x.id!==r.id));setToast("Đã xóa lịch hẹn.");}catch(e){setToast("Không xóa được: "+(e.message||"Lỗi"));}finally{setReminderBusy(false);}};
   const dueReminders=reminders.filter(r=>r.status==="active"&&new Date(r.due_at)<=new Date());
-  const signOut=async()=>{ /* Clear this account's pending local alarms before ending its session. */ await clearReminderNotifications();await supabase.auth.signOut();setCloudReady(false);setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setShowTotalBalance(false);setData({transactions:[],accounts:ACCOUNT_NAMES});};
+  const signOut=async()=>{ await clearReminderNotifications();await supabase.auth.signOut();setCloudReady(false);setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setSelectedWallet("");setShowTotalBalance(false);setData({transactions:[],accounts:[]});};
       const nav=[["home","Tổng quan",Home],["transactions","Giao dịch",ArrowLeftRight],["wallets","Ví tiền",Wallet],["payment","Thanh toán",Banknote],["settings","Cài đặt",Settings]];
   const openImport=()=>setShowImport(true);
 
