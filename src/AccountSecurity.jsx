@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react";
 import { Mail, LockKeyhole, ShieldCheck, LogOut, LoaderCircle, KeyRound, RefreshCw, UserRound, Camera, Phone, Pencil } from "lucide-react";
 import { supabase } from "./lib/supabase";
 
-export default function AccountSecurity({ user, onSignOut }) {
+export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onClose }) {
   const meta = user?.user_metadata || {};
   const [fullName, setFullName] = useState(meta.full_name || "");
   const [phone, setPhone] = useState(meta.phone_number || "");
@@ -53,10 +53,11 @@ export default function AccountSecurity({ user, onSignOut }) {
     try {
       const name = fullName.trim();
       if (!name) throw new Error("Hãy nhập họ tên.");
-      const { error: updateError } = await supabase.auth.updateUser({ data: {
+      const { data: updateData, error: updateError } = await supabase.auth.updateUser({ data: {
         ...meta, full_name: name, phone_number: phone.trim(), avatar_url: avatarUrl
       }});
       if (updateError) throw updateError;
+      if (updateData?.user) onProfileUpdated?.(updateData.user);
       setProfileMessage("Đã lưu hồ sơ cá nhân.");
     } catch (e) { setProfileError(e.message || "Không lưu được hồ sơ."); }
     finally { setProfileBusy(false); }
@@ -106,7 +107,7 @@ export default function AccountSecurity({ user, onSignOut }) {
   };
 
   return <div className="account-security">
-    <div className="section-head"><h2><UserRound size={18}/> Tài khoản và bảo mật</h2></div>
+    <div className="account-panel-title"><div><span className="eyebrow">HỒ SƠ CÁ NHÂN</span><h2><UserRound size={19}/> Tài khoản và bảo mật</h2></div>{onClose&&<button type="button" className="icon-btn" onClick={onClose} aria-label="Đóng"><span>×</span></button>}</div>
     <form className="profile-card" onSubmit={saveProfile}>
       <div className="profile-card-heading"><b>Hồ sơ cá nhân</b><small>Thông tin hiển thị trong MyFinance</small></div>
       <div className="profile-avatar-row">
