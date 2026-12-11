@@ -109,13 +109,13 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onC
   return <div className="account-security">
     <div className="account-panel-title"><div><span className="eyebrow">HỒ SƠ CÁ NHÂN</span><h2><UserRound size={19}/> Tài khoản và bảo mật</h2></div>{onClose&&<button type="button" className="icon-btn" onClick={onClose} aria-label="Đóng"><span>×</span></button>}</div>
     <form className="profile-card" onSubmit={saveProfile}>
-      <div className="profile-card-heading"><b>Hồ sơ cá nhân</b><small>Thông tin hiển thị trong MyFinance</small></div>
+      <div className="profile-card-heading"><b>Hồ sơ cá nhân</b></div>
       <div className="profile-avatar-row">
         <button type="button" className="profile-avatar-edit" onClick={() => avatarInput.current?.click()} aria-label="Thay ảnh đại diện">
-          {avatarUrl ? <img src={avatarUrl} alt="Ảnh đại diện"/> : <span>{(fullName || user.email || "M").trim().charAt(0).toUpperCase()}</span>}
+          {avatarUrl ? <img src={avatarUrl} alt="Ảnh đại diện" onError={e=>{e.currentTarget.style.display="none";}}/> : <span>{(fullName || user.email || "M").trim().charAt(0).toUpperCase()}</span>}
           <i><Camera size={15}/></i>
         </button>
-        <div><b>Ảnh đại diện</b><small>Chạm vào ảnh để thay đổi</small><input ref={avatarInput} type="file" accept="image/*" hidden onChange={e => chooseAvatar(e.target.files?.[0])}/></div>
+        <div><b>Ảnh đại diện</b><input ref={avatarInput} type="file" accept="image/*" hidden onChange={e => chooseAvatar(e.target.files?.[0])}/></div>
       </div>
       <label>Họ và tên<input value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Nhập họ và tên" autoComplete="name" required/></label>
       <label>Số điện thoại<input value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Nhập số điện thoại" inputMode="tel" autoComplete="tel"/></label>
@@ -124,7 +124,7 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onC
       {profileMessage&&<div className="auth-message">{profileMessage}</div>}
     </form>
     <div className="profile-security-heading"><ShieldCheck size={18}/><b>Bảo mật tài khoản</b></div>
-    <div className="notice-card"><Mail size={20}/><div><b>{user.email}</b><p>Email đăng nhập hiện tại</p></div></div>
+    <div className="notice-card"><Mail size={20}/><div><b>{user.email}</b></div></div>
     {recoveryMode && <div className="category-editor">
       <h3>Đặt mật khẩu mới</h3>
       <form onSubmit={changePassword}>
@@ -134,9 +134,9 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onC
       </form>
     </div>}
     {!recoveryMode && <>
-      <button className="setting-row" onClick={()=>{reset();setMode("password");}}><KeyRound/><span><b>Đổi mật khẩu</b><small>Xác minh mật khẩu hiện tại trước khi đổi</small></span></button>
-      <button className="setting-row" onClick={()=>{reset();setMode("email");}}><Mail/><span><b>Đổi email đăng nhập</b><small>Gửi yêu cầu xác nhận đến email mới</small></span></button>
-      <button className="setting-row" onClick={sendRecovery} disabled={busy}><RefreshCw/><span><b>Khôi phục mật khẩu qua email</b><small>Gửi liên kết đặt lại mật khẩu</small></span></button>
+      <button className="setting-row" onClick={()=>{reset();setMode("password");}}><KeyRound/><span><b>Đổi mật khẩu</b></span></button>
+      <button className="setting-row" onClick={()=>{reset();setMode("email");}}><Mail/><span><b>Đổi email đăng nhập</b></span></button>
+      <button className="setting-row" onClick={sendRecovery} disabled={busy}><RefreshCw/><span><b>Khôi phục mật khẩu qua email</b></span></button>
     </>}
     {mode==="password" && <div className="category-editor"><h3>Đổi mật khẩu</h3><form onSubmit={changePassword}>
       <label>Mật khẩu hiện tại<input type="password" autoComplete="current-password" required value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)}/></label>
@@ -151,6 +151,6 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onC
     </form></div>}
     {error&&<div className="auth-message">{error}</div>}
     {message&&<div className="auth-message">{message}</div>}
-    <button className="danger-row" onClick={onSignOut}><LogOut/><span><b>Đăng xuất</b><small>Đóng phiên làm việc trên thiết bị này</small></span></button>
+    <button className="danger-row" onClick={onSignOut}><LogOut/><span><b>Đăng xuất</b></span></button>
   </div>;
 }
