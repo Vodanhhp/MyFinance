@@ -86,7 +86,7 @@ function normalizeRow(row, index) {
 function Stat({ label, value, icon: Icon, tone, sub }) { return <div className="stat-card"><div className="stat-top"><span>{label}</span><span className={"stat-icon "+tone}><Icon size={18}/></span></div><strong>{value}</strong>{sub && <small>{sub}</small>}</div>; }
 function Empty({title,desc,action}) { return <div className="empty"><div className="empty-icon"><FileSpreadsheet size={25}/></div><b>{title}</b><p>{desc}</p>{action}</div>; }
 
-function PinGate({mode,onSubmit,onCancel,error,busy}) {
+function PinGate({mode,onSubmit,onCancel,error,busy,onBiometric,biometricAvailable}) {
   const [currentPin,setCurrentPin]=useState("");
   const [newPin,setNewPin]=useState("");
   const [confirmPin,setConfirmPin]=useState("");
@@ -110,6 +110,7 @@ function PinGate({mode,onSubmit,onCancel,error,busy}) {
       {(setup||change)&&<><label>{change?"Mã PIN mới":"Tạo mã PIN"}<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={newPin} onChange={e=>setNewPin(e.target.value.replace(/\D/g,""))} placeholder="4–6 chữ số" required/></div></label><label>Nhập lại mã PIN<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={confirmPin} onChange={e=>setConfirmPin(e.target.value.replace(/\D/g,""))} placeholder="Nhập lại mã PIN" required/></div></label></>}
       {error&&<div className="auth-message">{error}</div>}
       <button className="primary-btn full" disabled={busy}>{busy?<LoaderCircle className="spin"/>:null}{setup?"Lưu mã PIN":change?"Đổi mã PIN":"Mở khóa"}</button>
+      {!setup&&!change&&biometricAvailable&&<button type="button" className="auth-switch" onClick={onBiometric}>Mở khóa bằng vân tay</button>}
       {change&&<button type="button" className="auth-switch" onClick={onCancel}>Hủy</button>}
     </form>
     <small className="auth-foot">Mã PIN được băm bằng PBKDF2 và lưu cục bộ trên thiết bị; không thay thế mật khẩu tài khoản.</small>
@@ -447,7 +448,7 @@ export default function App() {
   if(!isSupabaseConfigured)return <div className="auth-shell"><div className="auth-card"><div className="brand auth-brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div><h1>Chưa cấu hình máy chủ</h1><p className="auth-intro">Website đã được dựng nhưng cần URL và Publishable Key của Supabase trong biến môi trường để bật đăng nhập và đồng bộ.</p></div></div>;
   if(!authChecked)return <div className="auth-shell"><LoaderCircle className="spin"/></div>;
   if(!session)return <AuthScreen/>;
-  if(isLocked)return <PinGate mode="unlock" onSubmit={async ({currentPin})=>{setLockBusy(true);setLockError("");try{const raw=localStorage.getItem(pinStorageKey(session.user.id));if(!raw){setIsLocked(false);return;}const ok=await checkPin(currentPin,JSON.parse(raw));if(ok)setIsLocked(false);else setLockError("Mã passcode chưa đúng. Hãy thử lại.");}catch(e){setLockError(e.message||"Không kiểm tra được passcode.");}finally{setLockBusy(false);}}} busy={lockBusy} error={lockError} />;
+  if(isLocked)return <PinGate mode="unlock" onSubmit={async ({currentPin})=>{setLockBusy(true);setLockError("");try{const raw=localStorage.getItem(pinStorageKey(session.user.id));if(!raw){setIsLocked(false);return;}const ok=await checkPin(currentPin,JSON.parse(raw));if(ok)setIsLocked(false);else setLockError("Mã passcode chưa đúng. Hãy thử lại.");}catch(e){setLockError(e.message||"Không kiểm tra được passcode.");}finally{setLockBusy(false);}}} busy={lockBusy} error={lockError} biometricAvailable={localStorage.getItem("mf.quicklock.bio.v1."+session.user.id)==="1"} onBiometric={()=>{setLockBusy(true);BiometricAuth.authenticate({reason:"Mở khóa MyFinance",allowDeviceCredential:true,androidTitle:"Mở khóa MyFinance",androidSubtitle:"Xác thực để xem dữ liệu tài chính",cancelTitle:"Dùng passcode",iosFallbackTitle:"Dùng mã thiết bị"}).then(()=>{setIsLocked(false);setLockError("");}).catch(e=>setLockError(e.message||"Xác thực không thành công.")).finally(()=>setLockBusy(false));}} />;
   if(!cloudReady)return <div className="auth-shell"><div className="sync-strip"><LoaderCircle className="spin" size={16}/> Đang tải dữ liệu riêng của bạn...</div></div>;
 
   return <div className="app-shell">
