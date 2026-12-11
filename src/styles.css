@@ -533,3 +533,13 @@ body.barcode-scanner-active .barcode-scanner-modal .payment-secondary-btn{backgr
 .account-panel-title h2{display:flex;align-items:center;gap:8px;margin:5px 0 0;font-size:19px;color:#8de0ad}
 .account-panel .profile-card{margin:0 0 16px}
 @media(max-width:520px){.account-panel-backdrop{padding:8px;align-items:flex-end}.account-panel{width:100%;max-height:92dvh;border-radius:20px 20px 12px 12px;padding:16px}}
+
+/* Cài đặt gọn: bỏ phần mô tả lặp, giữ các thao tác */
+.settings-card{display:none}
+.settings .info-card{display:none}
+.wallet-manager{margin-top:0}
+.profile-card-heading small,.profile-avatar-row small{display:none}
+.account-security .setting-row small,.account-security .danger-row small{display:none}
+.account-security .profile-card{gap:12px}
+.account-security .profile-security-heading{margin-top:18px}
+.account-panel .account-panel-title .eyebrow{display:none}
