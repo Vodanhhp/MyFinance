@@ -980,3 +980,15 @@ html[data-theme="dark"] .wallet-card[role="button"]:hover{background:#1d3025;bor
 .wallet-manager-row{gap:12px}
 .wallet-manager-actions{position:static;flex:0 0 auto;margin-left:auto}
 .wallet-manager-actions button{width:30px;height:30px}
+
+.transaction-kind-switch{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.transaction-kind-switch button{padding:9px 3px;font-size:10px;white-space:nowrap}
+.transaction-kind-switch button.active.transfer{background:#fff;color:#6277b3;box-shadow:0 2px 7px #132e1810}
+.transaction-kind-switch button.active.adjustment{background:#fff;color:#a06a27;box-shadow:0 2px 7px #132e1810}
+.tx-icon.adjusted{background:#fff5df;color:#a06a27}.adjusted-text{color:#a06a27}
+.report-exclusion-toggle{display:flex!important;align-items:center;gap:9px;padding:11px 12px;background:#fff;border:1px solid #e2ebe4;border-radius:11px;font-size:11px!important;line-height:1.45}
+.report-exclusion-toggle input{width:18px!important;height:18px!important;flex:0 0 18px;margin:0!important;accent-color:#087f4e}
+.report-movement-list{margin-bottom:16px}
+html[data-theme="dark"] .transaction-kind-switch button.active.transfer,html[data-theme="dark"] .transaction-kind-switch button.active.adjustment{background:#26372d}
+html[data-theme="dark"] .report-exclusion-toggle{background:#1d2a23;border-color:#34483b;color:#d4e1d8}
+@media(max-width:390px){.transaction-kind-switch button{font-size:9px;padding:9px 1px}}

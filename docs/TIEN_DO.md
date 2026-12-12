@@ -321,3 +321,13 @@ Cập nhật lần cuối: 09/12/2026
 - Muốn thêm/sửa/xóa lịch hẹn, người dùng vào mục Lịch hẹn. Giữ nguyên chức năng chỉnh sửa và dữ liệu lịch hẹn ở mục này.
 - Chỉ thay đổi giao diện, không thay đổi bảng hoặc dữ liệu Supabase.
 - Commit mã nguồn: c5521dc9527f828f0b0dc1923dc7971c55d289bf.
+
+
+## Chuyển ví và kiểm kê điều chỉnh số dư — 12/12/2026
+- Thêm loại giao dịch **Chuyển ví**: một lần nhập tạo hai dòng lịch sử liên kết bằng `transfer_pair_id`, trừ tiền ví nguồn và cộng tiền ví nhận; không tính vào Thu/Chi.
+- Thêm loại giao dịch **Điều chỉnh**: ghi một khoản tăng/giảm số dư ví, mặc định bật lựa chọn loại khỏi báo cáo Thu/Chi; lịch sử vẫn được lưu và xem được.
+- Màn hình Giao dịch và danh sách giao dịch gần đây trên Tổng quan ẩn hai loại nội bộ này; Báo cáo và lịch sử từng ví vẫn hiển thị đầy đủ.
+- Lịch sử ví hiển thị cả hai chiều chuyển ví, khoản điều chỉnh và tên ví đối ứng; báo cáo tách danh sách Chuyển ví/Điều chỉnh khỏi tổng Thu/Chi.
+- Bổ sung giờ giao dịch có giây; sắp xếp mới nhất trước theo thời gian phát sinh, sau đó thời điểm tạo bản ghi và ID để phân định khi trùng thời điểm.
+- Tận dụng các cột sẵn có `transfer_pair_id`, `excluded_from_reports`, `flow_type` trong `mf_transactions`; không cần migration hay thay đổi cấu trúc Supabase.
+- Giữ nguyên toàn bộ giao dịch hiện có; không chỉnh sửa dữ liệu lịch sử; chưa build APK.
