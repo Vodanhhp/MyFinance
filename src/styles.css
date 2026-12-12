@@ -924,3 +924,14 @@ html[data-theme="dark"] .wallet-card[role="button"]:hover{background:#1d3025;bor
  .qr-wallet-card-preview{width:44px;height:44px;flex-basis:44px}
  .qr-wallet-card.is-selected{border-radius:14px 0 0 0}
 }
+
+
+/* Keep every QR card's right and bottom edges on the exact same lines.
+   The older selected-card scale(1.015) rule must not enlarge the active card. */
+.qr-wallet-card,
+.qr-wallet-card.is-selected{
+  box-sizing:border-box;
+  right:0!important;
+  bottom:0!important;
+  transform:none!important;
+}
