@@ -46,7 +46,7 @@ jobs:
                 "launchShowDuration": 1800,
                 "launchAutoHide": true,
                 "backgroundColor": "#063b2b",
-                "androidScaleType": "CENTER_INSIDE",
+                "androidScaleType": "CENTER_CROP",
                 "showSpinner": false,
                 "splashImmersive": true
               }
@@ -217,6 +217,26 @@ jobs:
           cairosvg.svg2png(url='assets/splash.svg', write_to='assets/splash.png', output_width=2732, output_height=2732)
           PY
           npx capacitor-assets generate --android
+
+          # Android 12+ normally overlays the launcher icon on top of the
+          # generated splash artwork. Hide that extra icon so the user sees
+          # one continuous full-screen splash image only.
+          python3 - <<'PY'
+          from pathlib import Path
+          res = Path("android/app/src/main/res")
+          transparent = res / "drawable" / "splash_transparent.xml"
+          transparent.parent.mkdir(parents=True, exist_ok=True)
+          transparent.write_text("""<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="1dp" android:height="1dp" android:viewportWidth="1" android:viewportHeight="1"><path android:fillColor="#00000000" android:pathData="M0,0h1v1h-1z"/></vector>""", encoding="utf-8")
+          v31 = res / "values-v31"
+          v31.mkdir(parents=True, exist_ok=True)
+          (v31 / "styles.xml").write_text("""<resources>
+              <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+                  <item name="android:windowSplashScreenBackground">#063b2b</item>
+                  <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+              </style>
+          </resources>""", encoding="utf-8")
+          PY
 
       - name: Sync Capacitor
         run: npx cap sync android
