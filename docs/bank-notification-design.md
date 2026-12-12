@@ -31,3 +31,10 @@ Các checkbox trong bản xem trước chưa bật dịch vụ nhận thông bá
 - Test thực tế trên ACB, VietinBank, MB Bank; thông báo bị ẩn hoặc thiếu số tiền phải chuyển sang nhập tay.
 - Thử app foreground, background, màn hình khóa và app bị vuốt khỏi recent; không cam kết bắt 100% nếu Android/OEM chặn dịch vụ.
 - Xác nhận lưu mới tạo đúng một giao dịch và cập nhật số dư theo logic hiện tại.
+
+## Âm thanh thông báo
+- Bản xem trước có 3 âm mẫu tổng hợp bằng Web Audio API: tiền đã về (3 nốt đi lên), giao dịch thành công (chuỗi nốt xác nhận), thông báo mới (2 tiếng chuông nhẹ).
+- Có công tắc bật/tắt âm thanh, chọn âm mẫu, nghe thử và bật/tắt rung.
+- Các âm nghe thử chỉ phát khi người dùng chạm nút; không phát tự động khi tải trang.
+- Đây chưa phải âm báo nền của Android. Khi tích hợp APK, cần tạo Android notification channel và cấu hình âm thanh/rung cho thông báo giao dịch; phải thử khi app ở nền và màn hình khóa.
+- Âm báo giao dịch thành công chỉ phát sau khi thao tác lưu được xác nhận thành công, không phát khi mới nhận thông báo ngân hàng hoặc khi lưu thất bại.
