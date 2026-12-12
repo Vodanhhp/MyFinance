@@ -974,3 +974,9 @@ html[data-theme="dark"] .wallet-card[role="button"]:hover{background:#1d3025;bor
 .qr-wallet-card.is-selected .qr-wallet-card-copy{padding-right:66px}
 .qr-wallet-card{cursor:pointer}
 .qr-wallet-card-actions button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+
+/* Reuse compact edit/delete icon buttons in Settings > Wallet management. */
+.wallet-manager-row{gap:12px}
+.wallet-manager-actions{position:static;flex:0 0 auto;margin-left:auto}
+.wallet-manager-actions button{width:30px;height:30px}
