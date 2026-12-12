@@ -258,6 +258,21 @@ jobs:
               output_height=432,
           )
 
+          # Android 12+ supports a separate branding image beneath the
+          # centered splash icon. Keep the product name and descriptor here
+          # instead of shrinking text into the system-masked icon.
+          branding_svg = Path("assets/myfinance-splash-branding.svg")
+          branding_svg.write_text("""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="240" viewBox="0 0 1200 240">
+            <text x="600" y="112" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="92" font-weight="700" letter-spacing="2">MyFinance</text>
+            <text x="600" y="190" text-anchor="middle" fill="#bdebd3" font-family="Arial,sans-serif" font-size="42" letter-spacing="3">VÍ TIÊU DÙNG THÔNG MINH</text>
+          </svg>""", encoding="utf-8")
+          cairosvg.svg2png(
+              url=str(branding_svg),
+              write_to=str(splash_dir / "myfinance_splash_branding.png"),
+              output_width=1200,
+              output_height=240,
+          )
+
           v31 = res / "values-v31"
           v31.mkdir(parents=True, exist_ok=True)
           (v31 / "styles.xml").write_text("""<resources>
@@ -265,6 +280,7 @@ jobs:
                   <item name="windowSplashScreenBackground">#063b2b</item>
                   <item name="windowSplashScreenAnimatedIcon">@drawable/myfinance_splash_logo</item>
                   <item name="windowSplashScreenIconBackgroundColor">#063b2b</item>
+                  <item name="windowSplashScreenBrandingImage">@drawable/myfinance_splash_branding</item>
                   <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
               </style>
           </resources>""", encoding="utf-8")
