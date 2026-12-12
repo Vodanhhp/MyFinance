@@ -225,25 +225,60 @@ jobs:
 
       - name: Apply Android 12+ MyFinance splash logo
         run: |
-            # Android 12+ normally overlays the launcher icon on top of the
-            # generated splash artwork. Hide that extra icon so the user sees
-            # one continuous full-screen splash image only.
-            python3 - <<'PY'
-            from pathlib import Path
-            res = Path("android/app/src/main/res")
-            transparent = res / "drawable" / "splash_transparent.xml"
-            transparent.parent.mkdir(parents=True, exist_ok=True)
-            transparent.write_text("""<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="1dp" android:height="1dp" android:viewportWidth="1" android:viewportHeight="1"><path android:fillColor="#00000000" android:pathData="M0,0h1v1h-1z"/></vector>""", encoding="utf-8")
-            v31 = res / "values-v31"
-            v31.mkdir(parents=True, exist_ok=True)
-            (v31 / "styles.xml").write_text("""<resources>
-                <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-                    <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
-                    <item name="android:windowSplashScreenBackground">#063b2b</item>
-                    <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
-                </style>
-            </resources>""", encoding="utf-8")
-            PY
+          # Android 12 uses a dedicated centered splash icon, not the legacy
+          # full-screen splash bitmap. Bundle a purpose-made drawable and
+          # explicitly attach the launch theme to MainActivity.
+          python3 -m pip install --quiet cairosvg
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import cairosvg
+          import xml.etree.ElementTree as ET
+
+          res = Path("android/app/src/main/res")
+          splash_dir = res / "drawable-nodpi"
+          splash_dir.mkdir(parents=True, exist_ok=True)
+          cairosvg.svg2png(
+              url="public/icon.svg",
+              write_to=str(splash_dir / "myfinance_splash_logo.png"),
+              output_width=432,
+              output_height=432,
+          )
+
+          v31 = res / "values-v31"
+          v31.mkdir(parents=True, exist_ok=True)
+          (v31 / "styles.xml").write_text("""<resources>
+              <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+                  <item name="android:windowSplashScreenBackground">#063b2b</item>
+                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/myfinance_splash_logo</item>
+                  <item name="android:windowSplashScreenIconBackgroundColor">#063b2b</item>
+                  <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+              </style>
+          </resources>""", encoding="utf-8")
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          ns = {"android": "http://schemas.android.com/apk/res/android"}
+          android = "{http://schemas.android.com/apk/res/android}"
+          app = root.find("application")
+          if app is None:
+              raise SystemExit("AndroidManifest.xml has no application element")
+          activity = next((a for a in app.findall("activity") if a.get(android + "name", "").endswith("MainActivity")), None)
+          if activity is None:
+              raise SystemExit("Could not find MainActivity in AndroidManifest.xml")
+          activity.set(android + "theme", "@style/AppTheme.NoActionBarLaunch")
+          ET.register_namespace("android", ns["android"])
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+
+          # Fail the build if the launch theme or drawable was not applied.
+          check = ET.parse(manifest).getroot()
+          main = next(a for a in check.find("application").findall("activity") if a.get(android + "name", "").endswith("MainActivity"))
+          if main.get(android + "theme") != "@style/AppTheme.NoActionBarLaunch":
+              raise SystemExit("MainActivity launch theme was not applied")
+          if not (splash_dir / "myfinance_splash_logo.png").is_file():
+              raise SystemExit("Dedicated splash logo was not generated")
+          PY
 
       - name: Build debug APK
         run: |
