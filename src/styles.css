@@ -902,3 +902,73 @@ html[data-theme="dark"] .wallet-card[role="button"]:hover{background:#1d3025;bor
   .qr-wallet-card{height:142px;min-height:142px;transform:translate(calc(var(--card-index)*6px),calc(var(--card-index)*34px));width:calc(100% - (var(--card-count) - 1)*6px)}
   .qr-wallet-card.is-selected{transform:translate(0,-10px) scale(1.02)}
 }
+
+
+/* QR wallet final layout: overlapping cards aligned to the right and bottom.
+   The front card is the most inset; only its top-left corner is rounded. */
+.qr-wallet-stack{
+  position:relative;
+  display:block;
+  height:142px;
+  min-height:142px;
+  max-height:none;
+  padding:0;
+  overflow:visible;
+  isolation:isolate;
+  perspective:none;
+}
+.qr-wallet-card{
+  position:absolute;
+  right:0;
+  bottom:0;
+  left:auto;
+  top:auto;
+  grid-area:auto;
+  width:calc(100% - min(var(--card-depth),3)*5px);
+  height:calc(142px - min(var(--card-depth),3)*15px);
+  min-height:0;
+  margin:0;
+  padding:10px 14px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  gap:6px;
+  border-radius:16px 0 0 0;
+  border-width:1px 0 0 1px;
+  transform:none;
+  transform-origin:top left;
+  transition:top .28s cubic-bezier(.2,.8,.2,1),left .28s cubic-bezier(.2,.8,.2,1),width .28s ease,height .28s ease,box-shadow .28s ease,filter .28s ease;
+  touch-action:pan-y;
+}
+.qr-wallet-card-head{flex:0 0 auto;min-height:20px}
+.qr-wallet-card-body{min-height:0;flex:1;overflow:hidden}
+.qr-wallet-card-preview{width:48px;height:48px;flex-basis:48px}
+.qr-wallet-card-copy{gap:3px}
+.qr-wallet-card-copy b{font-size:14px;line-height:1.2}
+.qr-wallet-card-copy small{font-size:9px;line-height:1.2}
+.qr-wallet-card.is-selected{
+  z-index:1200!important;
+  top:auto;
+  right:0;
+  bottom:0;
+  left:auto;
+  border-radius:16px 0 0 0;
+  border-width:1px 0 0 1px;
+  box-shadow:0 16px 30px #0009,0 0 0 1px #a6efbd55;
+  filter:brightness(1.08);
+}
+.qr-wallet-card:not(.is-selected){filter:saturate(.9) brightness(.88)}
+.qr-wallet-card:before{pointer-events:none}
+.qr-wallet-card:after{display:none}
+.qr-wallet-card:focus-visible{outline:3px solid #b8ffd0;outline-offset:3px}
+@media(max-width:520px){
+  .qr-wallet-stack{height:142px;min-height:142px;padding:0}
+  .qr-wallet-card{
+    width:calc(100% - min(var(--card-depth),3)*5px);
+    height:calc(142px - min(var(--card-depth),3)*15px);
+    padding:9px 12px;
+    border-radius:14px 0 0 0;
+  }
+  .qr-wallet-card-preview{width:44px;height:44px;flex-basis:44px}
+  .qr-wallet-card.is-selected{border-radius:14px 0 0 0}
+}
