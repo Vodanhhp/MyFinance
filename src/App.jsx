@@ -263,7 +263,8 @@ function WalletVisual({name,type,bankBrands=BANK_BRANDS}) {
   const n=normalizeBankName(name);
   const bank=findBankBrand(name,bankBrands);
   if(bank) return <span className={"wallet-brand-mark wallet-brand-"+bank.id} role="img" aria-label={bank.name} title={bank.name}>
-    <img src={bank.logoUrl||BANK_LOGO_URLS[bank.id]||""} alt={bank.name} loading="eager" onError={e=>{e.currentTarget.style.display="none";}}/>
+    <span className="wallet-brand-fallback" aria-hidden="true" style={{"--bank-color":bank.color||"#246b9b"}}>{bank.mark||bank.name}</span>
+    <img src={bank.logoUrl||BANK_LOGO_URLS[bank.id]||""} alt="" loading="eager" onLoad={e=>{e.currentTarget.parentElement.classList.add("has-bank-logo");}} onError={e=>{e.currentTarget.remove();}}/>
   </span>;
   if(/tiet kiem|savings/.test(n)||type==="savings") return <span className="wallet-kind-mark savings"><PiggyBank size={21}/></span>;
   if(/tien mat|cash/.test(n)||type==="cash") return <span className="wallet-kind-mark cash"><Banknote size={21}/></span>;
