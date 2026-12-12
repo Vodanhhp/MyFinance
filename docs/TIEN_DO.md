@@ -348,3 +348,13 @@ Cập nhật lần cuối: 09/12/2026
   4. Kiểm tra giao dịch IndexedDB, quota và khả năng đọc lại ảnh sau khi đóng/mở ứng dụng.
 - Lưu ý: dữ liệu QR cục bộ của trình duyệt web và dữ liệu QR cục bộ trong APK/WebView là hai vùng lưu trữ riêng; không tự đồng bộ hoặc hứa chuyển dữ liệu giữa hai môi trường.
 - Commit màu thẻ QR: acd09f92272c2b1f83ac553d2d9b68d1d66dfc1e. Commit build tạm: e786cdd1f5c8f73dfb69d6200277a125ce260195. Commit khôi phục workflow thủ công: f219e31ff428328780ddd6975526d9929361db92.
+
+
+## Khôi phục khóa ứng dụng bằng passcode và sinh trắc học – 13/12/2026
+- Rà soát mã nguồn cho thấy UI tạo passcode và bật vân tay vẫn còn, nhưng phần kiểm tra khóa trong App.jsx đang gọi pinStorageKey/checkPin mà thiếu định nghĩa. Đây là lỗi làm luồng mở khóa không hoạt động ổn định.
+- Khôi phục pinStorageKey theo đúng khóa localStorage mà AccountSecurity đã dùng: myfinance247.pin.v1.{userId}; khôi phục kiểm tra passcode bằng PBKDF2-SHA256, salt ngẫu nhiên, 150.000 vòng lặp, so sánh hash theo kiểu không dừng sớm. Không lưu passcode dạng rõ.
+- Bắt buộc tạo passcode 4–6 số trước khi bật sinh trắc học; passcode là phương án dự phòng khi vân tay không nhận diện hoặc người dùng hủy xác thực.
+- Giữ cơ chế khóa khi ứng dụng chuyển nền/không còn active và khóa lại khi mở ứng dụng; nếu bật sinh trắc học thì tự yêu cầu xác thực khi mở lại, vẫn cho phép nhập passcode.
+- Không thay đổi Supabase schema, tài khoản đăng nhập, giao dịch, số dư, ví QR hoặc dữ liệu tài chính.
+- Commit khôi phục hàm kiểm tra: 17bd1c09555f81501dd49f4b6a725c5cd50fbf99. Commit bắt buộc passcode dự phòng trước khi bật sinh trắc học: 4b4000bb80687a24199b57bde6ad30f8093c9cb8.
+- Build APK GitHub Actions run 49004211986 (source commit 3e4e98d90cad1e8440282348c1843911235c0049) đang chạy tại thời điểm ghi nhật ký; cần kiểm tra kết quả build và thử trên Android thật trước khi kết luận hoàn tất.
