@@ -785,3 +785,28 @@ html[data-theme="light"] .theme-setting{background:#fff;border-color:#e2ebe5;col
 .bank-notify-notice svg{flex-shrink:0}
 .bank-notify-footnote{display:block;text-align:center;color:var(--muted,#8c9b92);font-size:.7rem;line-height:1.45}
 @media(max-width:420px){.bank-notify-flow{gap:4px;padding:10px 7px}.bank-notify-flow>div{gap:4px}.bank-notify-flow b{font-size:.65rem}.bank-notify-flow small{font-size:.58rem}.bank-notify-step{width:20px;height:20px}}
+
+
+/* Bank notification sound preview */
+.bank-sound-panel{border:1px solid var(--border,rgba(255,255,255,.12));border-radius:16px;padding:12px;background:var(--panel,rgba(255,255,255,.025))}
+.bank-sound-toggle{display:flex;align-items:center;gap:11px;padding:5px 2px;cursor:pointer}
+.bank-sound-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(28,176,112,.13);color:#25b77a;flex-shrink:0;font-size:20px}
+.bank-sound-toggle>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:3px}
+.bank-sound-toggle b{font-size:.86rem}
+.bank-sound-toggle small,.bank-sound-footnote{font-size:.72rem;line-height:1.45;color:var(--muted,#8c9b92)}
+.bank-sound-toggle input{width:19px;height:19px;accent-color:#16a36a}
+.bank-sound-divider{height:1px;background:var(--border,rgba(255,255,255,.1));margin:13px 0}
+.bank-sound-heading{font-size:.77rem;font-weight:800;margin-bottom:8px}
+.bank-sound-option{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid transparent;border-radius:13px;margin:5px 0}
+.bank-sound-option.active{border-color:rgba(28,176,112,.42);background:rgba(28,176,112,.07)}
+.bank-sound-choice{display:flex;align-items:center;gap:9px;flex:1;min-width:0;border:0;background:transparent;color:inherit;text-align:left;padding:0}
+.bank-sound-emoji{font-size:22px;width:30px;text-align:center}
+.bank-sound-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.bank-sound-copy b{font-size:.8rem}
+.bank-sound-copy small{font-size:.68rem;color:var(--muted,#8c9b92);line-height:1.35}
+.bank-sound-radio{width:21px;height:21px;border:1px solid var(--border,rgba(255,255,255,.2));border-radius:50%;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.bank-sound-option.active .bank-sound-radio{background:#159b65;border-color:#159b65}
+.bank-sound-preview{display:flex;align-items:center;gap:5px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:10px;background:var(--surface,transparent);color:var(--text,inherit);padding:8px 9px;font-size:.69rem;white-space:nowrap}
+.bank-sound-preview:disabled{opacity:.4;cursor:not-allowed}
+.bank-sound-vibration{border-top:1px solid var(--border,rgba(255,255,255,.1));margin-top:9px;padding-top:13px}
+.bank-sound-footnote{display:block;margin:10px 2px 1px}
