@@ -63,6 +63,21 @@ const readCache = userId => { try { return JSON.parse(localStorage.getItem(cache
 
 const keyId = () => globalThis.crypto?.randomUUID?.() || ("xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); }));
 const qrCodesStorageKey = userId => `myfinance247.qr-codes.v1.${userId}`;
+const QR_CARD_BACKGROUNDS = [
+  "linear-gradient(120deg,#15945b 0%,#087344 54%,#064b32 100%)", // xanh lá
+  "linear-gradient(120deg,#e34b59 0%,#b9233d 54%,#79182f 100%)", // đỏ
+  "linear-gradient(120deg,#9464dc 0%,#6940ad 54%,#43266f 100%)", // tím
+  "linear-gradient(120deg,#f2bd43 0%,#d78b18 54%,#9b5b0b 100%)", // vàng
+  "linear-gradient(120deg,#398de8 0%,#2162b6 54%,#173d7b 100%)", // xanh dương
+  "linear-gradient(120deg,#20b8b0 0%,#087f83 54%,#07545e 100%)", // ngọc
+  "linear-gradient(120deg,#ec78ad 0%,#c04483 54%,#81285e 100%)", // hồng
+  "linear-gradient(120deg,#8995a8 0%,#596579 54%,#343e50 100%)", // xám
+  "linear-gradient(120deg,#e77c3c 0%,#bb4d22 54%,#783018 100%)", // cam
+  "linear-gradient(120deg,#a5b94a 0%,#71872b 54%,#46551d 100%)", // xanh olive
+  "linear-gradient(120deg,#5c9caa 0%,#356c80 54%,#214555 100%)", // xanh thép
+  "linear-gradient(120deg,#b08a65 0%,#806044 54%,#523c2d 100%)" // nâu
+];
+const qrCardBackground = index => QR_CARD_BACKGROUNDS[((Number(index)||0)%QR_CARD_BACKGROUNDS.length+QR_CARD_BACKGROUNDS.length)%QR_CARD_BACKGROUNDS.length];
 const openQrDb = () => new Promise((resolve,reject) => {
   if (!globalThis.indexedDB) { reject(new Error("Trình duyệt không hỗ trợ bộ nhớ cục bộ.")); return; }
   const request = indexedDB.open("myfinance247-local",1);
@@ -168,7 +183,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
           }catch(error){console.warn("MyFinance local QR migration:",error);}
         }
         rows=await listLocalQr(userId);
-        const hydrated=await Promise.all(rows.map(async (row,index)=>({...row,colorIndex:Number.isInteger(row.colorIndex)?row.colorIndex:index%3,image:await blobToDataUrl(row.blob)})));
+        const hydrated=await Promise.all(rows.map(async (row,index)=>({...row,colorIndex:Number.isInteger(row.colorIndex)?row.colorIndex:index%QR_CARD_BACKGROUNDS.length,image:await blobToDataUrl(row.blob)})));
         if(!active)return;
         setQrCodes(hydrated);
         setSelectedId(current=>hydrated.some(item=>item.id===current)?current:(hydrated[0]?.id||""));
@@ -205,8 +220,8 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
       const file=pendingQrFile,id=keyId(),item={id,name:name.slice(0,120),createdAt:new Date().toISOString(),mimeType:file.type};
       await saveLocalQr(userId,item,file);
       const image=await blobToDataUrl(file);
-      const newCard={...item,colorIndex:qrCodes.length%3,image,blob:file};
-      const nextCards=[newCard,...qrCodes.map((q,index)=>({...q,colorIndex:Number.isInteger(q.colorIndex)?q.colorIndex:index%3}))];
+      const newCard={...item,colorIndex:qrCodes.length%QR_CARD_BACKGROUNDS.length,image,blob:file};
+      const nextCards=[newCard,...qrCodes.map((q,index)=>({...q,colorIndex:Number.isInteger(q.colorIndex)?q.colorIndex:index%QR_CARD_BACKGROUNDS.length}))];
       await Promise.all(nextCards.map((q,order)=>saveLocalQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order,colorIndex:q.colorIndex})));
       setQrCodes(nextCards);setSelectedId(id);setPendingQrFile(null);setQrCodeName("");
       setToast("Đã lưu ví QR trên thiết bị này.");
@@ -240,7 +255,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     <div className="qr-wallet-intro"><div className="qr-wallet-emblem"><Wallet size={25}/></div><div><b>Chiếc ví QR của bạn</b><p>Lưu ảnh QR ngay trên thiết bị này. Không tải ảnh lên Cloud.</p></div></div>
     {qrCodes.length===0?<div className="qr-wallet-empty"><div className="qr-wallet-empty-icon"><Wallet size={30}/></div><b>{qrCodeBusy?"Đang tải Ví QR...":"Ví QR đang trống"}</b><span>{qrCodeBusy?"Đang đọc các ảnh QR đã lưu trên thiết bị.":"Thêm ảnh QR ngân hàng để bắt đầu xếp thẻ vào ví."}</span></div>:<>
       <div className="qr-wallet-stack" ref={stackRef} style={{"--card-count":qrCodes.length}} aria-label="Các thẻ trong Ví QR" tabIndex={0}>
-        {qrCodes.map((q,i)=><div role="button" tabIndex={0} key={q.id} className={"qr-wallet-card"+(selectedId===q.id?" is-selected":"")} data-name={q.name} style={{"--card-index":i,"--card-left-inset":Math.min(qrCodes.length-1-i,3)*6+"px","--card-top-inset":Math.min(qrCodes.length-1-i,3)*42+"px",zIndex:qrCodes.length-i+(selectedId===q.id?1000:0),background:q.colorIndex%3===1?"linear-gradient(120deg,#245c70,#173d4c 56%,#102934)":q.colorIndex%3===2?"linear-gradient(120deg,#62502d,#40351f 58%,#2a2418)":"linear-gradient(120deg,#1b6745 0%,#16452f 50%,#102b20 100%)"}} onClick={()=>handleCardClick(q)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();handleCardClick(q);}}}>
+        {qrCodes.map((q,i)=><div role="button" tabIndex={0} key={q.id} className={"qr-wallet-card"+(selectedId===q.id?" is-selected":"")} data-name={q.name} style={{"--card-index":i,"--card-left-inset":Math.min(qrCodes.length-1-i,3)*6+"px","--card-top-inset":Math.min(qrCodes.length-1-i,3)*42+"px",zIndex:qrCodes.length-i+(selectedId===q.id?1000:0),background:qrCardBackground(q.colorIndex)}} onClick={()=>handleCardClick(q)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();handleCardClick(q);}}}>
           <span className="qr-wallet-card-head"><span className="qr-wallet-chip"/><span>MYFINANCE · QR WALLET</span><span className="qr-wallet-card-mark"><Wallet size={17}/></span></span>
           <span className="qr-wallet-card-body"><span className="qr-wallet-card-preview"><img src={q.image} alt="" draggable="false"/></span><span className="qr-wallet-card-copy"><b>{q.name}</b><small>{selectedId===q.id?"Đang ở trên cùng · Chạm để mở mã QR":"Chạm để đưa thẻ lên trên"}</small></span></span>
           {selectedId===q.id&&<span className="qr-wallet-card-actions">
