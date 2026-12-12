@@ -2,7 +2,9 @@ name: Build MyFinance Android APK
 # Rebuild against the finalized reminder-notification integration.
 
 on:
-  # APK builds are manual while the web version is being finalized.
+  push:
+    branches: [main]
+  # APK builds remain manually runnable after this one-time build.
   workflow_dispatch:
 
 permissions:
