@@ -76,8 +76,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
         if(!active)return;
         setQrCodes(hydrated);
         setSelectedId(current=>hydrated.some(item=>item.id===current)?current:(hydrated[0]?.id||""));
-        if(migrated.length===legacy.length&&legacy.length) localStorage.removeItem(qrCodesStorageKey(userId));
-        else if(!legacy.length) localStorage.removeItem(qrCodesStorageKey(userId));
+        if(legacy.every(old=>remoteIds.has(old?.id)||!String(old?.image||"").startsWith("data:image/"))) localStorage.removeItem(qrCodesStorageKey(userId));
         if(migrated.length)setToast("Đã chuyển "+migrated.length+" thẻ QR cũ lên Cloud.");
       }catch(error){
         if(active)setToast("Chưa tải được Ví QR từ Cloud: "+(error.message||"Lỗi kết nối."));
@@ -85,7 +84,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     };
     if(userId&&supabaseClient)loadCloudWallet();
     return()=>{active=false;};
-  },[userId,supabaseClient,setQrCodes,setQrCodeBusy,setToast]);
+  },[userId,supabaseClient]);
 
   const upload=async e=>{
     const file=e.target.files?.[0];if(!file)return;
