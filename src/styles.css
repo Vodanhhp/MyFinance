@@ -635,9 +635,11 @@ body.barcode-scanner-active .barcode-scanner-modal .payment-secondary-btn{backgr
 @media(max-width:380px){.tx-detail-grid{grid-template-columns:1fr}.tx-detail-modal{padding:14px}}
 
 
-/* Bộ lọc tra cứu giao dịch theo khoảng ngày, phục vụ đối chiếu và làm bằng chứng. */
-.tx-date-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end;gap:9px;margin:10px 0 4px;padding:11px;border:1px solid var(--line);border-radius:13px;background:#fff}
-.tx-date-filter label{display:grid;gap:5px;min-width:0;color:#71847a;font-size:11px;font-weight:650}
-.tx-date-filter input{width:100%;min-width:0;height:39px;padding:0 8px;border:1px solid var(--line);border-radius:9px;background:#f9fbf9;color:#284838;font:inherit;font-size:12px}
-.tx-date-filter>button{height:39px;padding:0 10px;border:1px solid #d9e7dd;border-radius:9px;background:#edf6ef;color:#26764a;font:inherit;font-size:11px;font-weight:700;white-space:nowrap}
+/* Bộ lọc tra cứu giao dịch: đồng bộ hoàn toàn với giao diện dark của MyFinance. */
+.tx-date-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end;gap:9px;margin:10px 0 4px;padding:12px;border:1px solid var(--line,#294536);border-radius:13px;background:var(--panel,#12251b);color:var(--text,#edf7f0);box-shadow:0 8px 20px #0002}
+.tx-date-filter label{display:grid;gap:6px;min-width:0;color:var(--muted,#9bb2a4);font-size:12px;font-weight:650}
+.tx-date-filter input{width:100%;min-width:0;height:42px;padding:0 9px;border:1px solid var(--line,#365344);border-radius:9px;background:var(--input-bg,#0c1912);color:var(--text,#edf7f0);color-scheme:dark;font:inherit;font-size:13px;accent-color:#38a96d}
+.tx-date-filter input:focus{outline:2px solid #29945d;outline-offset:1px;border-color:#29945d}
+.tx-date-filter>button{height:42px;padding:0 12px;border:1px solid #397b55;border-radius:9px;background:#1b5134;color:#c8f5d6;font:inherit;font-size:12px;font-weight:750;white-space:nowrap}
+.tx-date-filter>button:active{background:#267447}
 @media(max-width:380px){.tx-date-filter{grid-template-columns:1fr 1fr}.tx-date-filter>button{grid-column:1/-1}}
