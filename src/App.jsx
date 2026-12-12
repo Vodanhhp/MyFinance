@@ -259,14 +259,23 @@ const BANK_LOGO_URLS = {
   abbank:"https://cdn.vietqr.io/img/ABB.svg", namabank:"https://cdn.vietqr.io/img/NAB.svg",
   bacabank:"https://cdn.vietqr.io/img/BAB.svg", pvcombank:"https://cdn.vietqr.io/img/PVCB.svg"
 };
+const BANK_TEXT_MARKS = {
+  acb:{text:"ACB",bg:"#0874bd",fg:"#ffffff",size:"19px",tracking:"1px"},
+  vpbank:{text:"VPB",bg:"#16864a",fg:"#ffffff",size:"18px",tracking:"1px"},
+  vietinbank:{text:"ICB",bg:"#087b45",fg:"#ffffff",size:"18px",tracking:"1px"},
+  techcombank:{text:"TCB",bg:"#e21d2b",fg:"#ffffff",size:"18px",tracking:"1px"},
+  agribank:{text:"AGR",bg:"#a71930",fg:"#ffffff",size:"18px",tracking:"1px"}
+};
 function WalletVisual({name,type,bankBrands=BANK_BRANDS}) {
   const n=normalizeBankName(name);
   const bank=findBankBrand(name,bankBrands);
   const walletType=type||(bank||/bank|ngan hang/.test(n)?"bank":/tiet kiem|savings/.test(n)?"savings":/chung khoan|dau tu|investment|stock/.test(n)?"investment":/tien mat|cash/.test(n)?"cash":"other");
-  if(bank) return <span className={"wallet-brand-mark wallet-brand-"+bank.id} role="img" aria-label={bank.name} title={bank.name}>
-    <span className="wallet-brand-fallback" aria-hidden="true" style={{"--bank-color":bank.color||"#246b9b"}}>{bank.mark||bank.name}</span>
-    <img src={bank.logoUrl||BANK_LOGO_URLS[bank.id]||""} alt="" loading="eager" decoding="async" onLoad={e=>{if(e.currentTarget.naturalWidth>0)e.currentTarget.parentElement.classList.add("has-bank-logo");}} onError={e=>{e.currentTarget.parentElement.classList.remove("has-bank-logo");e.currentTarget.remove();}}/>
-  </span>;
+  if(bank) {
+    const mark=BANK_TEXT_MARKS[bank.id]||{text:bank.mark||String(bank.name||"NH").replace(/[^A-Za-z]/g,"").slice(0,4).toUpperCase(),bg:bank.color||"#246b9b",fg:"#ffffff",size:"16px",tracking:".5px"};
+    return <span className={"wallet-brand-mark wallet-brand-"+bank.id} role="img" aria-label={bank.name} title={bank.name}>
+      <span className="wallet-brand-fallback" aria-hidden="true" style={{"--bank-color":mark.bg,"--bank-fg":mark.fg,"--bank-size":mark.size,"--bank-tracking":mark.tracking}}>{mark.text}</span>
+    </span>;
+  }
   if(walletType==="savings") return <span className="wallet-kind-mark savings"><PiggyBank size={21}/></span>;
   if(walletType==="cash") return <span className="wallet-kind-mark cash"><Banknote size={21}/></span>;
   if(walletType==="investment"||walletType==="stock") return <span className="wallet-kind-mark stock"><BarChart3 size={21}/></span>;
