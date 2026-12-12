@@ -186,8 +186,8 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
   return <div className="qr-wallet-view">
     <div className="qr-wallet-intro"><div className="qr-wallet-emblem"><Wallet size={25}/></div><div><b>Chiếc ví QR của bạn</b><p>Lưu ảnh QR ngay trên điện thoại. Không cần Internet và không tải ảnh lên Cloud.</p></div></div>
     {qrCodes.length===0?<div className="qr-wallet-empty"><div className="qr-wallet-empty-icon"><Wallet size={30}/></div><b>{qrCodeBusy?"Đang tải Ví QR...":"Ví QR đang trống"}</b><span>{qrCodeBusy?"Đang đọc các ảnh QR đã lưu trên thiết bị.":"Thêm ảnh QR ngân hàng để bắt đầu xếp thẻ vào ví."}</span></div>:<>
-      <div className="qr-wallet-stack" ref={stackRef} aria-label="Các thẻ trong Ví QR" tabIndex={0}>
-        {qrCodes.map((q,i)=><button type="button" key={q.id} className={"qr-wallet-card"+(selectedId===q.id?" is-selected":"")} style={{"--card-index":i,zIndex:qrCodes.length-i+(selectedId===q.id?1000:0)}} onPointerDown={()=>startLongPress(q)} onPointerUp={stopLongPress} onPointerLeave={stopLongPress} onPointerCancel={stopLongPress} onContextMenu={e=>{e.preventDefault();stopLongPress();longPressTriggered.current=true;setSelectedId(q.id);setActiveQrCode(q);}} onClick={()=>handleCardClick(q)}>
+      <div className="qr-wallet-stack" ref={stackRef} style={{"--card-count":qrCodes.length}} aria-label="Các thẻ trong Ví QR" tabIndex={0}>
+        {qrCodes.map((q,i)=><button type="button" key={q.id} className={"qr-wallet-card"+(selectedId===q.id?" is-selected":"")} data-name={q.name} style={{"--card-index":i,zIndex:qrCodes.length-i+(selectedId===q.id?1000:0)}} onPointerDown={()=>startLongPress(q)} onPointerUp={stopLongPress} onPointerLeave={stopLongPress} onPointerCancel={stopLongPress} onContextMenu={e=>{e.preventDefault();stopLongPress();longPressTriggered.current=true;setSelectedId(q.id);setActiveQrCode(q);}} onClick={()=>handleCardClick(q)}>
           <span className="qr-wallet-card-head"><span className="qr-wallet-chip"/><span>MYFINANCE · QR WALLET</span><span className="qr-wallet-card-mark"><Wallet size={17}/></span></span>
           <span className="qr-wallet-card-body"><span className="qr-wallet-card-preview"><img src={q.image} alt="" draggable="false"/></span><span className="qr-wallet-card-copy"><b>{q.name}</b><small>{selectedId===q.id?"Đang ở trên cùng · Nhấn giữ để mở QR":"Chạm để đưa ví lên trên · Nhấn giữ để mở QR"}</small></span></span>
         </button>)}
@@ -246,17 +246,29 @@ function findBankBrand(value,bankBrands=BANK_BRANDS) {
     return (" "+n+" ").includes(" "+a+" ");
   }))||null;
 }
+const BANK_LOGO_URLS = {
+  acb:"https://cdn.vietqr.io/img/ACB.svg", mb:"https://cdn.vietqr.io/img/MB.svg",
+  vietinbank:"https://cdn.vietqr.io/img/ICB.svg", techcombank:"https://cdn.vietqr.io/img/TCB.svg",
+  vietcombank:"https://cdn.vietqr.io/img/VCB.svg", bidv:"https://cdn.vietqr.io/img/BIDV.svg",
+  agribank:"https://cdn.vietqr.io/img/VBA.svg", vpbank:"https://cdn.vietqr.io/img/VPB.svg",
+  tpbank:"https://cdn.vietqr.io/img/TPB.svg", sacombank:"https://cdn.vietqr.io/img/STB.svg",
+  hdbank:"https://cdn.vietqr.io/img/HDB.svg", shb:"https://cdn.vietqr.io/img/SHB.svg",
+  vib:"https://cdn.vietqr.io/img/VIB.svg", msb:"https://cdn.vietqr.io/img/MSB.svg",
+  ocb:"https://cdn.vietqr.io/img/OCB.svg", eximbank:"https://cdn.vietqr.io/img/EIB.svg",
+  seabank:"https://cdn.vietqr.io/img/SEAB.svg", lpbank:"https://cdn.vietqr.io/img/LPB.svg",
+  abbank:"https://cdn.vietqr.io/img/ABB.svg", namabank:"https://cdn.vietqr.io/img/NAB.svg",
+  bacabank:"https://cdn.vietqr.io/img/BAB.svg", pvcombank:"https://cdn.vietqr.io/img/PVCB.svg"
+};
 function WalletVisual({name,type,bankBrands=BANK_BRANDS}) {
   const n=normalizeBankName(name);
   const bank=findBankBrand(name,bankBrands);
-  if(bank) return <span className={"wallet-brand-mark wallet-brand-"+bank.id} style={{"--bank-color":bank.color}} role="img" aria-label={bank.name} title={bank.name}><span>{bank.mark}</span></span>;
+  if(bank) return <span className={"wallet-brand-mark wallet-brand-"+bank.id} role="img" aria-label={bank.name} title={bank.name}>
+    <img src={bank.logoUrl||BANK_LOGO_URLS[bank.id]||""} alt={bank.name} loading="eager" onError={e=>{e.currentTarget.style.display="none";}}/>
+  </span>;
   if(/tiet kiem|savings/.test(n)||type==="savings") return <span className="wallet-kind-mark savings"><PiggyBank size={21}/></span>;
   if(/tien mat|cash/.test(n)||type==="cash") return <span className="wallet-kind-mark cash"><Banknote size={21}/></span>;
   if(/chung khoan|dau tu|investment|stock/.test(n)||type==="investment") return <span className="wallet-kind-mark stock"><BarChart3 size={21}/></span>;
-  if(type==="bank"||/bank|ngan hang/.test(n)) {
-    const initials=String(name||"NH").trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
-    return <span className="wallet-brand-mark wallet-brand-generic" role="img" aria-label={"Ngân hàng "+name} title={name}><span>{initials||"NH"}</span></span>;
-  }
+  if(type==="bank"||/bank|ngan hang/.test(n)) return <span className="wallet-brand-mark wallet-brand-generic" role="img" aria-label={"Ngân hàng "+name} title={name}><Landmark size={22}/></span>;
   return <span className="wallet-kind-mark other"><Wallet size={21}/></span>;
 }
 function classify(tx) {
@@ -465,7 +477,7 @@ export default function App() {
       const {data:rows,error}=await supabase.from("mf_bank_brands").select("id,name,mark,color,aliases,logo_url,sort_order").eq("is_active",true).order("sort_order");
       if(error){console.warn("Không tải được danh mục ngân hàng từ Supabase:",error.message);return;}
       if(!active||!Array.isArray(rows)||!rows.length)return;
-      const catalog=rows.map(row=>({id:row.id,name:row.name,mark:row.mark,color:row.color,aliases:Array.isArray(row.aliases)?row.aliases:[],logoUrl:row.logo_url||null}));
+      const catalog=rows.map(row=>({id:row.id,name:row.name,mark:row.mark,color:row.color,aliases:Array.isArray(row.aliases)?row.aliases:[],logoUrl:row.logo_url||BANK_LOGO_URLS[row.id]||null}));
       BANK_BRANDS=catalog;
       setBankBrands(catalog);
       const {data:accounts}=await supabase.from("mf_accounts").select("id,name,bank_code").eq("user_id",userId).is("bank_code",null);
