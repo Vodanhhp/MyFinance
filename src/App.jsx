@@ -199,13 +199,61 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     <p className="qr-wallet-storage-note">Ảnh QR được lưu trong bộ nhớ ứng dụng trên điện thoại này. Xóa dữ liệu ứng dụng hoặc gỡ cài đặt có thể làm mất ảnh.</p>
   </div>;
 }
-function WalletVisual({name}) {
-  const n=String(name||"").toLocaleLowerCase("vi");
-  if(/\bacb\b/.test(n)) return <span className="wallet-brand-mark acb">ACB</span>;
-  if(/vietin/.test(n)) return <span className="wallet-brand-mark vietin" aria-label="VietinBank" title="VietinBank"><svg viewBox="0 0 40 40" role="img" aria-hidden="true"><path d="M20 3.5 36 12.7v14.6L20 36.5 4 27.3V12.7z" fill="#D71920"/><path d="M11 13h18v4h-7v10h-4V17h-7z" fill="#fff"/><path d="M10 28h20" stroke="#fff" strokeWidth="2.4" strokeLinecap="round"/></svg></span>;
-  if(/tiết kiệm|tiet kiem|savings/.test(n)) return <span className="wallet-kind-mark savings"><PiggyBank size={21}/></span>;
-  if(/tiền mặt|tien mat|cash/.test(n)) return <span className="wallet-kind-mark cash"><Banknote size={21}/></span>;
-  if(/bank|ngân hàng|ngan hang|mb |vietcom|bidv|techcom|vpbank|tpbank|agribank|shb|sacombank/.test(n)) return <span className="wallet-kind-mark bank"><Landmark size={21}/></span>;
+const BANK_BRANDS = [
+  {id:"acb",name:"ACB",mark:"ACB",color:"#0876bd",aliases:["acb","asia commercial bank","ngan hang a chau"]},
+  {id:"mb",name:"MB Bank",mark:"MB",color:"#183b8f",aliases:["mb bank","mbbank","quan doi","military bank","mb"]},
+  {id:"vietinbank",name:"VietinBank",mark:"VTB",color:"#b5121b",aliases:["vietinbank","vietin bank","cong thuong"]},
+  {id:"techcombank",name:"Techcombank",mark:"TCB",color:"#e31e25",aliases:["techcombank","techcom bank"]},
+  {id:"vietcombank",name:"Vietcombank",mark:"VCB",color:"#087b43",aliases:["vietcombank","vietcom bank","ngoai thuong"]},
+  {id:"bidv",name:"BIDV",mark:"BIDV",color:"#0877bd",aliases:["bidv","dau tu va phat trien"]},
+  {id:"agribank",name:"Agribank",mark:"Agri",color:"#a71930",aliases:["agribank","nong nghiep"]},
+  {id:"vpbank",name:"VPBank",mark:"VP",color:"#159447",aliases:["vpbank","vp bank","viet nam thinh vuong"]},
+  {id:"tpbank",name:"TPBank",mark:"TP",color:"#6d2b91",aliases:["tpbank","tp bank","tien phong"]},
+  {id:"sacombank",name:"Sacombank",mark:"STB",color:"#07549a",aliases:["sacombank","sacom bank"]},
+  {id:"hdbank",name:"HDBank",mark:"HD",color:"#e51c2a",aliases:["hdbank","hd bank","phat trien tp ho chi minh"]},
+  {id:"shb",name:"SHB",mark:"SHB",color:"#07549b",aliases:["shb","saigon hanoi"]},
+  {id:"vib",name:"VIB",mark:"VIB",color:"#0875b9",aliases:["vib","quoc te"]},
+  {id:"msb",name:"MSB",mark:"MSB",color:"#ed1c24",aliases:["msb","hang hai"]},
+  {id:"ocb",name:"OCB",mark:"OCB",color:"#087a48",aliases:["ocb","phuong dong"]},
+  {id:"eximbank",name:"Eximbank",mark:"EIB",color:"#0877b9",aliases:["eximbank","xuat nhap khau"]},
+  {id:"seabank",name:"SeABank",mark:"S",color:"#e51d2a",aliases:["seabank","sea bank","dong nam a"]},
+  {id:"lpbank",name:"LPBank",mark:"LP",color:"#ffc928",aliases:["lpbank","lien viet post","lienvietpostbank","lien viet"]},
+  {id:"abbank",name:"ABBank",mark:"AB",color:"#e51c2a",aliases:["abbank","an binh"]},
+  {id:"namabank",name:"Nam A Bank",mark:"NAB",color:"#087b50",aliases:["nam a bank","namabank"]},
+  {id:"bacabank",name:"Bac A Bank",mark:"BAB",color:"#b21e2b",aliases:["bac a bank","bacabank"]},
+  {id:"pvcombank",name:"PVcomBank",mark:"PV",color:"#ed1c24",aliases:["pvcombank","pvcom bank"]},
+  {id:"vietabank",name:"VietABank",mark:"VAB",color:"#0875a8",aliases:["vietabank","viet a bank"]},
+  {id:"kienlongbank",name:"KienlongBank",mark:"KLB",color:"#087d50",aliases:["kienlongbank","kien long bank"]},
+  {id:"cake",name:"Cake",mark:"cake",color:"#6c45d8",aliases:["cake by vpbank","cake"]},
+  {id:"timo",name:"Timo",mark:"timo",color:"#6d46c7",aliases:["timo"]},
+  {id:"hsbc",name:"HSBC",mark:"HSBC",color:"#db0011",aliases:["hsbc"]},
+  {id:"shinhan",name:"Shinhan Bank",mark:"SH",color:"#07549a",aliases:["shinhan","shinhan bank"]},
+  {id:"standardchartered",name:"Standard Chartered",mark:"SC",color:"#008c8c",aliases:["standard chartered"]},
+  {id:"uob",name:"UOB",mark:"UOB",color:"#07549a",aliases:["uob","united overseas bank"]},
+  {id:"cimb",name:"CIMB",mark:"CIMB",color:"#7b1c78",aliases:["cimb"]},
+  {id:"woori",name:"Woori Bank",mark:"W",color:"#087b50",aliases:["woori","woori bank"]},
+  {id:"scb",name:"SCB",mark:"SCB",color:"#a71930",aliases:["scb","saigon commercial bank"]}
+];
+const normalizeBankName = value => String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/đ/g,"d").toLocaleLowerCase("vi").replace(/[^a-z0-9]+/g," ").trim();
+function findBankBrand(value) {
+  const n=normalizeBankName(value);
+  if(!n) return null;
+  return BANK_BRANDS.find(bank=>bank.aliases.some(alias=>{
+    const a=normalizeBankName(alias);
+    return n===a || n.startsWith(a+" ") || n.includes(" "+a+" ");
+  }))||null;
+}
+function WalletVisual({name,type}) {
+  const n=normalizeBankName(name);
+  const bank=findBankBrand(name);
+  if(bank) return <span className={"wallet-brand-mark wallet-brand-"+bank.id} style={{"--bank-color":bank.color}} role="img" aria-label={bank.name} title={bank.name}><span>{bank.mark}</span></span>;
+  if(/tiet kiem|savings/.test(n)||type==="savings") return <span className="wallet-kind-mark savings"><PiggyBank size={21}/></span>;
+  if(/tien mat|cash/.test(n)||type==="cash") return <span className="wallet-kind-mark cash"><Banknote size={21}/></span>;
+  if(/chung khoan|dau tu|investment|stock/.test(n)||type==="investment") return <span className="wallet-kind-mark stock"><TrendingUp size={21}/></span>;
+  if(type==="bank"||/bank|ngan hang/.test(n)) {
+    const initials=String(name||"NH").trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+    return <span className="wallet-brand-mark wallet-brand-generic" role="img" aria-label={"Ngân hàng "+name} title={name}><span>{initials||"NH"}</span></span>;
+  }
   return <span className="wallet-kind-mark other"><Wallet size={21}/></span>;
 }
 function classify(tx) {
