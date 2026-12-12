@@ -238,8 +238,21 @@ jobs:
           res = Path("android/app/src/main/res")
           splash_dir = res / "drawable-nodpi"
           splash_dir.mkdir(parents=True, exist_ok=True)
+          # Android 12+ requires a centered splash icon. Use transparent
+          # artwork with generous safe padding; do not reuse the launcher icon
+          # because its solid rounded-square background can be clipped/masked.
+          import xml.etree.ElementTree as ET
+          source = Path("public/icon.svg").read_text(encoding="utf-8")
+          source = source.replace(
+              '<rect width="512" height="512" rx="112" fill="url(#bg)"/>',
+              ''
+          )
+          source = source.replace('</defs>', '</defs>\\n  <g transform="translate(77 77) scale(0.70)">', 1)
+          source = source.replace('</svg>', '  </g>\\n</svg>', 1)
+          icon_svg = Path("assets/myfinance-splash-icon.svg")
+          icon_svg.write_text(source, encoding="utf-8")
           cairosvg.svg2png(
-              url="public/icon.svg",
+              url=str(icon_svg),
               write_to=str(splash_dir / "myfinance_splash_logo.png"),
               output_width=432,
               output_height=432,
