@@ -881,14 +881,14 @@ function TransactionRow({t}) {
   const detail=(label,value)=>value!==undefined&&value!==null&&String(value)!==""?<div className="tx-detail-item"><small>{label}</small><b>{String(value)}</b></div>:null;
   return <>
     <button type="button" className="tx-row tx-row-button" onClick={()=>setOpened(true)} aria-label={"Xem chi tiết giao dịch "+(t.note||t.category||"")}>
-      <div className={"tx-icon "+(positive?"in":kind==="transfer"?"move":"out")}><Icon size={18}/></div>
-      <div className="tx-main"><b>{t.note||t.category||"Giao dịch"}</b><small>{dateLabel(t.date)} · {t.wallet} · {t.category}</small>{(t.reviewFlag||t.duplicateFlag)&&<em>{t.reviewFlag||t.duplicateFlag}</em>}</div>
-      <strong className={positive?"positive":kind==="transfer"?"transferred":"negative"}>{(Number(t.amount)||0)>0?"+":"−"}{money(t.amount)}</strong>
+      <div className={"tx-icon "+(positive?"in":kind==="transfer"||kind==="wallet_transfer"?"move":kind==="adjustment"?"adjusted":"out")}><Icon size={18}/></div>
+      <div className="tx-main"><b>{t.note||t.category||"Giao dịch"}</b><small>{dateLabel(t.date)} · {new Date(t.date).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"})} · {t.wallet}{t.raw?.counterWallet?" · "+t.raw.counterWallet:""} · {t.category}</small>{(t.reviewFlag||t.duplicateFlag)&&<em>{t.reviewFlag||t.duplicateFlag}</em>}</div>
+      <strong className={positive?"positive":kind==="transfer"||kind==="wallet_transfer"?"transferred":kind==="adjustment"?"adjusted-text":"negative"}>{(Number(t.amount)||0)>0?"+":"−"}{money(t.amount)}</strong>
     </button>
     {opened&&<div className="tx-detail-backdrop" onClick={()=>setOpened(false)}>
       <section className="tx-detail-modal" role="dialog" aria-modal="true" aria-label="Chi tiết giao dịch" onClick={e=>e.stopPropagation()}>
         <header className="tx-detail-header"><div><span>CHI TIẾT GIAO DỊCH</span><h2>{t.note||t.category||"Giao dịch"}</h2></div><button type="button" onClick={()=>setOpened(false)} aria-label="Đóng">×</button></header>
-        <div className={"tx-detail-amount "+(positive?"positive":kind==="transfer"?"transferred":"negative")}>{(Number(t.amount)||0)>0?"+":"−"}{money(t.amount)}</div>
+        <div className={"tx-detail-amount "+(positive?"positive":kind==="transfer"||kind==="wallet_transfer"?"transferred":kind==="adjustment"?"adjusted-text":"negative")}>{(Number(t.amount)||0)>0?"+":"−"}{money(t.amount)}</div>
         <div className="tx-detail-grid">
           {detail("Thời gian",dateTime)}
           {detail("Loại giao dịch",kind==="income"?"Thu nhập":kind==="expense"?"Chi tiêu":kind==="wallet_transfer"?"Chuyển ví":kind==="adjustment"?"Điều chỉnh số dư":"Chuyển tiền / Vay nợ")}
