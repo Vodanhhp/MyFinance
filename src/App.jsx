@@ -262,7 +262,7 @@ const BANK_LOGO_URLS = {
 const BANK_TEXT_MARKS = {
   acb:{text:"ACB",bg:"#0874bd",fg:"#ffffff",size:"19px",tracking:"1px"},
   vpbank:{text:"VPB",bg:"#16864a",fg:"#ffffff",size:"18px",tracking:"1px"},
-  vietinbank:{text:"ICB",bg:"#dceeff",fg:"#064b83",size:"18px",tracking:"1px"},
+  vietinbank:{text:"VTB",bg:"#dceeff",fg:"#064b83",size:"18px",tracking:"1px"},
   techcombank:{text:"TCB",bg:"#e21d2b",fg:"#ffffff",size:"18px",tracking:"1px"},
   agribank:{text:"AGR",bg:"#a71930",fg:"#ffffff",size:"18px",tracking:"1px"}
 };
