@@ -858,3 +858,10 @@ html[data-theme="dark"] .wallet-detail-modal-head{border-color:#34483b}
 html[data-theme="dark"] .wallet-detail-modal-head h2{color:#edf7f0}
 html[data-theme="dark"] .wallet-detail-close{background:#24372b;border-color:#405847;color:#dcebe1}
 @media(max-width:520px){.wallet-detail-backdrop{align-items:flex-end;padding:0}.wallet-detail-modal{width:100%;max-height:92dvh;border-radius:24px 24px 0 0;padding:16px 15px calc(20px + env(safe-area-inset-bottom))}.wallet-detail-modal-head{top:-16px;margin:-16px -15px 10px;padding:14px 15px 11px}}
+
+/* Wallet cards open the dedicated detail window on tap; long-press remains for ordering. */
+.wallet-card[role="button"]{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.wallet-card[role="button"]:hover{border-color:#9acbab;background:#f5fbf6}
+.wallet-card[role="button"]:focus-visible{outline:3px solid rgba(22,163,74,.3);outline-offset:2px}
+.wallet-card[role="button"]:active{transform:scale(.995)}
+html[data-theme="dark"] .wallet-card[role="button"]:hover{background:#1d3025;border-color:#477b58}
