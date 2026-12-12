@@ -237,7 +237,7 @@ let BANK_BRANDS = [
   {id:"woori",name:"Woori Bank",mark:"W",color:"#087b50",aliases:["woori","woori bank"]},
   {id:"scb",name:"SCB",mark:"SCB",color:"#a71930",aliases:["scb","saigon commercial bank"]}
 ];
-const normalizeBankName = value => String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/đ/g,"d").toLocaleLowerCase("vi").replace(/[^a-z0-9]+/g," ").trim();
+const normalizeBankName = value => String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("vi").replace(/đ/g,"d").replace(/[^a-z0-9]+/g," ").trim();
 function findBankBrand(value,bankBrands=BANK_BRANDS) {
   const n=normalizeBankName(value);
   if(!n) return null;
@@ -262,14 +262,15 @@ const BANK_LOGO_URLS = {
 function WalletVisual({name,type,bankBrands=BANK_BRANDS}) {
   const n=normalizeBankName(name);
   const bank=findBankBrand(name,bankBrands);
+  const walletType=type||(bank||/bank|ngan hang/.test(n)?"bank":/tiet kiem|savings/.test(n)?"savings":/chung khoan|dau tu|investment|stock/.test(n)?"investment":/tien mat|cash/.test(n)?"cash":"other");
   if(bank) return <span className={"wallet-brand-mark wallet-brand-"+bank.id} role="img" aria-label={bank.name} title={bank.name}>
     <span className="wallet-brand-fallback" aria-hidden="true" style={{"--bank-color":bank.color||"#246b9b"}}>{bank.mark||bank.name}</span>
     <img src={bank.logoUrl||BANK_LOGO_URLS[bank.id]||""} alt="" loading="eager" decoding="async" onLoad={e=>{if(e.currentTarget.naturalWidth>0)e.currentTarget.parentElement.classList.add("has-bank-logo");}} onError={e=>{e.currentTarget.parentElement.classList.remove("has-bank-logo");e.currentTarget.remove();}}/>
   </span>;
-  if(/tiet kiem|savings/.test(n)||type==="savings") return <span className="wallet-kind-mark savings"><PiggyBank size={21}/></span>;
-  if(/tien mat|cash/.test(n)||type==="cash") return <span className="wallet-kind-mark cash"><Banknote size={21}/></span>;
-  if(/chung khoan|dau tu|investment|stock/.test(n)||type==="investment") return <span className="wallet-kind-mark stock"><BarChart3 size={21}/></span>;
-  if(type==="bank"||/bank|ngan hang/.test(n)) return <span className="wallet-brand-mark wallet-brand-generic" role="img" aria-label={"Ngân hàng "+name} title={name}><Landmark size={22}/></span>;
+  if(walletType==="savings") return <span className="wallet-kind-mark savings"><PiggyBank size={21}/></span>;
+  if(walletType==="cash") return <span className="wallet-kind-mark cash"><Banknote size={21}/></span>;
+  if(walletType==="investment"||walletType==="stock") return <span className="wallet-kind-mark stock"><BarChart3 size={21}/></span>;
+  if(walletType==="bank") return <span className="wallet-brand-mark wallet-brand-generic" role="img" aria-label={"Ngân hàng "+name} title={name}><Landmark size={22}/></span>;
   return <span className="wallet-kind-mark other"><Wallet size={21}/></span>;
 }
 function classify(tx) {
