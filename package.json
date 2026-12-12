@@ -22,7 +22,8 @@
     "@capacitor/camera": "^7.0.2",
     "@zxing/browser": "^0.1.5",
     "@capacitor/app-launcher": "^7.0.2",
-    "@aparajita/capacitor-biometric-auth": "9.1.2"
+    "@aparajita/capacitor-biometric-auth": "9.1.2",
+    "@capacitor/splash-screen": "^7.0.2"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
