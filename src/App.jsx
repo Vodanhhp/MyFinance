@@ -408,6 +408,28 @@ class AppRenderBoundary extends React.Component {
   }
 }
 
+// Passcode cục bộ theo từng tài khoản trên từng thiết bị.
+const pinStorageKey = userId => "myfinance247.pin.v1." + userId;
+const checkPin = async (pin, record) => {
+  if (!globalThis.crypto?.subtle || !record?.salt || !record?.hash) {
+    throw new Error("Dữ liệu passcode không hợp lệ hoặc thiết bị không hỗ trợ kiểm tra an toàn.");
+  }
+  const salt = Uint8Array.from(atob(record.salt), char => char.charCodeAt(0));
+  const expected = Uint8Array.from(atob(record.hash), char => char.charCodeAt(0));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(pin)), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({
+    name: "PBKDF2",
+    salt,
+    iterations: Number(record.iterations) || 150000,
+    hash: "SHA-256"
+  }, key, expected.length * 8);
+  const actual = new Uint8Array(bits);
+  if (actual.length !== expected.length) return false;
+  let difference = 0;
+  for (let i = 0; i < actual.length; i++) difference |= actual[i] ^ expected[i];
+  return difference === 0;
+};
+
 function PinGate({mode,onSubmit,onCancel,error,busy,onBiometric,biometricAvailable}) {
   const [currentPin,setCurrentPin]=useState("");
   const [newPin,setNewPin]=useState("");
