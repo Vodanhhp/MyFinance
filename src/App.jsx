@@ -183,8 +183,9 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
   const [pendingDeleteQr,setPendingDeleteQr]=useState(null);
   const upload=async e=>{
     const file=e.target.files?.[0];if(!file)return;
-    const allowed=["image/jpeg","image/png","image/webp","image/gif"];
-    if(!allowed.includes(file.type)){setToast("Chỉ hỗ trợ ảnh JPG, PNG, WEBP hoặc GIF.");e.target.value="";return;}
+    const fileName=String(file.name||"").toLowerCase();
+    const imageByExtension=/\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(fileName);
+    if(!(String(file.type||"").startsWith("image/")||imageByExtension)){setToast("Tệp đã chọn không phải ảnh. Hãy chọn ảnh QR trong thư viện điện thoại.");e.target.value="";return;}
     if(file.size>5*1024*1024){setToast("Ảnh QR quá lớn. Vui lòng chọn ảnh dưới 5 MB.");e.target.value="";return;}
     setQrCodeBusy(true);
     try{
@@ -252,7 +253,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     </>}
     <div className="qr-wallet-add">
       <div className="qr-wallet-add-heading"><span className="qr-wallet-add-icon"><Plus size={19}/></span><div><b>Thêm thẻ QR mới</b><small>Chọn ảnh QR có sẵn từ điện thoại · tối đa 5 MB</small></div></div>
-      <label className="primary-btn qr-upload-btn"><Plus size={17}/> {qrCodeBusy?"Đang xử lý ảnh...":pendingQrFile?"Chọn ảnh khác":"Chọn ảnh QR có sẵn"}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={qrCodeBusy} onChange={upload}/></label>
+      <label className="primary-btn qr-upload-btn"><Plus size={17}/> {qrCodeBusy?"Đang xử lý ảnh...":pendingQrFile?"Chọn ảnh khác":"Chọn ảnh QR có sẵn"}<input className="qr-wallet-file-input" type="file" accept="image/*,.heic,.heif,.avif" disabled={qrCodeBusy} onChange={upload} aria-label="Chọn ảnh QR từ thiết bị"/></label>
       {pendingQrFile&&<div className="qr-name-label"><small>ẢNH ĐÃ CHỌN: {pendingQrFile.name}</small><label>Tên ví QR<input autoFocus value={qrCodeName} onChange={e=>setQrCodeName(e.target.value)} placeholder="Ví dụ: VietinBank · Tài khoản cá nhân"/></label><button type="button" className="primary-btn full" disabled={qrCodeBusy||!qrCodeName.trim()} onClick={savePendingQr}>{qrCodeBusy?"Đang lưu...":"Xác nhận và lưu ví QR"}</button><button type="button" className="text-btn" disabled={qrCodeBusy} onClick={()=>{setPendingQrFile(null);setQrCodeName("");}}>Hủy ảnh đã chọn</button></div>}
     </div>
     <p className="qr-wallet-storage-note">Ảnh QR chỉ lưu trong bộ nhớ ứng dụng trên thiết bị này; không tự đồng bộ sang thiết bị khác.</p>
