@@ -31,7 +31,7 @@ html{
 
 /* Distinct wallet identity marks */
 .wallet-logo{overflow:hidden;flex:0 0 40px;width:40px;height:40px;border-radius:13px;background:#eef5f0;color:var(--green);display:grid;place-items:center}
-.wallet-brand-mark{position:relative;width:100%;height:100%;display:grid;place-items:center;background:#fff;border-radius:12px;padding:4px;overflow:hidden}.wallet-brand-mark img{position:absolute;inset:4px;display:block;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain;background:#fff}.wallet-brand-fallback{width:100%;height:100%;display:grid;place-items:center;border-radius:9px;background:var(--bank-color);color:#fff;font-size:10px;font-weight:900;letter-spacing:-.35px;line-height:1;text-align:center;padding:2px;overflow:hidden}.wallet-brand-mark.has-bank-logo .wallet-brand-fallback{display:none}
+.wallet-brand-mark{position:relative;width:100%;height:100%;min-width:0;display:grid;place-items:center;background:#fff;border:1px solid #e7eee9;border-radius:12px;padding:3px;overflow:hidden}.wallet-brand-mark img{position:absolute;inset:3px;display:block;width:calc(100% - 6px);height:calc(100% - 6px);max-width:calc(100% - 6px);max-height:calc(100% - 6px);object-fit:contain;object-position:center;background:#fff;padding:4px}.wallet-brand-fallback{width:100%;height:100%;display:grid;place-items:center;border-radius:9px;background:var(--bank-color);color:#fff;font-size:10px;font-weight:900;letter-spacing:-.35px;line-height:1;text-align:center;padding:2px;overflow:hidden}.wallet-brand-mark.has-bank-logo .wallet-brand-fallback{display:none}
 .wallet-brand-mark.acb{background:#075da8;color:#fff;font-size:12px;letter-spacing:.2px}
 .wallet-brand-mark.vietin{background:#087a48;color:#fff;font-size:11px;letter-spacing:.2px}
 .wallet-kind-mark{width:100%;height:100%;display:grid;place-items:center}
@@ -726,9 +726,10 @@ html[data-theme="light"] .theme-setting{background:#fff;border-color:#e2ebe5;col
 .qr-wallet-selected-actions>div:first-child>small{font-size:10px;color:#a9c7b4;line-height:1.5}
 
 
-/* Extensible bank identity system for wallet cards */
-.wallet-brand-mark{width:100%;height:100%;display:grid;place-items:center;position:relative;overflow:hidden;background:var(--bank-color,#526579);color:#fff}
-.wallet-brand-mark>span{display:grid;place-items:center;width:100%;height:100%;font-size:11px;font-weight:950;letter-spacing:-.45px;text-shadow:0 1px 2px #0002}
+/* Extensible bank identity system: every official logo uses the same white tile and contain sizing. */
+.wallet-brand-mark{width:100%;height:100%;display:grid;place-items:center;position:relative;overflow:hidden;background:#fff;color:#fff;border:1px solid #e7eee9;border-radius:12px;padding:3px}
+.wallet-brand-mark img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);max-width:calc(100% - 6px);max-height:calc(100% - 6px);object-fit:contain;object-position:center;background:#fff;padding:4px}
+.wallet-brand-mark>span{display:grid;place-items:center;width:100%;height:100%;border-radius:8px;background:var(--bank-color,#526579);font-size:11px;font-weight:950;letter-spacing:-.45px;text-shadow:0 1px 2px #0002}
 .wallet-brand-acb{background:linear-gradient(145deg,#0b85ca,#07539c)}
 .wallet-brand-mb{background:linear-gradient(145deg,#2857aa,#122d72)}
 .wallet-brand-vietinbank{background:linear-gradient(145deg,#e32b32,#a90e1b)}
