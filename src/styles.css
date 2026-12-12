@@ -757,3 +757,39 @@ html[data-theme="light"] .theme-setting{background:#fff;border-color:#e2ebe5;col
 /* VietinBank wallet mark: force VTB to the exact center of the 40px tile. */
 .wallet-brand-mark.wallet-brand-vietinbank{position:relative;display:grid;place-items:center;padding:0;background:#dceeff!important;border:1px solid #b8d8f2}
 .wallet-brand-mark.wallet-brand-vietinbank>.wallet-brand-fallback{position:absolute;inset:0;width:100%;height:100%;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important;line-height:1!important;text-align:center!important;font-size:18px!important;letter-spacing:1px!important;background:#dceeff!important;color:#064b83!important;border-radius:8px}
+
+
+/* MyFinance visual refresh v1: brighter category accents while keeping green as the brand. */
+.stat-card{box-shadow:0 5px 16px rgba(24,72,47,.045);border-color:#e2ece5}
+.stat-icon.green{background:#dcf6e6;color:#087f4e}
+.stat-icon.orange{background:#fff0dc;color:#c87918}
+.quick-grid button{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.quick-grid button:active{transform:scale(.98);box-shadow:0 3px 10px rgba(20,70,45,.08)}
+.quick-icon.green{background:#dcf6e6;color:#087f4e}
+.quick-icon.orange{background:#fff0dc;color:#c87918}
+.quick-icon.blue{background:#e5f0ff;color:#2878e5}
+.quick-icon.purple{background:#eee8ff;color:#7652c8}
+.quick-icon.qr-wallet-quick-icon{background:#dcf5f2!important;color:#0b8983!important;border:1px solid #bce9e4}
+.tx-icon.in{background:#dcf6e6;color:#087f4e}
+.tx-icon.out{background:#ffe8e8;color:#d94350}
+.tx-icon.move{background:#e8edff;color:#536fc2}
+.positive{color:#087f4e}
+.negative{color:#d94350}
+.transferred{color:#536fc2}
+.wallet-kind-mark.stock{background:#e9edff;color:#536fc2}
+.wallet-kind-mark.savings{background:#fff0d8;color:#bd7b19}
+.wallet-kind-mark.cash{background:#dcf6e6;color:#087f4e}
+.wallet-kind-mark.bank{background:#e2f3fb;color:#28718e}
+.wallet-kind-mark.other{background:#f0edfa;color:#7663a8}
+.bar i{background:linear-gradient(90deg,#16a66a,#37c98b)}
+.bar.expense i{background:linear-gradient(90deg,#e34d59,#f18b75)}
+.count-pill,.mini-tag{color:#a56512;background:#fff0d8}
+.notice-card{border-color:#f1dfb7;background:#fff9eb;color:#b77a1e}
+.notice-card>div b{color:#76571f}
+.bottom-nav button.selected{color:#087f4e}
+.bottom-nav button.selected:before{background:#16a66a;box-shadow:0 2px 7px rgba(22,166,106,.25)}
+/* The sync pill sits on the green brand bar, so use a white surface for contrast. */
+.topbar-sync{background:#fff!important;color:#087f4e!important;border:1px solid #dcefe2;padding:7px 10px;box-shadow:0 2px 7px rgba(0,0,0,.07)}
+.topbar-sync.is-warning{background:#fff!important;color:#bd7418!important;border-color:#f2dfb8}
+.topbar-sync.is-error{background:#fff!important;color:#cf3544!important;border-color:#f3c9ce}
+.topbar-sync.is-syncing{background:#fff!important;color:#2878e5!important;border-color:#cbdcff}
