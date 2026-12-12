@@ -753,3 +753,7 @@ html[data-theme="light"] .theme-setting{background:#fff;border-color:#e2ebe5;col
 .wallet-form-bank-preview{display:flex;align-items:center;gap:9px;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .wallet-form-bank-preview .wallet-brand-mark,.wallet-form-bank-preview .wallet-kind-mark{width:34px;height:34px;flex:0 0 34px;border-radius:9px;overflow:hidden}
 .wallet-form-bank-preview small{font-size:11px;color:var(--muted)}
+
+/* VietinBank wallet mark: force VTB to the exact center of the 40px tile. */
+.wallet-brand-mark.wallet-brand-vietinbank{position:relative;display:grid;place-items:center;padding:0;background:#dceeff!important;border:1px solid #b8d8f2}
+.wallet-brand-mark.wallet-brand-vietinbank>.wallet-brand-fallback{position:absolute;inset:0;width:100%;height:100%;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important;line-height:1!important;text-align:center!important;font-size:18px!important;letter-spacing:1px!important;background:#dceeff!important;color:#064b83!important;border-radius:8px}
