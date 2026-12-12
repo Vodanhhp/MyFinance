@@ -6,21 +6,9 @@ import { BrowserMultiFormatReader } from "@zxing/browser";
 
 const parseVndInput = value => Number(String(value ?? "").replace(/[^0-9]/g, "")) || 0;
 const formatVndInput = value => String(value ?? "").replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-const handleVndInput = (event, setter) => {
-  const input = event.currentTarget;
-  const raw = input.value;
-  const digitsBeforeCaret = raw.slice(0, input.selectionStart ?? raw.length).replace(/\D/g, "").length;
-  const formatted = formatVndInput(raw);
-  setter(formatted);
-  requestAnimationFrame(() => {
-    let position = 0, digitsSeen = 0;
-    while (position < formatted.length && digitsSeen < digitsBeforeCaret) {
-      if (/\d/.test(formatted[position])) digitsSeen++;
-      position++;
-    }
-    input.setSelectionRange(position, position);
-  });
-};
+const handleVndTyping = (event, setter) => setter(event.currentTarget.value.replace(/\\D/g, ""));
+const handleVndFocus = (event, setter) => setter(event.currentTarget.value.replace(/\\D/g, ""));
+const handleVndBlur = (event, setter) => setter(formatVndInput(event.currentTarget.value));
 
 function readTlv(source) {
   const bytes = source instanceof Uint8Array ? source : new TextEncoder().encode(String(source ?? ""));
@@ -474,7 +462,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         <div className="payment-detail-row"><span>Số tài khoản / định danh</span><b>{qr.account}</b></div>
         {qr.serviceCode && <div className="payment-detail-row"><span>Dịch vụ NAPAS</span><b>{qr.serviceCode}</b></div>}
         <div className="payment-detail-row"><span>Trạng thái mã</span><b>VietQR · CRC hợp lệ</b></div>
-        <label>Số tiền (VND)<input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" value={amount} onChange={e => handleVndInput(e, setAmount)} placeholder="Nhập số tiền"/></label>
+        <label>Số tiền (VND)<input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" value={amount} onChange={e => handleVndTyping(e, setAmount)} onFocus={e => handleVndFocus(e, setAmount)} onBlur={e => handleVndBlur(e, setAmount)} placeholder="Nhập số tiền"/></label>
         <label>Nội dung chuyển khoản<input value={note} onChange={e => setNote(e.target.value)} placeholder="Nội dung chuyển khoản"/></label>
         <label>Ví trừ tiền<select value={wallet} onChange={e => setWallet(e.target.value)}>{wallets.map(x => <option key={x} value={x}>{x}</option>)}</select></label>
         <label>Danh mục chi<select value={category} onChange={e => setCategory(e.target.value)}>{expenseCategories.map(x => <option key={x.id} value={x.canonical_name}>{x.canonical_name}</option>)}</select></label>
