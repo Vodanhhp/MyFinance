@@ -108,6 +108,16 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     }catch(err){setToast("Không lưu được ảnh QR lên Cloud: "+(err.message||"Lỗi kết nối."));}
     finally{setQrCodeBusy(false);e.target.value="";}
   };
+  const openSelected=async()=>{
+    if(!selected)return;
+    setQrCodeBusy(true);
+    try{
+      const {data,error}=await supabaseClient.storage.from("myfinance-qr-wallets").createSignedUrl(selected.storagePath,3600);
+      if(error)throw error;
+      setActiveQrCode({...selected,image:data.signedUrl});
+    }catch(error){setToast("Không mở được ảnh QR từ Cloud: "+(error.message||"Lỗi kết nối."));}
+    finally{setQrCodeBusy(false);}
+  };
   const rename=async()=>{
     if(!selected)return;
     const name=window.prompt("Sửa tên mã QR:",selected.name);if(name===null)return;
@@ -140,7 +150,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
           <b>{q.name}</b><small>{selectedId===q.id?"Đang chọn · Chạm “Mở mã QR” bên dưới":"Chạm để chọn thẻ này"}</small>
         </button>)}
       </div>
-      {selected&&<div className="qr-wallet-selected-actions"><div><span>THẺ ĐANG CHỌN</span><b>{selected.name}</b></div><div className="qr-wallet-action-buttons"><button type="button" className="primary-btn" disabled={!selected.image||qrCodeBusy} onClick={()=>setActiveQrCode(selected)}><Banknote size={17}/> Mở mã QR</button><button type="button" className="text-btn" disabled={qrCodeBusy} onClick={rename}><Pencil size={16}/> Sửa tên</button><button type="button" className="text-btn danger-text" disabled={qrCodeBusy} onClick={remove}><Trash2 size={16}/> Xóa</button></div></div>}
+      {selected&&<div className="qr-wallet-selected-actions"><div><span>THẺ ĐANG CHỌN</span><b>{selected.name}</b></div><div className="qr-wallet-action-buttons"><button type="button" className="primary-btn" disabled={!selected.image||qrCodeBusy} onClick={openSelected}><Banknote size={17}/> Mở mã QR</button><button type="button" className="text-btn" disabled={qrCodeBusy} onClick={rename}><Pencil size={16}/> Sửa tên</button><button type="button" className="text-btn danger-text" disabled={qrCodeBusy} onClick={remove}><Trash2 size={16}/> Xóa</button></div></div>}
     </>}
     <div className="qr-wallet-add">
       <div className="qr-wallet-add-heading"><span className="qr-wallet-add-icon"><Plus size={19}/></span><div><b>Thêm thẻ QR mới</b><small>Chọn ảnh QR có sẵn từ điện thoại · tối đa 5 MB</small></div></div>
