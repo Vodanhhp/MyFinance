@@ -711,3 +711,14 @@ html[data-theme="light"] .qr-wallet-empty{background:#f7faf8;border-color:#cbded
 html[data-theme="light"] .payment-safety-note{background:#eaf6ee;border-color:#cde5d4;color:#168653}html[data-theme="light"] .payment-safety-note b{color:#294b39}html[data-theme="light"] .payment-safety-note p{color:#526e60}
 html[data-theme="light"] .due-alert-panel{background:#fff;color:#18352a;border-color:#dce8df}html[data-theme="light"] .due-alert-panel h2,html[data-theme="light"] .due-alert-item b{color:#173d2c}html[data-theme="light"] .due-alert-intro,html[data-theme="light"] .due-alert-item small,html[data-theme="light"] .due-alert-item p{color:#526e60}html[data-theme="light"] .due-alert-item{background:#f7faf8;border-color:#dce8df}
 html[data-theme="light"] .theme-setting{background:#fff;border-color:#e2ebe5;color:#18352a}html[data-theme="light"] .theme-choice{background:#f1f6f2}
+
+/* QR wallet stack: selected card must always rise above every other card. */
+.qr-wallet-card{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.qr-wallet-card.is-selected{z-index:1200!important}
+.qr-wallet-card-body{display:flex;align-items:center;gap:13px;min-width:0}
+.qr-wallet-card-preview{width:64px;height:64px;flex:0 0 64px;display:grid;place-items:center;overflow:hidden;border:1px solid #ffffff55;border-radius:10px;background:#fff}
+.qr-wallet-card-preview img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.qr-wallet-card-copy{display:grid;gap:7px;min-width:0}
+.qr-wallet-card-copy b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.qr-wallet-card-copy small{font-size:10px;color:#d0e8d8;line-height:1.4}
+.qr-wallet-selected-actions>div:first-child>small{font-size:10px;color:#a9c7b4;line-height:1.5}
