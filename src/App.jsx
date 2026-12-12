@@ -17,60 +17,28 @@ const formatVndInput = value => {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 };
 const handleVndTyping = (event, setter, field) => {
-  const digits = event.currentTarget.value.replace(/\\D/g, "");
-  setter(current => ({ ...current, [field]: digits }));
+  const input = event.currentTarget;
+  const caret = input.selectionStart ?? input.value.length;
+  const digitsBeforeCaret = input.value.slice(0, caret).replace(/\D/g, "").length;
+  const digits = input.value.replace(/\D/g, "");
+  const formatted = formatVndInput(digits);
+  setter(current => ({ ...current, [field]: formatted }));
+  requestAnimationFrame(() => {
+    if (document.activeElement !== input) return;
+    let position = 0;
+    let count = 0;
+    while (position < formatted.length && count < digitsBeforeCaret) {
+      if (/\d/.test(formatted[position])) count++;
+      position++;
+    }
+    input.setSelectionRange(position, position);
+  });
 };
-const handleVndFocus = (event, setter, field) => {
-  const digits = event.currentTarget.value.replace(/\\D/g, "");
-  setter(current => ({ ...current, [field]: digits }));
-};
+const handleVndFocus = () => {};
 const handleVndBlur = (event, setter, field) => {
   const formatted = formatVndInput(event.currentTarget.value);
   setter(current => ({ ...current, [field]: formatted }));
 };
-const dateLabel = d => { if(!d) return "—"; const x = new Date(d); return Number.isNaN(+x) ? String(d) : x.toLocaleDateString("vi-VN"); };
-const keyId = () => globalThis.crypto?.randomUUID?.() || String(Date.now()) + Math.random().toString(16).slice(2);
-const cacheKey = userId => `myfinance247.v2.${userId}`;
-const pinStorageKey = userId => `myfinance247.pin.v1.${userId}`;
-const qrCodesStorageKey = userId => `myfinance247.qr-codes.v1.${userId}`;
-const openQrDb = () => new Promise((resolve,reject) => {
-  const request = indexedDB.open("myfinance247-local",1);
-  request.onupgradeneeded = () => { const db=request.result; if(!db.objectStoreNames.contains("qr-wallets")) db.createObjectStore("qr-wallets",{keyPath:"key"}); };
-  request.onsuccess = () => resolve(request.result);
-  request.onerror = () => reject(request.error || new Error("Không mở được kho ảnh trên điện thoại."));
-});
-const saveLocalQr = async (userId,item,blob) => {
-  const db=await openQrDb();
-  await new Promise((resolve,reject)=>{const tx=db.transaction("qr-wallets","readwrite");tx.objectStore("qr-wallets").put({key:userId+":"+item.id,userId,...item,blob});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
-  db.close();
-};
-const listLocalQr = async userId => {
-  const db=await openQrDb();
-  const rows=await new Promise((resolve,reject)=>{const tx=db.transaction("qr-wallets","readonly");const req=tx.objectStore("qr-wallets").getAll();req.onsuccess=()=>resolve(req.result.filter(x=>x.userId===userId));req.onerror=()=>reject(req.error);});
-  db.close();
-  return rows.sort((a,b)=>{const ao=Number.isFinite(Number(a.order))?Number(a.order):Number.MAX_SAFE_INTEGER;const bo=Number.isFinite(Number(b.order))?Number(b.order):Number.MAX_SAFE_INTEGER;return ao-bo||new Date(a.createdAt)-new Date(b.createdAt);});
-};
-const deleteLocalQr = async (userId,id) => {
-  const db=await openQrDb();
-  await new Promise((resolve,reject)=>{const tx=db.transaction("qr-wallets","readwrite");tx.objectStore("qr-wallets").delete(userId+":"+id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
-  db.close();
-};
-const blobToDataUrl = blob => new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
-const bytesToBase64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
-async function derivePin(pin, salt, iterations = 150000) {
-  if (!globalThis.crypto?.subtle) throw new Error("Thiết bị cần kết nối HTTPS để tạo mã PIN an toàn.");
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations,hash:"SHA-256"}, key, 256);
-  return bytesToBase64(bits);
-}
-async function createPinRecord(pin) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  return {salt:bytesToBase64(salt),hash:await derivePin(pin,salt),iterations:150000};
-}
-async function checkPin(pin, record) {
-  const salt = Uint8Array.from(atob(record.salt), c => c.charCodeAt(0));
-  return (await derivePin(pin,salt,record.iterations)) === record.hash;
-}
 
 const readCache = userId => { try { return JSON.parse(localStorage.getItem(cacheKey(userId))) || { transactions: [], accounts: [] }; } catch { return { transactions: [], accounts: [] }; } };
 
