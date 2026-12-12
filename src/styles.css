@@ -692,7 +692,7 @@ html[data-theme="light"] .tx-date-filter label{color:#71847a}
 html[data-theme="light"] .tx-date-filter input{background:#f9fbf9;border-color:#dce8df;color:#284838;color-scheme:light}
 html[data-theme="light"] .tx-date-filter>button{background:#edf6ef;border-color:#d9e7dd;color:#26764a}
 html[data-theme="light"] .qr-wallet-add,html[data-theme="light"] .qr-manager{background:#fff;border-color:#e2ebe5}
-html[data-theme="light"] .qr-wallet-add-heading b,html[data-theme="light"] .qr-wallet-card{color:#f4fff7}
+html[data-theme="light"] .qr-wallet-add-heading b{color:#294b39}html[data-theme="light"] .qr-wallet-add-heading small{color:#71847a}html[data-theme="light"] .qr-wallet-card{color:#f4fff7}
 html[data-theme="light"] .qr-wallet-storage-note{color:#71847a}
 html[data-theme="light"] .payment-scan-card,html[data-theme="light"] .payment-confirm-card{background:linear-gradient(145deg,#fff,#f1f7f3);border-color:#dce8df}
 html[data-theme="light"] .payment-scan-card h2,html[data-theme="light"] .payment-card-head b{color:#173d2c}
