@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
+import { AppLauncher } from "@capacitor/app-launcher";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Camera, ImagePlus, ScanLine, History, Clock3, X, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
 import { BrowserMultiFormatReader } from "@zxing/browser";
@@ -323,10 +324,12 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       setBankAppOpened(true);
       setBankReturnPending(false);
       if (Capacitor.isNativePlatform()) {
-        // Navigate the WebView to the official HTTPS App Link. Capacitor's
-        // BridgeWebViewClient forwards external hosts through Android ACTION_VIEW,
-        // allowing Android's verified-link resolver to process the full query string.
-        window.location.assign(paymentUrl);
+        // Open the VietQR payment URL through Android's native ACTION_VIEW.
+        // This avoids relying on WebView navigation to hand off the payment link.
+        const launchResult = await AppLauncher.openUrl({ url: paymentUrl });
+        if (launchResult?.completed === false) {
+          throw new Error("Android chưa mở được liên kết thanh toán. Hãy kiểm tra ứng dụng ngân hàng đã cài đặt.");
+        }
       } else {
         const opened = window.open(paymentUrl, "_blank");
         if (!opened) window.location.assign(paymentUrl);
