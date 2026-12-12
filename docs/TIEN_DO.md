@@ -331,3 +331,20 @@ Cập nhật lần cuối: 09/12/2026
 - Bổ sung giờ giao dịch có giây; sắp xếp mới nhất trước theo thời gian phát sinh, sau đó thời điểm tạo bản ghi và ID để phân định khi trùng thời điểm.
 - Tận dụng các cột sẵn có `transfer_pair_id`, `excluded_from_reports`, `flow_type` trong `mf_transactions`; không cần migration hay thay đổi cấu trúc Supabase.
 - Giữ nguyên toàn bộ giao dịch hiện có; không chỉnh sửa dữ liệu lịch sử; chưa build APK.
+
+
+## Ví QR lưu cục bộ và bản APK kiểm thử – 13/12/2026
+- Người dùng chốt lại phạm vi: **ví QR và ảnh mã QR chỉ lưu trên chính thiết bị**, không đồng bộ ảnh QR lên cloud/Supabase. Không tự ý đổi quyết định này ở các lần phát triển sau.
+- Dữ liệu ảnh QR dùng IndexedDB cục bộ (myfinance247-local, object store qr-wallets), khóa theo người dùng và ID ví; có cơ chế chuyển dữ liệu ảnh dạng data URL cũ sang Blob nếu gặp dữ liệu legacy.
+- Các thẻ ví QR có màu riêng, chọn từ bảng 12 màu; màu được lưu cùng ví để giữ ổn định khi sắp xếp hoặc mở lại.
+- Đã cập nhật thao tác chọn ảnh Android và mở rộng định dạng ảnh chấp nhận; giới hạn hiện tại ghi trong giao diện là tối đa 5 MB. Cần xác minh thêm các ảnh HEIC/HEIF hoặc ảnh có MIME rỗng từ thư viện điện thoại.
+- APK GitHub Actions run **49001764019** đã hoàn tất thành công; artifact MyFinance-Android-APK (ZIP chứa app-debug.apk) được tạo từ source commit e786cdd1f5c8f73dfb69d6200277a125ce260195. Artifact ID 16627549349, hết hạn 26/12/2026.
+- Workflow đã được khôi phục về chế độ chạy thủ công (workflow_dispatch); không giữ trigger push tạm dùng để build.
+- **Chưa xác nhận lỗi lưu ảnh QR trên điện thoại đã được khắc phục.** Build thành công chỉ xác nhận APK biên dịch được, chưa thay thế kiểm thử trên thiết bị thật. Người dùng cần cài đúng APK mới và thử tạo ví QR; nếu vẫn lỗi, phải ghi nhận chính xác thông báo lỗi, loại/MIME/dung lượng ảnh và chẩn đoán lỗi IndexedDB (tên lỗi + message), không đoán nguyên nhân.
+- Hướng xử lý tiếp theo nếu lỗi còn tồn tại:
+  1. Kiểm tra APK đang chạy có đúng bản build từ commit nêu trên không.
+  2. Bổ sung log/chẩn đoán lỗi chọn tệp và lưu IndexedDB, hiển thị nguyên nhân cụ thể thay cho thông báo chung.
+  3. Kiểm tra quyền/chọn ảnh Android, MIME HEIC/HEIF và giới hạn dung lượng; nếu cần, chuyển đổi/nén ảnh về JPEG/WebP trước khi lưu cục bộ.
+  4. Kiểm tra giao dịch IndexedDB, quota và khả năng đọc lại ảnh sau khi đóng/mở ứng dụng.
+- Lưu ý: dữ liệu QR cục bộ của trình duyệt web và dữ liệu QR cục bộ trong APK/WebView là hai vùng lưu trữ riêng; không tự đồng bộ hoặc hứa chuyển dữ liệu giữa hai môi trường.
+- Commit màu thẻ QR: acd09f92272c2b1f83ac553d2d9b68d1d66dfc1e. Commit build tạm: e786cdd1f5c8f73dfb69d6200277a125ce260195. Commit khôi phục workflow thủ công: f219e31ff428328780ddd6975526d9929361db92.
