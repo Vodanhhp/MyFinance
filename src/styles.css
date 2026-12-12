@@ -747,3 +747,41 @@ html[data-theme="light"] .theme-setting{background:#fff;border-color:#e2ebe5;col
 .wallet-form-bank-preview{display:flex;align-items:center;gap:9px;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .wallet-form-bank-preview .wallet-brand-mark,.wallet-form-bank-preview .wallet-kind-mark{width:34px;height:34px;flex:0 0 34px;border-radius:9px;overflow:hidden}
 .wallet-form-bank-preview small{font-size:11px;color:var(--muted)}
+
+
+/* Bank notification review preview */
+.bank-notify-page{display:flex;flex-direction:column;gap:16px}
+.bank-notify-title{display:flex;align-items:center;gap:10px}
+.bank-notify-title .page-title{margin:0}
+.bank-notify-title h1{margin:0;font-size:1.25rem}
+.bank-notify-title p{margin:4px 0 0;color:var(--muted,#8c9b92);font-size:.86rem}
+.bank-notify-status{display:flex;align-items:center;gap:11px;padding:14px;border:1px solid var(--border,rgba(255,255,255,.1));border-radius:16px;background:var(--panel,rgba(255,255,255,.035))}
+.bank-notify-status-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(28,176,112,.14);color:#27bd80;flex-shrink:0}
+.bank-notify-status-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.bank-notify-status-copy b{font-size:.92rem}
+.bank-notify-status-copy small,.bank-notify-bank-name small{color:var(--muted,#8c9b92);font-size:.76rem;line-height:1.4}
+.bank-notify-pill,.bank-notify-count{font-size:.7rem;font-weight:700;color:#d7a84b;background:rgba(215,168,75,.13);padding:5px 8px;border-radius:999px;white-space:nowrap}
+.bank-notify-list{display:flex;flex-direction:column;border:1px solid var(--border,rgba(255,255,255,.1));border-radius:15px;overflow:hidden}
+.bank-notify-bank{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border,rgba(255,255,255,.08));cursor:pointer}
+.bank-notify-bank:last-child{border-bottom:0}
+.bank-notify-mark{width:43px;height:38px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--bank-color) 15%,transparent);color:var(--bank-color);font-size:.76rem;font-weight:900;letter-spacing:-.5px}
+.bank-notify-bank-name{display:flex;flex:1;flex-direction:column;gap:3px}
+.bank-notify-bank input{width:19px;height:19px;accent-color:#16a36a}
+.bank-notify-flow{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:13px;border:1px solid var(--border,rgba(255,255,255,.1));border-radius:15px}
+.bank-notify-flow>div{display:flex;align-items:center;gap:7px;min-width:0}
+.bank-notify-flow>svg{color:var(--muted,#8c9b92);flex-shrink:0}
+.bank-notify-step{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(28,176,112,.15);color:#28bd80;font-size:.75rem;font-weight:800;flex-shrink:0}
+.bank-notify-flow span:last-child{display:flex;flex-direction:column;gap:3px}
+.bank-notify-flow b{font-size:.72rem}
+.bank-notify-flow small{font-size:.64rem;line-height:1.35;color:var(--muted,#8c9b92)}
+.bank-notify-policy{display:flex;gap:11px;padding:14px;border-radius:14px;background:rgba(28,176,112,.09);color:#38c98a}
+.bank-notify-policy>svg{flex-shrink:0}
+.bank-notify-policy b{font-size:.9rem}
+.bank-notify-policy p{margin:5px 0 0;color:var(--muted,#a4b5aa);font-size:.8rem;line-height:1.5}
+.bank-notify-empty{display:flex;flex-direction:column;align-items:center;gap:7px;padding:25px 16px;text-align:center;border:1px dashed var(--border,rgba(255,255,255,.18));border-radius:15px;color:var(--muted,#8c9b92)}
+.bank-notify-empty b{color:var(--text,#e8f1eb);font-size:.9rem}
+.bank-notify-empty small{max-width:340px;font-size:.76rem;line-height:1.45}
+.bank-notify-notice{display:flex;align-items:flex-start;gap:9px;padding:12px;border-radius:12px;background:rgba(215,168,75,.09);color:#d6ad61;font-size:.76rem;line-height:1.5}
+.bank-notify-notice svg{flex-shrink:0}
+.bank-notify-footnote{display:block;text-align:center;color:var(--muted,#8c9b92);font-size:.7rem;line-height:1.45}
+@media(max-width:420px){.bank-notify-flow{gap:4px;padding:10px 7px}.bank-notify-flow>div{gap:4px}.bank-notify-flow b{font-size:.65rem}.bank-notify-flow small{font-size:.58rem}.bank-notify-step{width:20px;height:20px}}
