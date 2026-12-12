@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Camera, ImagePlus, ScanLine, History, Clock3, X, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
@@ -6,26 +6,39 @@ import { BrowserMultiFormatReader } from "@zxing/browser";
 
 const parseVndInput = value => Number(String(value ?? "").replace(/[^0-9]/g, "")) || 0;
 const formatVndInput = value => String(value ?? "").replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-const handleVndTyping = (event, setter) => {
-  const input = event.currentTarget;
-  const caret = input.selectionStart ?? input.value.length;
-  const digitsBeforeCaret = input.value.slice(0, caret).replace(/\D/g, "").length;
-  const digits = input.value.replace(/\D/g, "");
-  const formatted = formatVndInput(digits);
-  setter(formatted);
-  requestAnimationFrame(() => {
-    if (document.activeElement !== input) return;
-    let position = 0;
-    let count = 0;
-    while (position < formatted.length && count < digitsBeforeCaret) {
-      if (/\d/.test(formatted[position])) count++;
+function VndInput({ value, onChange, ...props }) {
+  const [display, setDisplay] = useState(() => formatVndInput(value));
+  const inputRef = useRef(null);
+  const pendingDigitCaret = useRef(null);
+  const lastExternalValue = useRef(value);
+  useLayoutEffect(() => {
+    if (pendingDigitCaret.current === null || !inputRef.current) return;
+    const target = pendingDigitCaret.current;
+    pendingDigitCaret.current = null;
+    let position = 0, count = 0;
+    while (position < display.length && count < target) {
+      if (/\d/.test(display[position])) count++;
       position++;
     }
-    input.setSelectionRange(position, position);
-  });
-};
-const handleVndFocus = () => {};
-const handleVndBlur = (event, setter) => setter(formatVndInput(event.currentTarget.value));
+    inputRef.current.setSelectionRange(position, position);
+  }, [display]);
+  useEffect(() => {
+    if (String(value ?? "") === String(lastExternalValue.current ?? "")) return;
+    lastExternalValue.current = value;
+    const next = formatVndInput(value);
+    setDisplay(current => current === next ? current : next);
+  }, [value]);
+  const handleChange = event => {
+    const raw = event.currentTarget.value;
+    const caret = event.currentTarget.selectionStart ?? raw.length;
+    const digitsBeforeCaret = raw.slice(0, caret).replace(/\D/g, "").length;
+    const digits = raw.replace(/\D/g, "");
+    pendingDigitCaret.current = digitsBeforeCaret;
+    setDisplay(formatVndInput(digits));
+    onChange?.(digits);
+  };
+  return <input {...props} ref={inputRef} type="text" inputMode="numeric" value={display} onChange={handleChange}/>;
+}
 
 function readTlv(source) {
   const bytes = source instanceof Uint8Array ? source : new TextEncoder().encode(String(source ?? ""));
@@ -479,7 +492,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         <div className="payment-detail-row"><span>Số tài khoản / định danh</span><b>{qr.account}</b></div>
         {qr.serviceCode && <div className="payment-detail-row"><span>Dịch vụ NAPAS</span><b>{qr.serviceCode}</b></div>}
         <div className="payment-detail-row"><span>Trạng thái mã</span><b>VietQR · CRC hợp lệ</b></div>
-        <label>Số tiền (VND)<input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" value={amount} onChange={e => handleVndTyping(e, setAmount)} onFocus={e => handleVndFocus(e, setAmount)} onBlur={e => handleVndBlur(e, setAmount)} placeholder="Nhập số tiền"/></label>
+        <label>Số tiền (VND)<VndInput pattern="[0-9]*" autoComplete="off" value={amount} onChange={setAmount} placeholder="Nhập số tiền"/></label>
         <label>Nội dung chuyển khoản<input value={note} onChange={e => setNote(e.target.value)} placeholder="Nội dung chuyển khoản"/></label>
         <label>Ví trừ tiền<select value={wallet} onChange={e => setWallet(e.target.value)}>{wallets.map(x => <option key={x} value={x}>{x}</option>)}</select></label>
         <label>Danh mục chi<select value={category} onChange={e => setCategory(e.target.value)}>{expenseCategories.map(x => <option key={x.id} value={x.canonical_name}>{x.canonical_name}</option>)}</select></label>
