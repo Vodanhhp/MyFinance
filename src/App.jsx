@@ -598,6 +598,41 @@ export default function App() {
   </div>;
 }
 function TransactionRow({t}) {
+  const [opened,setOpened]=useState(false);
   const kind=classify(t),positive=kind==="income",Icon=kind==="transfer"?ArrowLeftRight:positive?ArrowDownLeft:ArrowUpRight;
-  return <div className="tx-row"><div className={"tx-icon "+(positive?"in":kind==="transfer"?"move":"out")}><Icon size={18}/></div><div className="tx-main"><b>{t.note||t.category||"Giao dịch"}</b><small>{dateLabel(t.date)} · {t.wallet} · {t.category}</small>{(t.reviewFlag||t.duplicateFlag)&&<em>{t.reviewFlag||t.duplicateFlag}</em>}</div><strong className={positive?"positive":kind==="transfer"?"transferred":"negative"}>{(Number(t.amount)||0)>0?"+":"−"}{money(t.amount)}</strong></div>;
+  const date=new Date(t.date);
+  const dateTime=Number.isNaN(+date)?dateLabel(t.date):date.toLocaleString("vi-VN",{dateStyle:"full",timeStyle:"short"});
+  const detail=(label,value)=>value!==undefined&&value!==null&&String(value)!==""?<div className="tx-detail-item"><small>{label}</small><b>{String(value)}</b></div>:null;
+  return <>
+    <button type="button" className="tx-row tx-row-button" onClick={()=>setOpened(true)} aria-label={"Xem chi tiết giao dịch "+(t.note||t.category||"")}>
+      <div className={"tx-icon "+(positive?"in":kind==="transfer"?"move":"out")}><Icon size={18}/></div>
+      <div className="tx-main"><b>{t.note||t.category||"Giao dịch"}</b><small>{dateLabel(t.date)} · {t.wallet} · {t.category}</small>{(t.reviewFlag||t.duplicateFlag)&&<em>{t.reviewFlag||t.duplicateFlag}</em>}</div>
+      <strong className={positive?"positive":kind==="transfer"?"transferred":"negative"}>{(Number(t.amount)||0)>0?"+":"−"}{money(t.amount)}</strong>
+    </button>
+    {opened&&<div className="tx-detail-backdrop" onClick={()=>setOpened(false)}>
+      <section className="tx-detail-modal" role="dialog" aria-modal="true" aria-label="Chi tiết giao dịch" onClick={e=>e.stopPropagation()}>
+        <header className="tx-detail-header"><div><span>CHI TIẾT GIAO DỊCH</span><h2>{t.note||t.category||"Giao dịch"}</h2></div><button type="button" onClick={()=>setOpened(false)} aria-label="Đóng">×</button></header>
+        <div className={"tx-detail-amount "+(positive?"positive":kind==="transfer"?"transferred":"negative")}>{(Number(t.amount)||0)>0?"+":"−"}{money(t.amount)}</div>
+        <div className="tx-detail-grid">
+          {detail("Thời gian",dateTime)}
+          {detail("Loại giao dịch",kind==="income"?"Thu nhập":kind==="transfer"?"Chuyển tiền":"Chi tiêu")}
+          {detail("Ví / tài khoản",t.wallet)}
+          {detail("Danh mục",t.category)}
+          {detail("Danh mục gốc",t.originalCategory)}
+          {detail("Nhóm danh mục",t.canonicalGroup)}
+          {detail("Đơn vị tiền",t.currency||"VND")}
+          {detail("Người nhận / đối tượng",t.raw?.recipient||t.recipient||t.raw?.counterparty||t.counterparty)}
+          {detail("Số tài khoản",t.raw?.account||t.account)}
+          {detail("Ngân hàng",t.raw?.bankBin||t.bankBin)}
+          {detail("Nguồn dữ liệu",t.raw?.source||t.sourceName)}
+          {detail("Mã giao dịch",t.id)}
+          {detail("Trạng thái rà soát",t.reviewFlag)}
+          {detail("Cờ nghi trùng",t.duplicateFlag)}
+        </div>
+        {t.note&&<div className="tx-detail-note"><small>GHI CHÚ</small><p>{t.note}</p></div>}
+        {t.raw&&Object.keys(t.raw).length>0&&<details className="tx-detail-raw"><summary>Xem dữ liệu gốc đầy đủ</summary><pre>{JSON.stringify(t.raw,null,2)}</pre></details>}
+        <button type="button" className="primary-btn tx-detail-close" onClick={()=>setOpened(false)}>Đóng</button>
+      </section>
+    </div>}
+  </>;
 }
