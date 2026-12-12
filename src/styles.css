@@ -633,3 +633,11 @@ body.barcode-scanner-active .barcode-scanner-modal .payment-secondary-btn{backgr
 .tx-detail-raw pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px;max-height:220px;overflow:auto;color:#52665a}
 .tx-detail-close{width:100%;margin-top:14px}
 @media(max-width:380px){.tx-detail-grid{grid-template-columns:1fr}.tx-detail-modal{padding:14px}}
+
+
+/* Bộ lọc tra cứu giao dịch theo khoảng ngày, phục vụ đối chiếu và làm bằng chứng. */
+.tx-date-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end;gap:9px;margin:10px 0 4px;padding:11px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.tx-date-filter label{display:grid;gap:5px;min-width:0;color:#71847a;font-size:11px;font-weight:650}
+.tx-date-filter input{width:100%;min-width:0;height:39px;padding:0 8px;border:1px solid var(--line);border-radius:9px;background:#f9fbf9;color:#284838;font:inherit;font-size:12px}
+.tx-date-filter>button{height:39px;padding:0 10px;border:1px solid #d9e7dd;border-radius:9px;background:#edf6ef;color:#26764a;font:inherit;font-size:11px;font-weight:700;white-space:nowrap}
+@media(max-width:380px){.tx-date-filter{grid-template-columns:1fr 1fr}.tx-date-filter>button{grid-column:1/-1}}
