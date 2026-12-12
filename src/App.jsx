@@ -118,6 +118,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
   },[userId]);
 
   const [pendingQrFile,setPendingQrFile]=useState(null);
+  const [pendingDeleteQr,setPendingDeleteQr]=useState(null);
   const upload=async e=>{
     const file=e.target.files?.[0];if(!file)return;
     const allowed=["image/jpeg","image/png","image/webp","image/gif"];
@@ -160,13 +161,15 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
       setQrCodes(current=>current.map(q=>q.id===selected.id?next:q));setToast("Đã đổi tên thẻ QR trên điện thoại.");
     }catch(error){setToast("Chưa sửa được tên thẻ: "+(error.message||"Lỗi bộ nhớ."));}
   };
-  const remove=async()=>{
-    if(!selected||!window.confirm("Xóa thẻ QR “"+selected.name+"” khỏi điện thoại này?"))return;
+  const remove=()=>{if(selected)setPendingDeleteQr(selected);};
+  const confirmRemove=async()=>{
+    if(!pendingDeleteQr)return;
     setQrCodeBusy(true);
     try{
-      await deleteLocalQr(userId,selected.id);
-      setQrCodes(current=>current.filter(q=>q.id!==selected.id));
+      await deleteLocalQr(userId,pendingDeleteQr.id);
+      setQrCodes(current=>current.filter(q=>q.id!==pendingDeleteQr.id));
       setToast("Đã xóa thẻ QR khỏi điện thoại này.");
+      setPendingDeleteQr(null);
     }catch(error){setToast("Chưa xóa được thẻ QR: "+(error.message||"Lỗi bộ nhớ."));}
     finally{setQrCodeBusy(false);}
   };
@@ -191,6 +194,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
       {pendingQrFile&&<div className="qr-name-label"><small>ẢNH ĐÃ CHỌN: {pendingQrFile.name}</small><label>Tên ví QR<input autoFocus value={qrCodeName} onChange={e=>setQrCodeName(e.target.value)} placeholder="Ví dụ: VietinBank · Tài khoản cá nhân"/></label><button type="button" className="primary-btn full" disabled={qrCodeBusy||!qrCodeName.trim()} onClick={savePendingQr}>{qrCodeBusy?"Đang lưu...":"Xác nhận và lưu ví QR"}</button><button type="button" className="text-btn" disabled={qrCodeBusy} onClick={()=>{setPendingQrFile(null);setQrCodeName("");}}>Hủy ảnh đã chọn</button></div>}
     </div>
     <p className="qr-wallet-storage-note">Ảnh QR được lưu trong bộ nhớ ứng dụng trên điện thoại này. Xóa dữ liệu ứng dụng hoặc gỡ cài đặt có thể làm mất ảnh.</p>
+    {pendingDeleteQr&&<div className="modal-backdrop" onClick={()=>!qrCodeBusy&&setPendingDeleteQr(null)}><section className="modal-sheet wallet-delete-confirm" role="dialog" aria-modal="true" aria-labelledby="qr-delete-title" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">QUẢN LÝ VÍ QR</span><h2 id="qr-delete-title">Xóa thẻ QR?</h2></div><button className="icon-btn" type="button" disabled={qrCodeBusy} onClick={()=>setPendingDeleteQr(null)} aria-label="Đóng"><X/></button></div><p>Bạn có chắc muốn xóa thẻ QR <b>{pendingDeleteQr.name}</b> khỏi điện thoại này không?</p><p className="muted">Ảnh QR sẽ bị xóa khỏi bộ nhớ ứng dụng trên thiết bị này. Các ví ngân hàng và lịch sử giao dịch không bị ảnh hưởng.</p><div className="category-actions"><button type="button" className="text-btn" disabled={qrCodeBusy} onClick={()=>setPendingDeleteQr(null)}>Hủy</button><button type="button" className="primary-btn danger-btn" disabled={qrCodeBusy} onClick={confirmRemove}>{qrCodeBusy?"Đang xóa...":"Xác nhận xóa"}</button></div></section></div>}
   </div>;
 }
 let BANK_BRANDS = [
