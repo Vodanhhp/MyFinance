@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
-import { Browser } from "@capacitor/browser";
+import { AppLauncher } from "@capacitor/app-launcher";
 import { App as CapacitorApp } from "@capacitor/app";
-import { Camera, ImagePlus, ScanLine, History, ShieldCheck, Clock3, X, RefreshCw, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
+import { Camera, ImagePlus, ScanLine, History, Clock3, X, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
 import { BrowserMultiFormatReader } from "@zxing/browser";
-import { supabase } from "./lib/supabase";
 
 const parseVndInput = value => Number(String(value ?? "").replace(/[^0-9]/g, "")) || 0;
 const formatVndInput = value => { const digits = String(value ?? "").replace(/[^0-9]/g, ""); return digits ? new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(Number(digits)) : ""; };
@@ -91,7 +90,6 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
   const [showHistory, setShowHistory] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [qr, setQr] = useState(null);
-  const [lookup, setLookup] = useState({ status: "idle", message: "" });
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [wallet, setWallet] = useState(wallets[0] || "");
@@ -146,7 +144,6 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       if (String(event?.url || "").startsWith(PAYMENT_RETURN_URL)) {
         setBankReturnPending(true);
         setBankAppOpened(true);
-        void Browser.close().catch(() => {});
       }
     }));
     add(CapacitorApp.addListener("appStateChange", state => {
@@ -208,45 +205,16 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
     if (videoRef.current) videoRef.current.srcObject = null;
     setScanning(false);
   }
-  async function lookupAccount(parsed) {
-    setLookup({ status: "loading", message: "Đang xác minh tên chủ tài khoản..." });
-    try {
-      if (!supabase) throw new Error("MyFinance chưa kết nối dịch vụ dữ liệu.");
-      const { data, error } = await supabase.functions.invoke("mf-bank-lookup", {
-        body: { content: parsed.raw }
-      });
-      if (error) throw error;
-      if (!data?.verified || !data?.accountName) {
-        setLookup({ status: "unverified", message: data?.error || "Ngân hàng hoặc tài khoản chưa hỗ trợ tra cứu." });
-        return;
-      }
-      setQr(current => current && current.bankBin === parsed.bankBin && current.account === parsed.account
-        ? { ...current, name: data.accountName, verifiedName: true }
-        : current);
-      setLookup({ status: "verified", message: "Đã tra cứu được tên chủ tài khoản." });
-    } catch (e) {
-      let detail = e?.message || "";
-      try {
-        if (e?.context && typeof e.context.json === "function") {
-          const payload = await e.context.json();
-          if (payload?.error) detail = String(payload.error);
-        }
-      } catch {}
-      setLookup({ status: "error", message: detail || "Chưa tra cứu được tên chủ tài khoản. Bạn vẫn có thể kiểm tra thông tin trong ứng dụng ngân hàng." });
-    }
-  }
   function acceptRaw(raw) {
     try {
       const parsed = parseVietQr(raw);
       setQr(parsed);
-      setLookup({ status: "loading", message: "Đang xác minh tên chủ tài khoản..." });
       setAmount(String(parsed.amount || "").replace(/[^0-9]/g, ""));
       setNote(parsed.note || "");
       setBankAppOpened(false);
       setBankReturnPending(false);
       setError("");
       void stopCamera();
-      void lookupAccount(parsed);
     } catch (e) { setError(e.message || "Không đọc được mã QR."); }
   }
   async function startCamera() {
@@ -343,17 +311,16 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       const supportedApp = (Array.isArray(appLinksPayload?.apps) ? appLinksPayload.apps : []).find(item => String(item?.appId || "").toLowerCase() === bankApp);
       if (!supportedApp?.deeplink) throw new Error("Không tìm thấy deeplink chính thức cho ứng dụng " + bankApp + ".");
       if (Number(supportedApp.autofill) !== 1) throw new Error((supportedApp.appName || "Ứng dụng đã chọn") + " hiện chưa được VietQR đánh dấu hỗ trợ tự điền thông tin chuyển khoản.");
-      const transferContent = normalizeTransferText(note || ("Chuyen khoan " + (qr.name || qr.account))).slice(0, 40);
+      const transferContent = normalizeTransferText(note || "Chuyen khoan").slice(0, 40);
       const deeplink = new URL(supportedApp.deeplink);
       deeplink.searchParams.set("ba", qr.account + "@" + recipientBankCode);
       deeplink.searchParams.set("am", String(numericAmount));
       deeplink.searchParams.set("tn", transferContent);
-      if (qr.name) deeplink.searchParams.set("bn", normalizeTransferText(qr.name).toUpperCase().slice(0, 70));
       deeplink.searchParams.set("url", PAYMENT_RETURN_URL);
       setBankAppOpened(true);
       setBankReturnPending(false);
       if (Capacitor.isNativePlatform()) {
-        await Browser.open({ url: deeplink.toString() });
+        await AppLauncher.openUrl({ url: deeplink.toString() });
       } else {
         const opened = window.open(deeplink.toString(), "_blank");
         if (!opened) window.location.assign(deeplink.toString());
@@ -413,10 +380,8 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       </div>}
       {qr && <div className="payment-confirm-card">
         <div className="payment-card-head"><b>Kiểm tra người nhận</b><button className="icon-btn" onClick={() => setQr(null)}><X/></button></div>
-        <div className="payment-recipient"><span>{qr.verifiedName ? "Tên chủ tài khoản đã tra cứu" : "Tên hiển thị trong mã QR (chưa xác minh)"}</span><strong>{qr.name || "Mã QR không cung cấp tên hiển thị"}</strong></div>
-        <div className={"payment-detail-row payment-lookup-status " + (lookup.status === "verified" ? "is-verified" : "")}><span>Tra cứu ngân hàng</span><b>{lookup.status === "loading" ? "Đang tra cứu..." : lookup.status === "verified" ? "Đã xác minh tên" : lookup.status === "unverified" ? "Chưa tra cứu được" : lookup.status === "error" ? "Lỗi tra cứu" : "Chưa tra cứu"}</b></div>
-        {lookup.message && <small className="payment-disclaimer">{lookup.message}</small>}
-        {(lookup.status === "error" || lookup.status === "unverified") && <button className="payment-secondary-btn full" onClick={() => void lookupAccount(qr)} disabled={lookup.status === "loading"}><RefreshCw size={16}/> Thử tra cứu lại tên</button>}
+        <div className="payment-recipient"><span>{qr.name ? "Tên ghi trong mã QR (chưa xác minh)" : "Tên người nhận"}</span><strong>{qr.name || "Ngân hàng sẽ hiển thị tên khi mở thanh toán"}</strong></div>
+        <small className="payment-disclaimer">MyFinance không cần tra cứu tên. Hãy kiểm tra tên người nhận và số tài khoản do ứng dụng ngân hàng hiển thị trước khi xác nhận chuyển tiền.</small>
         <div className="payment-detail-row"><span>Mã ngân hàng (BIN)</span><b>{qr.bankBin || "—"}</b></div>
         <div className="payment-detail-row"><span>Số tài khoản / định danh</span><b>{qr.account}</b></div>
         {qr.serviceCode && <div className="payment-detail-row"><span>Dịch vụ NAPAS</span><b>{qr.serviceCode}</b></div>}
@@ -435,7 +400,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       {error && !scanning && <div className="notice-card payment-error"><AlertTriangle size={19}/><div><b>Thông báo</b><p>{error}</p></div></div>}
       {!qr && <div className="payment-flow-card">
         <b>Quy trình thanh toán</b>
-        <div className="payment-flow-step"><span>1</span><div><strong>Quét mã VietQR</strong><small>Đọc ngân hàng, số tài khoản và số tiền.</small></div></div>
+        <div className="payment-flow-step"><span>1</span><div><strong>Quét mã VietQR</strong><small>Đọc ngân hàng, số tài khoản, số tiền và nội dung; không cần tra cứu tên.</small></div></div>
         <div className="payment-flow-step"><span>2</span><div><strong>Kiểm tra thông tin</strong><small>Chọn ví và danh mục chi trong MyFinance.</small></div></div>
         <div className="payment-flow-step"><span>3</span><div><strong>Mở VietinBank, ACB hoặc MB</strong><small>MyFinance chuyển thông tin người nhận, số tiền và nội dung sang app ngân hàng khi được hỗ trợ.</small></div></div>
         <div className="payment-flow-step"><span>4</span><div><strong>Quay lại và xác nhận thủ công</strong><small>Kiểm tra ngân hàng báo thành công rồi bấm ghi nhận chi trong MyFinance.</small></div></div>
