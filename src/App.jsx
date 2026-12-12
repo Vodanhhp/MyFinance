@@ -109,7 +109,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
       const item={id,name,createdAt:new Date().toISOString(),mimeType:file.type};
       await saveLocalQr(userId,item,file);
       const image=await blobToDataUrl(file);
-      setQrCodes(current=>[...current,{...item,image}]);
+      setQrCodes(current=>[...current,{...item,image,blob:file}]);
       setSelectedId(id);setQrCodeName("");
       setToast("Đã lưu ảnh QR trực tiếp trên điện thoại.");
     }catch(error){setToast("Không lưu được ảnh QR trên điện thoại: "+(error.message||"Bộ nhớ thiết bị không khả dụng."));}
