@@ -204,8 +204,8 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
 }
 let BANK_BRANDS = [
   {id:"acb",name:"ACB",mark:"ACB",color:"#0876bd",aliases:["acb","asia commercial bank","ngan hang a chau"]},
-  {id:"mb",name:"MB Bank",mark:"MB",color:"#183b8f",aliases:["mb bank","mbbank","quan doi","military bank","mb"]},
-  {id:"vietinbank",name:"VietinBank",mark:"VTB",color:"#b5121b",aliases:["vietinbank","vietin bank","cong thuong"]},
+  {id:"mb",name:"MB Bank",mark:"MB",color:"#183b8f",aliases:["mb bank","mbbank","mp bank","mpbank","quan doi","military bank","mb"]},
+  {id:"vietinbank",name:"VietinBank",mark:"VTB",color:"#b5121b",aliases:["vietinbank","vietin bank","viettinbank","viet tin bank","cong thuong"]},
   {id:"techcombank",name:"Techcombank",mark:"TCB",color:"#e31e25",aliases:["techcombank","techcom bank"]},
   {id:"vietcombank",name:"Vietcombank",mark:"VCB",color:"#087b43",aliases:["vietcombank","vietcom bank","ngoai thuong"]},
   {id:"bidv",name:"BIDV",mark:"BIDV",color:"#0877bd",aliases:["bidv","dau tu va phat trien"]},
@@ -264,7 +264,7 @@ function WalletVisual({name,type,bankBrands=BANK_BRANDS}) {
   const bank=findBankBrand(name,bankBrands);
   if(bank) return <span className={"wallet-brand-mark wallet-brand-"+bank.id} role="img" aria-label={bank.name} title={bank.name}>
     <span className="wallet-brand-fallback" aria-hidden="true" style={{"--bank-color":bank.color||"#246b9b"}}>{bank.mark||bank.name}</span>
-    <img src={bank.logoUrl||BANK_LOGO_URLS[bank.id]||""} alt="" loading="eager" onLoad={e=>{e.currentTarget.parentElement.classList.add("has-bank-logo");}} onError={e=>{e.currentTarget.remove();}}/>
+    <img src={bank.logoUrl||BANK_LOGO_URLS[bank.id]||""} alt="" loading="eager" decoding="async" onLoad={e=>{if(e.currentTarget.naturalWidth>0)e.currentTarget.parentElement.classList.add("has-bank-logo");}} onError={e=>{e.currentTarget.parentElement.classList.remove("has-bank-logo");e.currentTarget.remove();}}/>
   </span>;
   if(/tiet kiem|savings/.test(n)||type==="savings") return <span className="wallet-kind-mark savings"><PiggyBank size={21}/></span>;
   if(/tien mat|cash/.test(n)||type==="cash") return <span className="wallet-kind-mark cash"><Banknote size={21}/></span>;
