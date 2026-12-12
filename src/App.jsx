@@ -109,6 +109,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     return()=>{active=false;};
   },[userId]);
 
+  const [pendingQrFile,setPendingQrFile]=useState(null);
   const upload=async e=>{
     const file=e.target.files?.[0];if(!file)return;
     const allowed=["image/jpeg","image/png","image/webp","image/gif"];
@@ -116,19 +117,29 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     if(file.size>5*1024*1024){setToast("Ảnh QR quá lớn. Vui lòng chọn ảnh dưới 5 MB.");e.target.value="";return;}
     setQrCodeBusy(true);
     try{
-      const id=keyId();
-      const name=(qrCodeName.trim()||file.name.replace(/\.[^.]+$/,"")).slice(0,120);
-      const item={id,name,createdAt:new Date().toISOString(),mimeType:file.type};
+      await blobToDataUrl(file);
+      setPendingQrFile(file);
+      setQrCodeName("");
+      setToast("Đã nhận ảnh QR. Bây giờ hãy đặt tên cho ví QR.");
+    }catch(error){setToast("Không đọc được ảnh QR: "+(error.message||"Tệp ảnh không hợp lệ."));}
+    finally{setQrCodeBusy(false);e.target.value="";}
+  };
+  const savePendingQr=async()=>{
+    if(!pendingQrFile)return;
+    const name=qrCodeName.trim();
+    if(!name){setToast("Vui lòng nhập tên ví QR.");return;}
+    setQrCodeBusy(true);
+    try{
+      const file=pendingQrFile,id=keyId(),item={id,name:name.slice(0,120),createdAt:new Date().toISOString(),mimeType:file.type};
       await saveLocalQr(userId,item,file);
       const image=await blobToDataUrl(file);
       const newCard={...item,image,blob:file};
       const nextCards=[newCard,...qrCodes];
-      setQrCodes(nextCards);setSelectedId(id);
       await Promise.all(nextCards.map((q,order)=>saveLocalQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order},q.blob)));
-      setQrCodeName("");
-      setToast("Đã lưu ảnh QR trực tiếp trên điện thoại.");
+      setQrCodes(nextCards);setSelectedId(id);setPendingQrFile(null);setQrCodeName("");
+      setToast("Đã lưu ví QR trên điện thoại.");
     }catch(error){setToast("Không lưu được ảnh QR trên điện thoại: "+(error.message||"Bộ nhớ thiết bị không khả dụng."));}
-    finally{setQrCodeBusy(false);e.target.value="";}
+    finally{setQrCodeBusy(false);}
   };
   const openSelected=()=>{if(selected)setActiveQrCode(selected);};
   const rename=async()=>{
@@ -164,8 +175,8 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     </>}
     <div className="qr-wallet-add">
       <div className="qr-wallet-add-heading"><span className="qr-wallet-add-icon"><Plus size={19}/></span><div><b>Thêm thẻ QR mới</b><small>Chọn ảnh QR có sẵn từ điện thoại · tối đa 5 MB</small></div></div>
-      <label className="qr-name-label">Tên thẻ / tài khoản<input value={qrCodeName} onChange={e=>setQrCodeName(e.target.value)} placeholder="Ví dụ: VietinBank · Tài khoản cá nhân"/></label>
-      <label className="primary-btn qr-upload-btn"><Plus size={17}/> {qrCodeBusy?"Đang lưu...":"Chọn ảnh QR có sẵn"}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={qrCodeBusy} onChange={upload}/></label>
+      <label className="primary-btn qr-upload-btn"><Plus size={17}/> {qrCodeBusy?"Đang xử lý ảnh...":pendingQrFile?"Chọn ảnh khác":"Chọn ảnh QR có sẵn"}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={qrCodeBusy} onChange={upload}/></label>
+      {pendingQrFile&&<div className="qr-name-label"><small>ẢNH ĐÃ CHỌN: {pendingQrFile.name}</small><label>Tên ví QR<input autoFocus value={qrCodeName} onChange={e=>setQrCodeName(e.target.value)} placeholder="Ví dụ: VietinBank · Tài khoản cá nhân"/></label><button type="button" className="primary-btn full" disabled={qrCodeBusy||!qrCodeName.trim()} onClick={savePendingQr}>{qrCodeBusy?"Đang lưu...":"Xác nhận và lưu ví QR"}</button><button type="button" className="text-btn" disabled={qrCodeBusy} onClick={()=>{setPendingQrFile(null);setQrCodeName("");}}>Hủy ảnh đã chọn</button></div>}
     </div>
     <p className="qr-wallet-storage-note">Ảnh QR được lưu trong bộ nhớ ứng dụng trên điện thoại này. Xóa dữ liệu ứng dụng hoặc gỡ cài đặt có thể làm mất ảnh.</p>
   </div>;
