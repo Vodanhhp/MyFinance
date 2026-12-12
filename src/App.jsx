@@ -75,9 +75,12 @@ async function saveLocalQr(userId,item,blob=null) {
   const storagePath = `${userId}/${item.id}`;
   if (blob) {
     const { error: uploadError } = await supabase.storage.from(QR_WALLET_BUCKET).upload(storagePath,blob,{
-      contentType:item.mimeType || blob.type || "image/jpeg",upsert:true,cacheControl:"3600"
+      contentType:item.mimeType || blob.type || "image/jpeg",upsert:false,cacheControl:"3600"
     });
-    if (uploadError) throw uploadError;
+    if (uploadError) {
+      const detail = [uploadError.statusCode || uploadError.status, uploadError.message || uploadError.error].filter(Boolean).join(" - ");
+      throw new Error("Storage: " + (detail || "Không thể tải tệp lên."));
+    }
   }
   const { error } = await supabase.from("mf_qr_wallets").upsert({
     id:item.id,user_id:userId,name:item.name,storage_path:storagePath,
