@@ -741,3 +741,9 @@ html[data-theme="light"] .theme-setting{background:#fff;border-color:#e2ebe5;col
 .wallet-brand-cake,.wallet-brand-timo{background:linear-gradient(145deg,#9a75f5,#5130b4)}
 .wallet-brand-hsbc,.wallet-brand-msb,.wallet-brand-hdbank,.wallet-brand-seabank,.wallet-brand-abbank,.wallet-brand-pvcombank{background:linear-gradient(145deg,#f04449,#a90d1a)}
 .wallet-brand-generic{background:linear-gradient(145deg,#6b8294,#34495e)}
+
+
+/* Live preview for the bank brand detected while creating a wallet. */
+.wallet-form-bank-preview{display:flex;align-items:center;gap:9px;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.wallet-form-bank-preview .wallet-brand-mark,.wallet-form-bank-preview .wallet-kind-mark{width:34px;height:34px;flex:0 0 34px;border-radius:9px;overflow:hidden}
+.wallet-form-bank-preview small{font-size:11px;color:var(--muted)}
