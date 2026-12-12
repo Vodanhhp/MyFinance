@@ -865,3 +865,40 @@ html[data-theme="dark"] .wallet-detail-close{background:#24372b;border-color:#40
 .wallet-card[role="button"]:focus-visible{outline:3px solid rgba(22,163,74,.3);outline-offset:2px}
 .wallet-card[role="button"]:active{transform:scale(.995)}
 html[data-theme="dark"] .wallet-card[role="button"]:hover{background:#1d3025;border-color:#477b58}
+
+/* QR wallet: clearly staggered deck with an obvious raised active card. */
+.qr-wallet-stack{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:1fr;
+  padding:16px 8px 14px;
+  min-height:calc(150px + (var(--card-count) - 1)*38px + 28px);
+  max-height:min(66vh,620px);
+  overflow:visible;
+  perspective:1200px;
+  isolation:isolate;
+}
+.qr-wallet-card{
+  grid-area:1/1;
+  width:calc(100% - (var(--card-count) - 1)*8px);
+  height:150px;
+  min-height:150px;
+  transform:translate(calc(var(--card-index)*8px),calc(var(--card-index)*38px));
+  transform-origin:center center;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .28s ease,filter .28s ease;
+  touch-action:pan-y;
+}
+.qr-wallet-card.is-selected{
+  z-index:1000!important;
+  transform:translate(0,-12px) scale(1.025);
+  box-shadow:0 22px 38px #000b,0 0 0 2px #a6efbd55;
+  border:2px solid #b8ffd0;
+  filter:brightness(1.12);
+}
+.qr-wallet-card:not(.is-selected){filter:saturate(.88) brightness(.9)}
+.qr-wallet-card:focus-visible{outline:3px solid #b8ffd0;outline-offset:3px}
+@media(max-width:520px){
+  .qr-wallet-stack{padding-left:5px;padding-right:5px;min-height:calc(142px + (var(--card-count) - 1)*34px + 25px)}
+  .qr-wallet-card{height:142px;min-height:142px;transform:translate(calc(var(--card-index)*6px),calc(var(--card-index)*34px));width:calc(100% - (var(--card-count) - 1)*6px)}
+  .qr-wallet-card.is-selected{transform:translate(0,-10px) scale(1.02)}
+}
