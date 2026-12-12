@@ -65,22 +65,9 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
   const stackRef=useRef(null);
   useEffect(()=>{if(!qrCodes.some(q=>q.id===selectedId))setSelectedId(qrCodes[0]?.id||"");},[qrCodes,selectedId]);
   const selected=qrCodes.find(q=>q.id===selectedId)||null;
-  const pressTimer=useRef(null);
-  const longPressTriggered=useRef(false);
-  const startLongPress=q=>{
-    longPressTriggered.current=false;
-    if(pressTimer.current)clearTimeout(pressTimer.current);
-    pressTimer.current=setTimeout(()=>{
-      longPressTriggered.current=true;
-      setSelectedId(q.id);
-      setActiveQrCode(q);
-    },550);
-  };
-  const stopLongPress=()=>{
-    if(pressTimer.current){clearTimeout(pressTimer.current);pressTimer.current=null;}
-  };
   const handleCardClick=q=>{
-    if(longPressTriggered.current){longPressTriggered.current=false;return;}
+    // Thẻ phía sau: đưa lên trên. Thẻ đang ở trên cùng: mở mã QR.
+    if(selectedId===q.id){setActiveQrCode(q);return;}
     bringCardToFront(q.id);
   };
   const bringCardToFront=async id=>{
@@ -187,12 +174,16 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     <div className="qr-wallet-intro"><div className="qr-wallet-emblem"><Wallet size={25}/></div><div><b>Chiếc ví QR của bạn</b><p>Lưu ảnh QR ngay trên điện thoại. Không cần Internet và không tải ảnh lên Cloud.</p></div></div>
     {qrCodes.length===0?<div className="qr-wallet-empty"><div className="qr-wallet-empty-icon"><Wallet size={30}/></div><b>{qrCodeBusy?"Đang tải Ví QR...":"Ví QR đang trống"}</b><span>{qrCodeBusy?"Đang đọc các ảnh QR đã lưu trên thiết bị.":"Thêm ảnh QR ngân hàng để bắt đầu xếp thẻ vào ví."}</span></div>:<>
       <div className="qr-wallet-stack" ref={stackRef} style={{"--card-count":qrCodes.length}} aria-label="Các thẻ trong Ví QR" tabIndex={0}>
-        {qrCodes.map((q,i)=><button type="button" key={q.id} className={"qr-wallet-card"+(selectedId===q.id?" is-selected":"")} data-name={q.name} style={{"--card-index":i,"--card-left-inset":Math.min(qrCodes.length-1-i,3)*6+"px","--card-top-inset":Math.min(qrCodes.length-1-i,3)*42+"px",zIndex:qrCodes.length-i+(selectedId===q.id?1000:0),background:q.colorIndex%3===1?"linear-gradient(120deg,#245c70,#173d4c 56%,#102934)":q.colorIndex%3===2?"linear-gradient(120deg,#62502d,#40351f 58%,#2a2418)":"linear-gradient(120deg,#1b6745 0%,#16452f 50%,#102b20 100%)"}} onPointerDown={()=>startLongPress(q)} onPointerUp={stopLongPress} onPointerLeave={stopLongPress} onPointerCancel={stopLongPress} onContextMenu={e=>{e.preventDefault();stopLongPress();longPressTriggered.current=true;setSelectedId(q.id);setActiveQrCode(q);}} onClick={()=>handleCardClick(q)}>
+        {qrCodes.map((q,i)=><div role="button" tabIndex={0} key={q.id} className={"qr-wallet-card"+(selectedId===q.id?" is-selected":"")} data-name={q.name} style={{"--card-index":i,"--card-left-inset":Math.min(qrCodes.length-1-i,3)*6+"px","--card-top-inset":Math.min(qrCodes.length-1-i,3)*42+"px",zIndex:qrCodes.length-i+(selectedId===q.id?1000:0),background:q.colorIndex%3===1?"linear-gradient(120deg,#245c70,#173d4c 56%,#102934)":q.colorIndex%3===2?"linear-gradient(120deg,#62502d,#40351f 58%,#2a2418)":"linear-gradient(120deg,#1b6745 0%,#16452f 50%,#102b20 100%)"}} onClick={()=>handleCardClick(q)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();handleCardClick(q);}}}>
           <span className="qr-wallet-card-head"><span className="qr-wallet-chip"/><span>MYFINANCE · QR WALLET</span><span className="qr-wallet-card-mark"><Wallet size={17}/></span></span>
-          <span className="qr-wallet-card-body"><span className="qr-wallet-card-preview"><img src={q.image} alt="" draggable="false"/></span><span className="qr-wallet-card-copy"><b>{q.name}</b><small>{selectedId===q.id?"Đang ở trên cùng · Nhấn giữ để mở QR":"Chạm để đưa ví lên trên · Nhấn giữ để mở QR"}</small></span></span>
-        </button>)}
+          <span className="qr-wallet-card-body"><span className="qr-wallet-card-preview"><img src={q.image} alt="" draggable="false"/></span><span className="qr-wallet-card-copy"><b>{q.name}</b><small>{selectedId===q.id?"Đang ở trên cùng · Chạm để mở mã QR":"Chạm để đưa thẻ lên trên"}</small></span></span>
+          {selectedId===q.id&&<span className="qr-wallet-card-actions">
+            <button type="button" title="Sửa tên thẻ" aria-label="Sửa tên thẻ" disabled={qrCodeBusy} onClick={e=>{e.stopPropagation();rename();}}><Pencil size={14}/></button>
+            <button type="button" title="Xóa thẻ QR" aria-label="Xóa thẻ QR" disabled={qrCodeBusy} onClick={e=>{e.stopPropagation();remove();}}><Trash2 size={14}/></button>
+          </span>}
+        </div>)}
       </div>
-      {selected&&<div className="qr-wallet-selected-actions"><div><span>THẺ ĐANG CHỌN</span><b>{selected.name}</b><small>Nhấn giữ thẻ hoặc ảnh QR để mở mã toàn màn hình.</small></div><div className="qr-wallet-action-buttons"><button type="button" className="text-btn" disabled={qrCodeBusy} onClick={rename}><Pencil size={16}/> Sửa tên</button><button type="button" className="text-btn danger-text" disabled={qrCodeBusy} onClick={remove}><Trash2 size={16}/> Xóa</button></div></div>}
+
     </>}
     <div className="qr-wallet-add">
       <div className="qr-wallet-add-heading"><span className="qr-wallet-add-icon"><Plus size={19}/></span><div><b>Thêm thẻ QR mới</b><small>Chọn ảnh QR có sẵn từ điện thoại · tối đa 5 MB</small></div></div>
