@@ -76,6 +76,9 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onA
   const enableBiometric = async () => {
     setQuickPinError("");setQuickPinMessage("");
     try {
+      if (!localStorage.getItem("myfinance247.pin.v1."+user.id)) {
+        throw new Error("Hãy tạo và lưu passcode 4–6 số trước khi bật sinh trắc học. Passcode là phương án dự phòng khi vân tay không nhận diện được.");
+      }
       const info=await BiometricAuth.checkBiometry();
       if(!info.isAvailable) throw new Error(info.reason||"Chưa đăng ký vân tay trong cài đặt Android.");
       await BiometricAuth.authenticate({reason:"Bật mở khóa MyFinance",allowDeviceCredential:true,androidTitle:"Bật vân tay MyFinance",androidSubtitle:"Xác nhận danh tính",cancelTitle:"Hủy",iosFallbackTitle:"Dùng mã thiết bị"});
