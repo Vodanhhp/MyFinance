@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
-import { AppLauncher } from "@capacitor/app-launcher";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Camera, ImagePlus, ScanLine, History, Clock3, X, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
 import { BrowserMultiFormatReader } from "@zxing/browser";
@@ -83,7 +82,7 @@ function parseVietQr(raw) {
 }
 const money = n => new Intl.NumberFormat("vi-VN").format(Number(n) || 0) + " ₫";
 const BANK_APPS = [{ id: "icb", name: "VietinBank iPay" }, { id: "acb", name: "ACB ONE" }, { id: "mb", name: "MB Bank" }];
-const PAYMENT_RETURN_URL = "myfinance://payment-return";
+const PAYMENT_RETURN_URL = "https://myfinance.vieclamhp247.com/";
 const normalizeTransferText = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^\x20-\x7E]/g, " ").replace(/\s+/g, " ").trim();
 
 export default function PaymentPage({ wallets = [], categories = [], onConfirmPayment, userId = "user" }) {
@@ -319,18 +318,16 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       // bn is optional. Do not send the unverified name embedded in a QR;
       // the receiving bank should resolve the beneficiary from account + bank code.
       deeplink.searchParams.delete("bn");
-      // The Android build workflow registers myfinance://payment-return in MainActivity.
+      // VietQR documents url as a return URL; use the production HTTPS app domain.
       deeplink.searchParams.set("url", PAYMENT_RETURN_URL);
       const paymentUrl = deeplink.toString();
       setBankAppOpened(true);
       setBankReturnPending(false);
       if (Capacitor.isNativePlatform()) {
-        // Open the VietQR payment URL through Android's native ACTION_VIEW.
-        // This avoids relying on WebView navigation to hand off the payment link.
-        const launchResult = await AppLauncher.openUrl({ url: paymentUrl });
-        if (launchResult?.completed === false) {
-          throw new Error("Android chưa mở được liên kết thanh toán. Hãy kiểm tra ứng dụng ngân hàng đã cài đặt.");
-        }
+        // Navigate to VietQR's official HTTPS App Link from the WebView.
+        // Capacitor's BridgeWebViewClient forwards external hosts to Android
+        // ACTION_VIEW while preserving the full query string.
+        window.location.assign(paymentUrl);
       } else {
         const opened = window.open(paymentUrl, "_blank");
         if (!opened) window.location.assign(paymentUrl);
