@@ -169,7 +169,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     const trimmed=name.trim();if(!trimmed){setToast("Tên mã QR không được để trống.");return;}
     try{
       const next={...selected,name:trimmed.slice(0,120)};
-      await saveLocalQr(userId,{id:next.id,name:next.name,createdAt:next.createdAt,mimeType:next.mimeType},next.blob);
+      await saveLocalQr(userId,{id:next.id,name:next.name,createdAt:next.createdAt,mimeType:next.mimeType,colorIndex:next.colorIndex},next.blob);
       setQrCodes(current=>current.map(q=>q.id===selected.id?next:q));setToast("Đã đổi tên thẻ QR trên điện thoại.");
     }catch(error){setToast("Chưa sửa được tên thẻ: "+(error.message||"Lỗi bộ nhớ."));}
   };
