@@ -31,8 +31,8 @@ jobs:
       - name: Install app dependencies
         run: npm install
 
-      - name: Install Capacitor 7
-        run: npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor/app@7 @capacitor/browser@7 @capacitor/app-launcher@7
+      - name: Install Capacitor 7 and Android asset generator
+        run: npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor/app@7 @capacitor/browser@7 @capacitor/app-launcher@7 @capacitor/splash-screen@7 @capacitor/assets
 
       - name: Configure Capacitor
         run: |
@@ -41,6 +41,16 @@ jobs:
             "appId": "com.vieclamhp247.myfinance",
             "appName": "MyFinance",
             "webDir": "dist",
+            "plugins": {
+              "SplashScreen": {
+                "launchShowDuration": 1800,
+                "launchAutoHide": true,
+                "backgroundColor": "#063b2b",
+                "androidScaleType": "CENTER_INSIDE",
+                "showSpinner": false,
+                "splashImmersive": true
+              }
+            },
             "server": {
               "androidScheme": "https"
             }
@@ -176,6 +186,37 @@ jobs:
           ET.fromstring(s)
           p.write_text(s, encoding="utf-8")
           PY
+
+      - name: Generate MyFinance branded splash assets
+        run: |
+          mkdir -p assets
+          cat > assets/splash.svg <<'EOF'
+          <svg xmlns="http://www.w3.org/2000/svg" width="2732" height="2732" viewBox="0 0 2732 2732">
+            <defs>
+              <linearGradient id="bg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#052b20"/><stop offset="1" stop-color="#087f4e"/></linearGradient>
+              <linearGradient id="gold" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f5a900"/><stop offset="1" stop-color="#ffe56a"/></linearGradient>
+            </defs>
+            <rect width="2732" height="2732" fill="url(#bg)"/>
+            <g transform="translate(916 850) scale(1.76)">
+              <rect x="105" y="207" width="302" height="199" rx="32" fill="#fff"/>
+              <path d="M105 226h302v48H105z" fill="#e9fff1"/>
+              <path d="M319 286h111v79H319c-22 0-40-18-40-40s18-39 40-39z" fill="#f5fff8"/>
+              <circle cx="328" cy="326" r="13" fill="#087f4e"/>
+              <circle cx="177" cy="170" r="58" fill="url(#gold)" stroke="#fff2a8" stroke-width="10"/>
+              <path d="M177 136v68m-19-50c5-9 31-11 38 1 9 15-8 23-21 26-15 4-22 14-13 25 8 10 31 9 40-1" fill="none" stroke="#9b6500" stroke-width="9" stroke-linecap="round"/>
+              <path d="M224 204l61-34 43 9 77-75m-43-1h39v39" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M257 226v-15h25v15m18 0v-34h25v34m18 0v-54h25v54" fill="none" stroke="#087f4e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <text x="1366" y="1740" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="190" font-weight="700" letter-spacing="5">MyFinance</text>
+            <text x="1366" y="1865" text-anchor="middle" fill="#bdebd3" font-family="Arial,sans-serif" font-size="66" letter-spacing="9">QUẢN LÝ TÀI CHÍNH CÁ NHÂN</text>
+          </svg>
+          EOF
+          python3 -m pip install --quiet cairosvg
+          python3 - <<'PY'
+          import cairosvg
+          cairosvg.svg2png(url='assets/splash.svg', write_to='assets/splash.png', output_width=2732, output_height=2732)
+          PY
+          npx capacitor-assets generate --android
 
       - name: Sync Capacitor
         run: npx cap sync android
