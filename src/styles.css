@@ -935,3 +935,42 @@ html[data-theme="dark"] .wallet-card[role="button"]:hover{background:#1d3025;bor
   bottom:0!important;
   transform:none!important;
 }
+
+
+/* QR wallet selected-card controls: no selection frame; compact actions stay on the card. */
+.qr-wallet-card.is-selected{
+  border-color:transparent!important;
+  outline:none!important;
+  box-shadow:0 16px 30px #0009!important;
+  filter:brightness(1.08);
+}
+.qr-wallet-card:focus,
+.qr-wallet-card:focus-visible{outline:none!important}
+.qr-wallet-card-actions{
+  position:absolute;
+  right:10px;
+  bottom:9px;
+  z-index:5;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  pointer-events:auto;
+}
+.qr-wallet-card-actions button{
+  width:29px;
+  height:29px;
+  padding:0;
+  display:grid;
+  place-items:center;
+  border:1px solid #ffffff55;
+  border-radius:8px;
+  color:#f5fff8;
+  background:#071d16c9;
+  box-shadow:0 2px 7px #0005;
+  cursor:pointer;
+}
+.qr-wallet-card-actions button:last-child{color:#ffd1d1;background:#3b1118d9}
+.qr-wallet-card-actions button:disabled{opacity:.45;cursor:not-allowed}
+.qr-wallet-card.is-selected .qr-wallet-card-copy{padding-right:66px}
+.qr-wallet-card{cursor:pointer}
+.qr-wallet-card-actions button:focus-visible{outline:2px solid #fff;outline-offset:2px}
