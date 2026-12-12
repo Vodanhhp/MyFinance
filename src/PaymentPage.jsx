@@ -6,8 +6,25 @@ import { BrowserMultiFormatReader } from "@zxing/browser";
 
 const parseVndInput = value => Number(String(value ?? "").replace(/[^0-9]/g, "")) || 0;
 const formatVndInput = value => String(value ?? "").replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-const handleVndTyping = (event, setter) => setter(event.currentTarget.value.replace(/\\D/g, ""));
-const handleVndFocus = (event, setter) => setter(event.currentTarget.value.replace(/\\D/g, ""));
+const handleVndTyping = (event, setter) => {
+  const input = event.currentTarget;
+  const caret = input.selectionStart ?? input.value.length;
+  const digitsBeforeCaret = input.value.slice(0, caret).replace(/\D/g, "").length;
+  const digits = input.value.replace(/\D/g, "");
+  const formatted = formatVndInput(digits);
+  setter(formatted);
+  requestAnimationFrame(() => {
+    if (document.activeElement !== input) return;
+    let position = 0;
+    let count = 0;
+    while (position < formatted.length && count < digitsBeforeCaret) {
+      if (/\d/.test(formatted[position])) count++;
+      position++;
+    }
+    input.setSelectionRange(position, position);
+  });
+};
+const handleVndFocus = () => {};
 const handleVndBlur = (event, setter) => setter(formatVndInput(event.currentTarget.value));
 
 function readTlv(source) {
