@@ -722,3 +722,22 @@ html[data-theme="light"] .theme-setting{background:#fff;border-color:#e2ebe5;col
 .qr-wallet-card-copy b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
 .qr-wallet-card-copy small{font-size:10px;color:#d0e8d8;line-height:1.4}
 .qr-wallet-selected-actions>div:first-child>small{font-size:10px;color:#a9c7b4;line-height:1.5}
+
+
+/* Extensible bank identity system for wallet cards */
+.wallet-brand-mark{width:100%;height:100%;display:grid;place-items:center;position:relative;overflow:hidden;background:var(--bank-color,#526579);color:#fff}
+.wallet-brand-mark>span{display:grid;place-items:center;width:100%;height:100%;font-size:11px;font-weight:950;letter-spacing:-.45px;text-shadow:0 1px 2px #0002}
+.wallet-brand-acb{background:linear-gradient(145deg,#0b85ca,#07539c)}
+.wallet-brand-mb{background:linear-gradient(145deg,#2857aa,#122d72)}
+.wallet-brand-vietinbank{background:linear-gradient(145deg,#e32b32,#a90e1b)}
+.wallet-brand-techcombank{background:linear-gradient(145deg,#f04449,#c30d1c)}
+.wallet-brand-vietcombank{background:linear-gradient(145deg,#0d9857,#006638)}
+.wallet-brand-bidv{background:linear-gradient(145deg,#1699d1,#07528f)}
+.wallet-brand-agribank{background:linear-gradient(145deg,#c12d45,#8d1029)}
+.wallet-brand-vpbank{background:linear-gradient(145deg,#26ad62,#08713a)}
+.wallet-brand-tpbank{background:linear-gradient(145deg,#9952ba,#57227c)}
+.wallet-brand-sacomBank{background:linear-gradient(145deg,#1679c2,#03477f)}
+.wallet-brand-lpbank{background:linear-gradient(145deg,#ffe16a,#e8ad00);color:#5c4700}
+.wallet-brand-cake,.wallet-brand-timo{background:linear-gradient(145deg,#9a75f5,#5130b4)}
+.wallet-brand-hsbc,.wallet-brand-msb,.wallet-brand-hdbank,.wallet-brand-seabank,.wallet-brand-abbank,.wallet-brand-pvcombank{background:linear-gradient(145deg,#f04449,#a90d1a)}
+.wallet-brand-generic{background:linear-gradient(145deg,#6b8294,#34495e)}
