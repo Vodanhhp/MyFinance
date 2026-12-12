@@ -9,6 +9,14 @@ import { supabase, isSupabaseConfigured } from "./lib/supabase";
 import { ensureReminderNotificationPermission, syncReminderNotifications, getReminderOffset, saveReminderOffset, clearReminderNotifications, getReminderNotificationStatus } from "./lib/reminder-notifications";
 
 const money = n => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(Math.abs(Number(n)||0)) + " ₫";
+const dateLabel = value => {
+  if (!value) return "Chưa có ngày";
+  const raw = String(value);
+  const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (match) return match[3] + "/" + match[2] + "/" + match[1];
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? raw : date.toLocaleDateString("vi-VN");
+};
 const localDateTimeParts = () => { const d=new Date(); return {date:new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}; };
 const sortNewestFirst = (a,b) => new Date(b.date||0).getTime()-new Date(a.date||0).getTime() || new Date(b.createdAt||0).getTime()-new Date(a.createdAt||0).getTime() || String(b.id||"").localeCompare(String(a.id||""));
 const parseVndInput = value => Number(String(value ?? "").replace(/[^0-9]/g, "")) || 0;
