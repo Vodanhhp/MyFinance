@@ -83,7 +83,7 @@ function parseVietQr(raw) {
 }
 const money = n => new Intl.NumberFormat("vi-VN").format(Number(n) || 0) + " ₫";
 const BANK_APPS = [{ id: "icb", name: "VietinBank iPay" }, { id: "acb", name: "ACB ONE" }, { id: "mb", name: "MB Bank" }];
-const PAYMENT_RETURN_URL = "https://myfinance.vieclamhp247.com/";
+const PAYMENT_RETURN_URL = "myfinance://payment-return";
 const normalizeTransferText = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^\x20-\x7E]/g, " ").replace(/\s+/g, " ").trim();
 
 export default function PaymentPage({ wallets = [], categories = [], onConfirmPayment, userId = "user" }) {
@@ -319,8 +319,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       // bn is optional. Do not send the unverified name embedded in a QR;
       // the receiving bank should resolve the beneficiary from account + bank code.
       deeplink.searchParams.delete("bn");
-      // Use an HTTPS return address because this repository has no Android
-      // intent-filter registered for the custom myfinance:// scheme.
+      // The Android build workflow registers myfinance://payment-return in MainActivity.
       deeplink.searchParams.set("url", PAYMENT_RETURN_URL);
       const paymentUrl = deeplink.toString();
       setBankAppOpened(true);
