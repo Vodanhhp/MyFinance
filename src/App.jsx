@@ -240,7 +240,7 @@ function findBankBrand(value) {
   if(!n) return null;
   return BANK_BRANDS.find(bank=>bank.aliases.some(alias=>{
     const a=normalizeBankName(alias);
-    return n===a || n.startsWith(a+" ") || n.includes(" "+a+" ");
+    return (" "+n+" ").includes(" "+a+" ");
   }))||null;
 }
 function WalletVisual({name,type}) {
@@ -249,7 +249,7 @@ function WalletVisual({name,type}) {
   if(bank) return <span className={"wallet-brand-mark wallet-brand-"+bank.id} style={{"--bank-color":bank.color}} role="img" aria-label={bank.name} title={bank.name}><span>{bank.mark}</span></span>;
   if(/tiet kiem|savings/.test(n)||type==="savings") return <span className="wallet-kind-mark savings"><PiggyBank size={21}/></span>;
   if(/tien mat|cash/.test(n)||type==="cash") return <span className="wallet-kind-mark cash"><Banknote size={21}/></span>;
-  if(/chung khoan|dau tu|investment|stock/.test(n)||type==="investment") return <span className="wallet-kind-mark stock"><TrendingUp size={21}/></span>;
+  if(/chung khoan|dau tu|investment|stock/.test(n)||type==="investment") return <span className="wallet-kind-mark stock"><BarChart3 size={21}/></span>;
   if(type==="bank"||/bank|ngan hang/.test(n)) {
     const initials=String(name||"NH").trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
     return <span className="wallet-brand-mark wallet-brand-generic" role="img" aria-label={"Ngân hàng "+name} title={name}><span>{initials||"NH"}</span></span>;
