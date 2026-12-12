@@ -85,7 +85,7 @@ const FALLBACK_BANK_APPS = [{ appId: "icb", appName: "VietinBank iPay", deeplink
 const PAYMENT_RETURN_URL = "https://myfinance.vieclamhp247.com/";
 const normalizeTransferText = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^\x20-\x7E]/g, " ").replace(/\s+/g, " ").trim();
 
-export default function PaymentPage({ wallets = [], categories = [], onConfirmPayment, userId = "user" }) {
+export default function PaymentPage({ wallets = [], categories = [], onConfirmPayment, userId = "user", supabaseClient }) {
   const [showHistory, setShowHistory] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [qr, setQr] = useState(null);
@@ -132,8 +132,44 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
   const storageKey = "myfinance247.qr-history." + userId;
 
   useEffect(() => {
-    try { const saved = JSON.parse(localStorage.getItem(storageKey) || "[]"); if (Array.isArray(saved)) setHistory(saved); } catch {}
-  }, [storageKey]);
+    let active = true;
+    const loadHistory = async () => {
+      let local = [];
+      try { const saved = JSON.parse(localStorage.getItem(storageKey) || "[]"); if (Array.isArray(saved)) local = saved; } catch {}
+      if (!supabaseClient || !userId) { if (active) setHistory(local); return; }
+      try {
+        const { data, error } = await supabaseClient.from("mf_qr_payment_history")
+          .select("id,occurred_at,amount,wallet,category,note,recipient,account,bank_bin")
+          .eq("user_id", userId).order("occurred_at", { ascending: false }).limit(100);
+        if (error) throw error;
+        const remote = (data || []).map(row => ({
+          id: row.id, date: row.occurred_at, amount: Number(row.amount), wallet: row.wallet,
+          category: row.category, note: row.note, recipient: row.recipient, account: row.account, bankBin: row.bank_bin
+        }));
+        const remoteIds = new Set(remote.map(item => item.id));
+        const pendingLocal = local.filter(item => item?.id && !remoteIds.has(item.id)).slice(0, 100);
+        if (pendingLocal.length) {
+          const payload = pendingLocal.map(item => ({
+            id: item.id, user_id: userId, occurred_at: item.date, amount: Number(item.amount),
+            wallet: item.wallet || "", category: item.category || "", note: item.note || "",
+            recipient: item.recipient || "", account: item.account || "", bank_bin: item.bankBin || ""
+          }));
+          const { error: syncError } = await supabaseClient.from("mf_qr_payment_history").upsert(payload, { onConflict: "user_id,id" });
+          if (syncError) console.warn("MyFinance QR history migration:", syncError);
+        }
+        const merged = [...remote, ...pendingLocal].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 100);
+        if (active) {
+          setHistory(merged);
+          try { localStorage.setItem(storageKey, JSON.stringify(merged)); } catch {}
+        }
+      } catch (error) {
+        console.warn("MyFinance QR history cloud load:", error);
+        if (active) setHistory(local);
+      }
+    };
+    loadHistory();
+    return () => { active = false; };
+  }, [storageKey, userId, supabaseClient]);
   useEffect(() => { if (!wallet && wallets.length) setWallet(wallets[0]); }, [wallets, wallet]);
   useEffect(() => { try { localStorage.setItem("myfinance247.qr-bank-app", bankApp); } catch {} }, [bankApp]);
   useEffect(() => {
@@ -372,9 +408,19 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
     const record = { id: globalThis.crypto?.randomUUID?.() || "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); }), date: new Date().toISOString(), amount: -numericAmount, wallet, category, note: note.trim() || "Chuyển khoản QR · " + (qr.name || qr.account), recipient: qr.name, account: qr.account, bankBin: qr.bankBin };
     try {
       await onConfirmPayment(record);
-      const next = [record, ...history].slice(0, 100);
+      const next = [record, ...history.filter(item => item.id !== record.id)].slice(0, 100);
       setHistory(next);
       try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch {}
+      let historySyncWarning = "";
+      if (supabaseClient && userId) {
+        const { error: historyError } = await supabaseClient.from("mf_qr_payment_history").upsert({
+          id: record.id, user_id: userId, occurred_at: record.date, amount: record.amount,
+          wallet: record.wallet || "", category: record.category || "", note: record.note || "",
+          recipient: record.recipient || "", account: record.account || "", bank_bin: record.bankBin || ""
+        }, { onConflict: "user_id,id" });
+        if (historyError) historySyncWarning = historyError.message || "Lỗi đồng bộ Cloud";
+      }
+      if (historySyncWarning) setErrorState("Khoản chi đã được ghi nhận, nhưng lịch sử QR chưa đồng bộ Cloud: " + historySyncWarning);
       setQr(null); setAmount(""); setNote(""); setBankAppOpened(false); setBankReturnPending(false);
     } catch (e) { setError("Chưa lưu được giao dịch: " + (e.message || "Lỗi kết nối")); }
     finally { setBusy(false); }
