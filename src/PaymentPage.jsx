@@ -369,7 +369,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
     }
     if (!window.confirm("Bạn xác nhận đã tự chuyển " + money(numericAmount) + " cho " + (qr.name || qr.account) + " qua ứng dụng ngân hàng? MyFinance sẽ ghi khoản này thành chi tiêu.")) return;
     setBusy(true); setError("");
-    const record = { id: "qr-" + Date.now(), date: new Date().toISOString(), amount: -numericAmount, wallet, category, note: note.trim() || "Chuyển khoản QR · " + (qr.name || qr.account), recipient: qr.name, account: qr.account, bankBin: qr.bankBin };
+    const record = { id: globalThis.crypto?.randomUUID?.() || "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); }), date: new Date().toISOString(), amount: -numericAmount, wallet, category, note: note.trim() || "Chuyển khoản QR · " + (qr.name || qr.account), recipient: qr.name, account: qr.account, bankBin: qr.bankBin };
     try {
       await onConfirmPayment(record);
       const next = [record, ...history].slice(0, 100);
