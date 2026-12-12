@@ -160,7 +160,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
         if(!active)return;
         setQrCodes(hydrated);
         setSelectedId(current=>hydrated.some(item=>item.id===current)?current:(hydrated[0]?.id||""));
-      }catch(error){if(active)setToast("Không đọc được Ví QR trên điện thoại: "+(error.message||"Lỗi bộ nhớ."));}
+      }catch(error){if(active)setToast("Không tải được Ví QR từ Cloud: "+(error.message||"Lỗi bộ nhớ."));}
       finally{if(active)setQrCodeBusy(false);}
     };
     if(userId)loadLocalWallet();
@@ -197,7 +197,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
       await Promise.all(nextCards.map((q,order)=>saveLocalQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order,colorIndex:q.colorIndex})));
       setQrCodes(nextCards);setSelectedId(id);setPendingQrFile(null);setQrCodeName("");
       setToast("Đã lưu ví QR lên Cloud.");
-    }catch(error){setToast("Không lưu được ảnh QR trên điện thoại: "+(error.message||"Bộ nhớ thiết bị không khả dụng."));}
+    }catch(error){setToast("Không tải ảnh QR lên Cloud được: "+(error.message||"Bộ nhớ thiết bị không khả dụng."));}
     finally{setQrCodeBusy(false);}
   };
   const openSelected=()=>{if(selected)setActiveQrCode(selected);};
@@ -207,9 +207,9 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     const trimmed=name.trim();if(!trimmed){setToast("Tên mã QR không được để trống.");return;}
     try{
       const next={...selected,name:trimmed.slice(0,120)};
-      await saveLocalQr(userId,{id:next.id,name:next.name,createdAt:next.createdAt,mimeType:next.mimeType,colorIndex:next.colorIndex});
+      await saveLocalQr(userId,{id:next.id,name:next.name,createdAt:next.createdAt,mimeType:next.mimeType,order:selected.order,colorIndex:next.colorIndex});
       setQrCodes(current=>current.map(q=>q.id===selected.id?next:q));setToast("Đã cập nhật tên ví QR trên Cloud.");
-    }catch(error){setToast("Chưa sửa được tên thẻ: "+(error.message||"Lỗi bộ nhớ."));}
+    }catch(error){setToast("Chưa cập nhật được tên ví QR: "+(error.message||"Lỗi bộ nhớ."));}
   };
   const remove=()=>{if(selected)setPendingDeleteQr(selected);};
   const confirmRemove=async()=>{
@@ -244,7 +244,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
       {pendingQrFile&&<div className="qr-name-label"><small>ẢNH ĐÃ CHỌN: {pendingQrFile.name}</small><label>Tên ví QR<input autoFocus value={qrCodeName} onChange={e=>setQrCodeName(e.target.value)} placeholder="Ví dụ: VietinBank · Tài khoản cá nhân"/></label><button type="button" className="primary-btn full" disabled={qrCodeBusy||!qrCodeName.trim()} onClick={savePendingQr}>{qrCodeBusy?"Đang lưu...":"Xác nhận và lưu ví QR"}</button><button type="button" className="text-btn" disabled={qrCodeBusy} onClick={()=>{setPendingQrFile(null);setQrCodeName("");}}>Hủy ảnh đã chọn</button></div>}
     </div>
     <p className="qr-wallet-storage-note">Ảnh QR được lưu riêng theo tài khoản trên Cloud. Bạn có thể sử dụng lại khi đăng nhập trên thiết bị khác.</p>
-    {pendingDeleteQr&&<div className="modal-backdrop" onClick={()=>!qrCodeBusy&&setPendingDeleteQr(null)}><section className="modal-sheet wallet-delete-confirm" role="dialog" aria-modal="true" aria-labelledby="qr-delete-title" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">QUẢN LÝ VÍ QR</span><h2 id="qr-delete-title">Xóa thẻ QR?</h2></div><button className="icon-btn" type="button" disabled={qrCodeBusy} onClick={()=>setPendingDeleteQr(null)} aria-label="Đóng"><X/></button></div><p>Bạn có chắc muốn xóa thẻ QR <b>{pendingDeleteQr.name}</b> khỏi điện thoại này không?</p><p className="muted">Ảnh QR sẽ bị xóa khỏi bộ nhớ ứng dụng trên thiết bị này. Các ví ngân hàng và lịch sử giao dịch không bị ảnh hưởng.</p><div className="category-actions"><button type="button" className="text-btn" disabled={qrCodeBusy} onClick={()=>setPendingDeleteQr(null)}>Hủy</button><button type="button" className="primary-btn danger-btn" disabled={qrCodeBusy} onClick={confirmRemove}>{qrCodeBusy?"Đang xóa...":"Xác nhận xóa"}</button></div></section></div>}
+    {pendingDeleteQr&&<div className="modal-backdrop" onClick={()=>!qrCodeBusy&&setPendingDeleteQr(null)}><section className="modal-sheet wallet-delete-confirm" role="dialog" aria-modal="true" aria-labelledby="qr-delete-title" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">QUẢN LÝ VÍ QR</span><h2 id="qr-delete-title">Xóa thẻ QR?</h2></div><button className="icon-btn" type="button" disabled={qrCodeBusy} onClick={()=>setPendingDeleteQr(null)} aria-label="Đóng"><X/></button></div><p>Bạn có chắc muốn xóa thẻ QR <b>{pendingDeleteQr.name}</b> khỏi Cloud không?</p><p className="muted">Ảnh QR sẽ bị xóa khỏi Cloud trên tài khoản của bạn. Các ví ngân hàng và lịch sử giao dịch không bị ảnh hưởng.</p><div className="category-actions"><button type="button" className="text-btn" disabled={qrCodeBusy} onClick={()=>setPendingDeleteQr(null)}>Hủy</button><button type="button" className="primary-btn danger-btn" disabled={qrCodeBusy} onClick={confirmRemove}>{qrCodeBusy?"Đang xóa...":"Xác nhận xóa"}</button></div></section></div>}
   </div>;
 }
 let BANK_BRANDS = [
@@ -729,7 +729,7 @@ export default function App() {
     const catByOriginal=new Map((cats||[]).filter(c=>c.original_name).map(c=>[c.original_name,c]));
     const payload=rows.map(t=>{
       const c=catByOriginal.get(t.originalCategory)|| (cats||[]).find(x=>x.canonical_name===t.category);
-      return {id:t.id,user_id:userId,account_id:accountByName.get(t.wallet||"Chưa xác định")||null,occurred_at:parseDate(t.date).toISOString(),amount:Number(t.amount)||0,currency:t.currency||"VND",flow_type:String(t.flowType||"").startsWith("loan_")?"transfer":(t.flowType||classify(t)),category_id:c?.id||null,original_category:t.originalCategory||null,canonical_category:t.category||c?.canonical_name||"Chưa phân loại",canonical_group:t.canonicalGroup||c?.group_name||"Cần rà soát",note:t.note||"",excluded_from_reports:classify(t)==="adjustment"?!!t.excludedFromReports:!["income","expense"].includes(classify(t)),transfer_pair_id:t.transferPairId||null,created_at:t.createdAt||new Date().toISOString(),duplicate_flag:t.duplicateFlag||null,review_flag:t.reviewFlag||null,source_name:t.sourceName||null,source_row_number:t.sourceIndex??null,original_data:{...(t.raw||{}),...(String(t.flowType||"").startsWith("loan_")?{flowType:t.flowType}: {})},import_batch_id:batchId};
+      return {id:t.id,user_id:userId,account_id:accountByName.get(t.wallet||"Chưa xác định")||null,occurred_at:parseDate(t.date).toISOString(),amount:Number(t.amount)||0,currency:t.currency||"VND",flow_type:(String(t.flowType||"").startsWith("loan_")||classify(t)==="wallet_transfer")?"transfer":(t.flowType||classify(t)),category_id:c?.id||null,original_category:t.originalCategory||null,canonical_category:t.category||c?.canonical_name||"Chưa phân loại",canonical_group:t.canonicalGroup||c?.group_name||"Cần rà soát",note:t.note||"",excluded_from_reports:classify(t)==="adjustment"?!!t.excludedFromReports:!["income","expense"].includes(classify(t)),transfer_pair_id:t.transferPairId||null,created_at:t.createdAt||new Date().toISOString(),duplicate_flag:t.duplicateFlag||null,review_flag:t.reviewFlag||null,source_name:t.sourceName||null,source_row_number:t.sourceIndex??null,original_data:{...(t.raw||{}),...(String(t.flowType||"").startsWith("loan_")?{flowType:t.flowType}: {})},import_batch_id:batchId};
     });
     for(let i=0;i<payload.length;i+=250){
       const {error}=await supabase.from("mf_transactions").upsert(payload.slice(i,i+250),{onConflict:"id"});
