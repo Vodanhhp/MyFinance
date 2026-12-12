@@ -280,7 +280,7 @@ jobs:
                   <item name="windowSplashScreenBackground">#063b2b</item>
                   <item name="windowSplashScreenAnimatedIcon">@drawable/myfinance_splash_logo</item>
                   <item name="windowSplashScreenIconBackgroundColor">#063b2b</item>
-                  <item name="windowSplashScreenBrandingImage">@drawable/myfinance_splash_branding</item>
+                  <item name="android:windowSplashScreenBrandingImage">@drawable/myfinance_splash_branding</item>
                   <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
               </style>
           </resources>""", encoding="utf-8")
