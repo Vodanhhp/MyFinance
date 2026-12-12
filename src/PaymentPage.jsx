@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
-import { AppLauncher } from "@capacitor/app-launcher";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Camera, ImagePlus, ScanLine, History, Clock3, X, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
 import { BrowserMultiFormatReader } from "@zxing/browser";
@@ -316,14 +315,21 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       deeplink.searchParams.set("ba", qr.account + "@" + recipientBankCode);
       deeplink.searchParams.set("am", String(numericAmount));
       deeplink.searchParams.set("tn", transferContent);
+      // VietQR documents bn as optional; include it only when the QR itself contains a name.
+      if (qr.name) deeplink.searchParams.set("bn", normalizeTransferText(qr.name).slice(0, 70));
+      else deeplink.searchParams.delete("bn");
       deeplink.searchParams.set("url", PAYMENT_RETURN_URL);
+      const paymentUrl = deeplink.toString();
       setBankAppOpened(true);
       setBankReturnPending(false);
       if (Capacitor.isNativePlatform()) {
-        await AppLauncher.openUrl({ url: deeplink.toString() });
+        // Navigate the WebView to the official HTTPS App Link. Capacitor's
+        // BridgeWebViewClient forwards external hosts through Android ACTION_VIEW,
+        // allowing Android's verified-link resolver to process the full query string.
+        window.location.assign(paymentUrl);
       } else {
-        const opened = window.open(deeplink.toString(), "_blank");
-        if (!opened) window.location.assign(deeplink.toString());
+        const opened = window.open(paymentUrl, "_blank");
+        if (!opened) window.location.assign(paymentUrl);
       }
     } catch (e) {
       setBankAppOpened(false);
