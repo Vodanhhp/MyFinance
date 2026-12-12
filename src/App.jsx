@@ -9,6 +9,7 @@ import { supabase, isSupabaseConfigured } from "./lib/supabase";
 import { ensureReminderNotificationPermission, syncReminderNotifications, getReminderOffset, saveReminderOffset, clearReminderNotifications, getReminderNotificationStatus } from "./lib/reminder-notifications";
 
 const money = n => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(Math.abs(Number(n)||0)) + " ₫";
+const cacheKey = userId => `myfinance247.v2.${userId}`;
 const dateLabel = value => {
   if (!value) return "Chưa có ngày";
   const raw = String(value);
