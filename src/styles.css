@@ -924,8 +924,8 @@ html[data-theme="dark"] .wallet-card[role="button"]:hover{background:#1d3025;bor
   left:auto;
   top:auto;
   grid-area:auto;
-  width:calc(100% - min(var(--card-depth),3)*5px);
-  height:calc(142px - min(var(--card-depth),3)*15px);
+  width:calc(100% - var(--card-left-inset));
+  height:calc(142px - var(--card-top-inset));
   min-height:0;
   margin:0;
   padding:10px 14px;
@@ -964,8 +964,8 @@ html[data-theme="dark"] .wallet-card[role="button"]:hover{background:#1d3025;bor
 @media(max-width:520px){
   .qr-wallet-stack{height:142px;min-height:142px;padding:0}
   .qr-wallet-card{
-    width:calc(100% - min(var(--card-depth),3)*5px);
-    height:calc(142px - min(var(--card-depth),3)*15px);
+    width:calc(100% - var(--card-left-inset));
+    height:calc(142px - var(--card-top-inset));
     padding:9px 12px;
     border-radius:14px 0 0 0;
   }
