@@ -343,13 +343,13 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
         {qrCodes.map((q,i)=><div role="button" tabIndex={0} key={q.id} className={"qr-wallet-card"+(selectedId===q.id?" is-selected":"")} data-name={q.name} style={{"--card-index":i,"--card-left-inset":Math.min(qrCodes.length-1-i,3)*6+"px","--card-top-inset":Math.min(qrCodes.length-1-i,3)*42+"px",zIndex:qrCodes.length-i+(selectedId===q.id?1000:0),background:qrCardBackground(q.colorIndex)}} onClick={()=>handleCardClick(q)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();handleCardClick(q);}}}>
           <span className="qr-wallet-card-head"><span className="qr-wallet-chip"/><span className="qr-wallet-card-name" title={q.name}>{q.name}</span><span className="qr-wallet-card-mark"><Wallet size={17}/></span></span>
           <span className="qr-wallet-card-body"><span className="qr-wallet-card-preview"><img src={q.image} alt="" draggable="false"/></span><span className="qr-wallet-card-copy"><small>{selectedId===q.id?"Đang ở trên cùng · Chạm để mở mã QR":"Chạm để đưa thẻ lên trên"}</small></span></span>
-          {selectedId===q.id&&<span className="qr-wallet-card-actions">
-            <button type="button" title="Sửa tên thẻ" aria-label="Sửa tên thẻ" disabled={qrCodeBusy} onClick={e=>{e.stopPropagation();rename();}}><Pencil size={14}/></button>
-            <button type="button" title="Xóa thẻ QR" aria-label="Xóa thẻ QR" disabled={qrCodeBusy} onClick={e=>{e.stopPropagation();remove();}}><Trash2 size={14}/></button>
-          </span>}
+
         </div>)}
       </div>
-
+      {selected&&<div className="qr-wallet-controls"><span className="qr-wallet-sync-label">✓ Đã đồng bộ</span><div className="qr-wallet-card-actions">
+        <button type="button" title="Sửa tên thẻ" aria-label="Sửa tên thẻ" disabled={qrCodeBusy} onClick={rename}><Pencil size={14}/></button>
+        <button type="button" title="Xóa thẻ QR" aria-label="Xóa thẻ QR" disabled={qrCodeBusy} onClick={remove}><Trash2 size={14}/></button>
+      </div></div>}
     </>}
     <div className="qr-wallet-add">
       <div className="qr-wallet-add-heading"><span className="qr-wallet-add-icon"><Plus size={19}/></span><div><b>Thêm thẻ QR mới</b><small>Chọn ảnh QR có sẵn từ điện thoại · tối đa 5 MB</small></div></div>
