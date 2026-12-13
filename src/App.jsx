@@ -183,7 +183,7 @@ const deleteCloudQr = async (userId,id) => {
   const {error:deleteError}=await supabase.from("mf_qr_wallets").delete().eq("id",id).eq("user_id",userId);
   if(deleteError) throw new Error("Không xóa được thông tin thẻ QR ("+(deleteError.code||"DB")+"): "+deleteError.message);
   const {error:removeError}=await supabase.storage.from(QR_WALLET_BUCKET).remove([row.storage_path]);
-  if(removeError) throw new Error("Đã xóa thông tin thẻ nhưng chưa dọn được ảnh trên Cloud: "+removeError.message);
+  return removeError?("Thẻ đã xóa khỏi Ví QR, nhưng ảnh lưu trữ chưa được dọn: "+removeError.message):"";
 };
 const blobToDataUrl = blob => new Promise((resolve,reject) => {
   const reader = new FileReader();
@@ -241,15 +241,22 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
         }
         localRows=await listLocalQr(userId);
         let cloudRows=await listCloudQr(userId);
-        // Chỉ chuyển kho cục bộ lên Cloud khi Cloud chưa có thẻ nào; không ghi đè kho đã đồng bộ.
-        if(cloudRows.length===0&&localRows.length>0){
-          for(let index=0;index<localRows.length;index++){
-            const row=localRows[index];
+        const migrationKey="myfinance247.qr-cloud-migrated.v1."+userId;
+        const migrationComplete=localStorage.getItem(migrationKey)==="1";
+        // Tiếp tục một lần chuyển dữ liệu còn dang dở; chỉ bỏ qua cache cũ sau khi đã xác nhận hoàn tất.
+        if(!migrationComplete&&localRows.length>0){
+          const cloudIds=new Set(cloudRows.map(row=>row.id));
+          const missingLocal=localRows.filter(row=>!cloudIds.has(row.id));
+          for(let index=0;index<missingLocal.length;index++){
+            const row=missingLocal[index];
             if(!row.blob)throw new Error("Thẻ QR \""+row.name+"\" không còn ảnh trong bộ nhớ máy nên chưa thể sao lưu lên Cloud.");
-            await saveCloudQr(userId,{id:row.id,name:row.name,createdAt:row.createdAt,mimeType:row.mimeType,order:index,colorIndex:row.colorIndex??index%QR_CARD_BACKGROUNDS.length},row.blob);
+            await saveCloudQr(userId,{id:row.id,name:row.name,createdAt:row.createdAt,mimeType:row.mimeType,order:Number.isFinite(Number(row.order))?row.order:index,colorIndex:row.colorIndex??index%QR_CARD_BACKGROUNDS.length},row.blob);
           }
           cloudRows=await listCloudQr(userId);
-          if(cloudRows.length!==localRows.length)throw new Error("Số thẻ tải lên Cloud không khớp. Dữ liệu trên máy vẫn được giữ nguyên.");
+          if(cloudRows.length<localRows.length)throw new Error("Số thẻ trên Cloud chưa khớp với dữ liệu trên máy. Bản gốc vẫn được giữ nguyên để thử đồng bộ tiếp.");
+          localStorage.setItem(migrationKey,"1");
+        }else if(!migrationComplete&&cloudRows.length>0){
+          localStorage.setItem(migrationKey,"1");
         }
         // Cloud là nguồn chính; cập nhật bản cache cục bộ từ dữ liệu đã tải và xác minh.
         const hydrated=await Promise.all(cloudRows.map(async(row,index)=>{
@@ -301,7 +308,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
       await Promise.all(nextCards.map(q=>saveLocalQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order:q.order,colorIndex:q.colorIndex},q.id===id?file:null).catch(error=>console.warn("QR local cache:",error))));
       setQrCodes(nextCards);setSelectedId(id);setPendingQrFile(null);setQrCodeName("");
       setToast("Đã lưu và đồng bộ ví QR lên Cloud.");
-    }catch(error){setToast("Không lưu được ảnh QR trên thiết bị: "+(error.message||"Bộ nhớ thiết bị không khả dụng."));}
+    }catch(error){setToast("Không lưu được ảnh QR lên Cloud: "+(error.message||"Lỗi không xác định."));}
     finally{setQrCodeBusy(false);}
   };
   const openSelected=()=>{if(selected)setActiveQrCode(selected);};
@@ -321,10 +328,10 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     if(!pendingDeleteQr)return;
     setQrCodeBusy(true);
     try{
-      await deleteCloudQr(userId,pendingDeleteQr.id);
-      await deleteLocalQr(userId,pendingDeleteQr.id);
+      const cleanupWarning=await deleteCloudQr(userId,pendingDeleteQr.id);
+      await deleteLocalQr(userId,pendingDeleteQr.id).catch(error=>console.warn("QR local cache cleanup:",error));
       setQrCodes(current=>current.filter(q=>q.id!==pendingDeleteQr.id));
-      setToast("Đã xóa thẻ QR trên Cloud và thiết bị này.");
+      setToast(cleanupWarning||"Đã xóa thẻ QR trên Cloud và thiết bị này.");
       setPendingDeleteQr(null);
     }catch(error){setToast("Chưa xóa được thẻ QR: "+(error.message||"Lỗi bộ nhớ."));}
     finally{setQrCodeBusy(false);}
