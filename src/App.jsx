@@ -1,8 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { App as CapacitorApp } from "@capacitor/app";
-import { Network } from "@capacitor/network";
 import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
-import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, BarChart3, Check, ChevronDown, CircleHelp, Cloud, Download, Eye, EyeOff, FileSpreadsheet, Filter, Home, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X, LogOut, LockKeyhole, Mail, LoaderCircle, PiggyBank, Banknote, Landmark, UserRound, Pencil, Wifi, WifiOff } from "lucide-react";
+import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, BarChart3, Check, ChevronDown, CircleHelp, Cloud, Download, Eye, EyeOff, FileSpreadsheet, Filter, Home, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X, LogOut, LockKeyhole, Mail, LoaderCircle, PiggyBank, Banknote, Landmark, UserRound, Pencil } from "lucide-react";
 import { CATEGORY_MAP, TRANSFER_GROUPS, categoryFor } from "./category-map";
 import PaymentPage from "./PaymentPage";
 import AccountSecurity from "./AccountSecurity";
@@ -276,8 +275,28 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     return()=>{active=false;};
   },[userId]);
 
+  const [syncStatus,setSyncStatus]=useState("synced");
+  const [syncError,setSyncError]=useState("");
   const [pendingQrFile,setPendingQrFile]=useState(null);
   const [pendingDeleteQr,setPendingDeleteQr]=useState(null);
+  const syncSelected=async()=>{
+    if(!selected||qrCodeBusy)return;
+    setQrCodeBusy(true);setSyncStatus("syncing");setSyncError("");
+    try{
+      let blob=selected.blob||null;
+      if(!blob){const local=(await listLocalQr(userId)).find(row=>row.id===selected.id);blob=local?.blob||null;}
+      if(!blob)throw new Error("Không tìm thấy ảnh gốc trên thiết bị. Hãy chọn lại ảnh QR.");
+      await saveCloudQr(userId,{id:selected.id,name:selected.name,createdAt:selected.createdAt,mimeType:selected.mimeType,order:selected.order,colorIndex:selected.colorIndex},blob);
+      const verified=await listCloudQr(userId);
+      if(!verified.some(row=>row.id===selected.id))throw new Error("Cloud chưa xác nhận lưu thẻ QR này.");
+      setQrCodes(current=>current.map(q=>q.id===selected.id?{...q,blob}:q));
+      setSyncStatus("synced");setToast("Đã đồng bộ và xác minh thẻ QR trên Cloud.");
+    }catch(error){
+      const message=error.message||"Không rõ nguyên nhân.";
+      setSyncError(message);setSyncStatus(typeof navigator!=="undefined"&&!navigator.onLine?"offline":"error");
+      setToast("Thẻ QR vẫn được giữ trên thiết bị. "+message);
+    }finally{setQrCodeBusy(false);}
+  };
   const upload=async e=>{
     const file=e.target.files?.[0];if(!file)return;
     const allowedMime=["image/jpeg","image/png","image/webp","image/gif"];
@@ -296,19 +315,27 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     if(!pendingQrFile)return;
     const name=qrCodeName.trim();
     if(!name){setToast("Vui lòng nhập tên ví QR.");return;}
-    setQrCodeBusy(true);
+    setQrCodeBusy(true);setSyncStatus("syncing");setSyncError("");
+    const file=pendingQrFile,id=keyId(),item={id,name:name.slice(0,120),createdAt:new Date().toISOString()};
+    const newOrder=0, colorIndex=qrCodes.length%QR_CARD_BACKGROUNDS.length;
     try{
-      const file=pendingQrFile,id=keyId(),item={id,name:name.slice(0,120),createdAt:new Date().toISOString(),mimeType:file.type};
-      const newOrder=0;
-      await saveCloudQr(userId,{...item,order:newOrder,colorIndex:qrCodes.length%QR_CARD_BACKGROUNDS.length},file);
       const image=await blobToDataUrl(file);
-      const newCard={...item,order:newOrder,colorIndex:qrCodes.length%QR_CARD_BACKGROUNDS.length,image,blob:file};
+      const newCard={...item,order:newOrder,colorIndex,mimeType:file.type,image,blob:file};
       const nextCards=[newCard,...qrCodes.map((q,index)=>({...q,order:index+1,colorIndex:Number.isInteger(q.colorIndex)?q.colorIndex:index%QR_CARD_BACKGROUNDS.length}))];
-      await Promise.all(nextCards.map(q=>saveCloudQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order:q.order,colorIndex:q.colorIndex})));
-      await Promise.all(nextCards.map(q=>saveLocalQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order:q.order,colorIndex:q.colorIndex},q.id===id?file:null).catch(error=>console.warn("QR local cache:",error))));
+      await saveLocalQr(userId,{...item,order:newOrder,colorIndex,mimeType:file.type},file);
+      await Promise.all(nextCards.slice(1).map(q=>saveLocalQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order:q.order,colorIndex:q.colorIndex})));
       setQrCodes(nextCards);setSelectedId(id);setPendingQrFile(null);setQrCodeName("");
-      setToast("Đã lưu và đồng bộ ví QR lên Cloud.");
-    }catch(error){setToast("Không lưu được ảnh QR lên Cloud: "+(error.message||"Lỗi không xác định."));}
+      try{
+        await saveCloudQr(userId,{...item,order:newOrder,colorIndex,mimeType:file.type},file);
+        await Promise.all(nextCards.slice(1).map(q=>saveCloudQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order:q.order,colorIndex:q.colorIndex})));
+        const verified=await listCloudQr(userId);
+        if(!verified.some(q=>q.id===id))throw new Error("Cloud chưa xác nhận lưu thẻ QR mới.");
+        setSyncStatus("synced");setToast("Đã lưu và đồng bộ ví QR lên Cloud.");
+      }catch(syncError){
+        setSyncError(syncError.message||"Lỗi kết nối Cloud.");setSyncStatus(typeof navigator!=="undefined"&&!navigator.onLine?"offline":"error");
+        setToast("Đã lưu thẻ QR trên thiết bị nhưng chưa đồng bộ Cloud. Chạm nút đồng bộ trên thẻ để thử lại.");
+      }
+    }catch(error){setSyncStatus("error");setSyncError(error.message||"Không lưu được ảnh QR.");setToast("Không lưu được thẻ QR trên thiết bị: "+(error.message||"Lỗi không xác định."));}
     finally{setQrCodeBusy(false);}
   };
   const openSelected=()=>{if(selected)setActiveQrCode(selected);};
@@ -346,7 +373,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
 
         </div>)}
       </div>
-      {selected&&<div className="qr-wallet-controls"><span className="qr-wallet-sync-label">✓ Đã đồng bộ</span><div className="qr-wallet-card-actions">
+      {selected&&<div className="qr-wallet-controls"><button type="button" className={`qr-wallet-sync-label is-${syncStatus}`} disabled={qrCodeBusy||syncStatus==="synced"} onClick={syncSelected} title={syncError||"Chạm để đồng bộ lại thẻ QR lên Cloud"}>{syncStatus==="syncing"?<><LoaderCircle size={15} className="spin"/> Đang đồng bộ...</>:syncStatus==="synced"?<>✓ Đã đồng bộ</>:syncStatus==="offline"?<>↻ Mất kết nối · Chạm để thử lại</>:<>↻ Lỗi đồng bộ · Chạm để thử lại</>}</button><div className="qr-wallet-card-actions">
         <button type="button" title="Sửa tên thẻ" aria-label="Sửa tên thẻ" disabled={qrCodeBusy} onClick={rename}><Pencil size={14}/></button>
         <button type="button" title="Xóa thẻ QR" aria-label="Xóa thẻ QR" disabled={qrCodeBusy} onClick={remove}><Trash2 size={14}/></button>
       </div></div>}
@@ -595,27 +622,10 @@ export default function App() {
   const [showTotalBalance,setShowTotalBalance] = useState(false);
   const [cloudBusy,setCloudBusy] = useState(false);
   const [cloudMessage,setCloudMessage] = useState("");
-  const [isOnline,setIsOnline] = useState(()=>typeof navigator==="undefined"?true:navigator.onLine);
   const [tab,setTab] = useState("home");
   const [theme,setTheme] = useState(()=>{try{return localStorage.getItem("myfinance.theme.v1")==="light"?"light":"dark";}catch{return "dark";}});
   const [bankBrands,setBankBrands] = useState(BANK_BRANDS);
   useEffect(()=>{document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;try{localStorage.setItem("myfinance.theme.v1",theme);}catch{}},[theme]);
-  useEffect(()=>{
-    let mounted=true;
-    const updateBrowserStatus=()=>setIsOnline(!!navigator.onLine);
-    const updateNativeStatus=status=>{if(mounted&&typeof status?.connected==="boolean")setIsOnline(status.connected);};
-    window.addEventListener("online",updateBrowserStatus);
-    window.addEventListener("offline",updateBrowserStatus);
-    updateBrowserStatus();
-    Network.getStatus().then(updateNativeStatus).catch(()=>{});
-    const listener=Network.addListener("networkStatusChange",updateNativeStatus);
-    return()=>{
-      mounted=false;
-      window.removeEventListener("online",updateBrowserStatus);
-      window.removeEventListener("offline",updateBrowserStatus);
-      listener.then(handle=>handle.remove()).catch(()=>{});
-    };
-  },[]);
   const [showAccountPanel,setShowAccountPanel] = useState(false);
   const [showCategoryPanel,setShowCategoryPanel] = useState(false);
   const [showFirstLoginGuide,setShowFirstLoginGuide] = useState(false);
@@ -1003,8 +1013,7 @@ export default function App() {
   if(!cloudReady)return <div className="auth-shell"><div className="sync-strip"><LoaderCircle className="spin" size={16}/> Đang tải dữ liệu riêng của bạn...</div></div>;
 
   return <div className="app-shell">
-    <header className="topbar"><div className="brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div><div className={`topbar-sync network-status ${isOnline?"is-online":"is-offline"}`} role="status" aria-live="polite" title={isOnline?"Thiết bị đang có kết nối mạng":"Thiết bị đang mất kết nối mạng"}>{isOnline?<><Wifi size={15}/><span>Có mạng</span></>:<><WifiOff size={15}/><span>Mất kết nối</span></>}</div></header>
-    <div className={`network-floating-status ${isOnline?"is-online":"is-offline"}`} role="status" aria-live="polite">{isOnline?<><Wifi size={16}/><span>Đang có kết nối mạng</span></>:<><WifiOff size={16}/><span>Mất kết nối Internet</span></>}</div>
+    <header className="topbar"><div className="brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div></header>
     <AppRenderBoundary key={tab}><main className="content">
       {cloudMessage&&<div className="notice-card"><Cloud size={20}/><div><b>Chưa kết nối được dữ liệu đám mây</b><p>{cloudMessage}</p></div></div>}
       {cloudBusy&&<div className="sync-strip"><LoaderCircle className="spin" size={15}/> Đang đồng bộ dữ liệu...</div>}
