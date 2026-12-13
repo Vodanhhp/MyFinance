@@ -1011,30 +1011,6 @@ html[data-theme="dark"] .report-exclusion-toggle{background:#1d2a23;border-color
 }
 
 
-/* Persistent network state: remains visible while the Settings and QR panels scroll. */
-.network-floating-status{
-  position:fixed;
-  z-index:2600;
-  left:50%;
-  bottom:calc(82px + env(safe-area-inset-bottom));
-  transform:translateX(-50%);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  width:max-content;
-  max-width:calc(100% - 28px);
-  padding:10px 15px;
-  border:1px solid;
-  border-radius:999px;
-  box-shadow:0 5px 18px #0003;
-  font-size:12px;
-  line-height:1.2;
-  font-weight:800;
-  pointer-events:none;
-}
-.network-floating-status.is-online{color:#087f4e;background:#eaf8ef;border-color:#bfe8ce}
-.network-floating-status.is-offline{color:#c92f42;background:#fff0f1;border-color:#f2c2c8}
 .qr-wallet-controls{
   display:flex;
   align-items:center;
@@ -1048,14 +1024,15 @@ html[data-theme="dark"] .report-exclusion-toggle{background:#1d2a23;border-color
   background:var(--panel,#fff);
 }
 .qr-wallet-sync-label{
-  min-width:0;
-  color:#16804a;
-  font-size:12px;
-  font-weight:800;
-  line-height:1.35;
-  white-space:normal;
-  overflow-wrap:anywhere;
+  min-width:0;max-width:calc(100% - 94px);display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 12px;border:1px solid #bfe8ce;border-radius:999px;background:#eaf8ef;color:#087f4e;
+  font-size:12px;font-weight:800;line-height:1.25;white-space:normal;overflow-wrap:anywhere;cursor:pointer;
 }
+.qr-wallet-sync-label:disabled{cursor:default;opacity:1}
+.qr-wallet-sync-label.is-syncing{background:#fff2c9;border-color:#f3d36e;color:#946000}
+.qr-wallet-sync-label.is-offline,.qr-wallet-sync-label.is-error{background:#fff0f1;border-color:#f2c2c8;color:#c92f42}
+.qr-wallet-sync-label.is-synced{background:#eaf8ef;border-color:#bfe8ce;color:#087f4e}
+
 .qr-wallet-card-actions{
   position:static!important;
   right:auto!important;
@@ -1074,6 +1051,3 @@ html[data-theme="dark"] .report-exclusion-toggle{background:#1d2a23;border-color
   border-radius:10px;
 }
 .qr-wallet-card.is-selected .qr-wallet-card-copy{padding-right:0!important}
-@media(min-width:700px){
-  .network-floating-status{bottom:25px}
-}
