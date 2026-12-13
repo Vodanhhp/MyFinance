@@ -197,7 +197,6 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
   const stackRef=useRef(null);
   useEffect(()=>{if(!qrCodes.some(q=>q.id===selectedId))setSelectedId(qrCodes[0]?.id||"");},[qrCodes,selectedId]);
   const selected=qrCodes.find(q=>q.id===selectedId)||null;
-  useEffect(()=>{setSyncStatus(selected?.syncStatus||"synced");setSyncError(selected?.syncError||"");},[selectedId]);
   const handleCardClick=q=>{
     // Thẻ phía sau: đưa lên trên. Thẻ đang ở trên cùng: mở mã QR.
     if(selectedId===q.id){setActiveQrCode(q);return;}
@@ -278,6 +277,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
 
   const [syncStatus,setSyncStatus]=useState("synced");
   const [syncError,setSyncError]=useState("");
+  useEffect(()=>{setSyncStatus(selected?.syncStatus||"synced");setSyncError(selected?.syncError||"");},[selectedId]);
   const [pendingQrFile,setPendingQrFile]=useState(null);
   const [pendingDeleteQr,setPendingDeleteQr]=useState(null);
   const syncSelected=async()=>{
