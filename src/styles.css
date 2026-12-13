@@ -992,3 +992,20 @@ html[data-theme="dark"] .wallet-card[role="button"]:hover{background:#1d3025;bor
 html[data-theme="dark"] .transaction-kind-switch button.active.transfer,html[data-theme="dark"] .transaction-kind-switch button.active.adjustment{background:#26372d}
 html[data-theme="dark"] .report-exclusion-toggle{background:#1d2a23;border-color:#34483b;color:#d4e1d8}
 @media(max-width:390px){.transaction-kind-switch button{font-size:9px;padding:9px 1px}}
+
+
+/* Keep the app header above floating wallet/card controls while scrolling. */
+.topbar{position:sticky;top:0;z-index:2000!important;gap:8px}
+.brand{flex:1 1 auto;min-width:0}
+.brand>div:last-child{min-width:0}
+.brand b{white-space:nowrap}
+.topbar-sync.network-status{flex:0 0 auto;min-width:0;justify-content:center;padding:8px 11px;font-size:11px;line-height:1;box-shadow:0 2px 7px rgba(0,0,0,.07)}
+.topbar-sync.network-status.is-online{color:#087f4e!important;background:#eaf8ef!important;border:1px solid #bfe8ce!important}
+.topbar-sync.network-status.is-offline{color:#c92f42!important;background:#fff0f1!important;border:1px solid #f2c2c8!important}
+@media(max-width:380px){
+ .topbar{padding-left:13px;padding-right:13px;gap:6px}
+ .brand{gap:8px}
+ .brand-mark{width:37px;height:37px;flex:0 0 37px}
+ .brand b{font-size:15px}
+ .topbar-sync.network-status{padding:7px 8px;font-size:10px}
+}
