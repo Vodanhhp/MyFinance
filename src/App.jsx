@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { App as CapacitorApp } from "@capacitor/app";
+import { Network } from "@capacitor/network";
 import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
 import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, BarChart3, Check, ChevronDown, CircleHelp, Cloud, Download, Eye, EyeOff, FileSpreadsheet, Filter, Home, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X, LogOut, LockKeyhole, Mail, LoaderCircle, PiggyBank, Banknote, Landmark, UserRound, Pencil, Wifi, WifiOff } from "lucide-react";
 import { CATEGORY_MAP, TRANSFER_GROUPS, categoryFor } from "./category-map";
@@ -600,13 +601,19 @@ export default function App() {
   const [bankBrands,setBankBrands] = useState(BANK_BRANDS);
   useEffect(()=>{document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;try{localStorage.setItem("myfinance.theme.v1",theme);}catch{}},[theme]);
   useEffect(()=>{
-    const updateNetworkStatus=()=>setIsOnline(!!navigator.onLine);
-    window.addEventListener("online",updateNetworkStatus);
-    window.addEventListener("offline",updateNetworkStatus);
-    updateNetworkStatus();
+    let mounted=true;
+    const updateBrowserStatus=()=>setIsOnline(!!navigator.onLine);
+    const updateNativeStatus=status=>{if(mounted&&typeof status?.connected==="boolean")setIsOnline(status.connected);};
+    window.addEventListener("online",updateBrowserStatus);
+    window.addEventListener("offline",updateBrowserStatus);
+    updateBrowserStatus();
+    Network.getStatus().then(updateNativeStatus).catch(()=>{});
+    const listener=Network.addListener("networkStatusChange",updateNativeStatus);
     return()=>{
-      window.removeEventListener("online",updateNetworkStatus);
-      window.removeEventListener("offline",updateNetworkStatus);
+      mounted=false;
+      window.removeEventListener("online",updateBrowserStatus);
+      window.removeEventListener("offline",updateBrowserStatus);
+      listener.then(handle=>handle.remove()).catch(()=>{});
     };
   },[]);
   const [showAccountPanel,setShowAccountPanel] = useState(false);
@@ -997,6 +1004,7 @@ export default function App() {
 
   return <div className="app-shell">
     <header className="topbar"><div className="brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div><div className={`topbar-sync network-status ${isOnline?"is-online":"is-offline"}`} role="status" aria-live="polite" title={isOnline?"Thiết bị đang có kết nối mạng":"Thiết bị đang mất kết nối mạng"}>{isOnline?<><Wifi size={15}/><span>Có mạng</span></>:<><WifiOff size={15}/><span>Mất kết nối</span></>}</div></header>
+    <div className={`network-floating-status ${isOnline?"is-online":"is-offline"}`} role="status" aria-live="polite">{isOnline?<><Wifi size={16}/><span>Đang có kết nối mạng</span></>:<><WifiOff size={16}/><span>Mất kết nối Internet</span></>}</div>
     <AppRenderBoundary key={tab}><main className="content">
       {cloudMessage&&<div className="notice-card"><Cloud size={20}/><div><b>Chưa kết nối được dữ liệu đám mây</b><p>{cloudMessage}</p></div></div>}
       {cloudBusy&&<div className="sync-strip"><LoaderCircle className="spin" size={15}/> Đang đồng bộ dữ liệu...</div>}
