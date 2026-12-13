@@ -410,3 +410,15 @@ Cập nhật lần cuối: 09/12/2026
 - Không thay đổi schema Supabase, policies, ví tiền, giao dịch, số dư hoặc các dữ liệu tài chính khác. Không xóa object QR cũ.
 - Mã nguồn: `e243946b6467c98b3768cdfb3754a8a67338b72c`, `9144dc2d3342e96fc690f37f26ab8e8f29f931e5`, `c4fec9cfacd3ef53d52b4af58e23e571ed708066`, `6b265589f91da16af1737a497b1b3efb089cf770`, `957d696d0263528f664b1ca94846141857d7e85d`, `f81d264793684189272baddaf163b0c9499d0f27`.
 - Chưa kết luận build hoặc kiểm thử Android thành công. Cần chạy build APK, kiểm tra artifact và thử thực tế trên Oppo Reno5 trước khi xác nhận hoàn tất.
+
+
+## Nút đồng bộ dữ liệu toàn ứng dụng trên thanh đầu – 13/12/2026
+
+- Làm rõ yêu cầu: nút “Đã đồng bộ” trên cùng là điều khiển đồng bộ toàn bộ dữ liệu MyFinance, không phải nhãn thông báo và không liên quan riêng tới thẻ QR.
+- Thêm nút thao tác ở thanh đầu ứng dụng. Chạm nút sẽ tải lại từ Supabase các bảng dữ liệu ứng dụng đang dùng: ví/tài khoản, giao dịch, danh mục và lịch hẹn; sau khi đọc thành công mới báo “Đã đồng bộ”.
+- Trạng thái đồng bộ đang chạy dùng spinner quay và màu vàng chanh hơi cam; hoàn tất dùng xanh lá; mất mạng hoặc lỗi truy vấn dùng đỏ “Lỗi kết nối”. Có thể chạm lại để thử đồng bộ.
+- Khi mất mạng, trạng thái chuyển đỏ; không báo xanh chỉ vì ứng dụng đang mở hoặc thiết bị có kết nối mạng.
+- Gỡ thao tác đồng bộ khỏi thẻ QR. Hai nút sửa/xóa QR vẫn ở bên trong thẻ; luồng lưu QR riêng hiện có không bị gắn với nút đồng bộ toàn ứng dụng.
+- Không thay đổi schema Supabase, policies, số dư, giao dịch hoặc dữ liệu tài chính. Nút thủ công đọc lại dữ liệu từ Cloud, không xóa hoặc ghi đè dữ liệu Cloud.
+- Commit mã nguồn: `ab789971d9a07003326c168ee37c7e25a98c84c3`, `6c18bb4cf634f73f2cc588eb0f8740f043ae9c7c`, `c99d7bd2f11e0b2a9b5fc861253c79638eabaccf`.
+- Cần build APK và kiểm tra thao tác đồng bộ thực tế trên Android trước khi xác nhận hoàn tất.
