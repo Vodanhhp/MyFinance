@@ -388,3 +388,14 @@ Cập nhật lần cuối: 09/12/2026
 - Không thay đổi QR data, logic Supabase, ví tiền, số dư, giao dịch hay dữ liệu tài chính.
 - Commit: `a73fe7d798f25d803b2af472b1a2f029e70b6d19` (logic trạng thái mạng), `9e3a4c1d44d8a7a36bf16975b73c78082f10cf2e` (giao diện header và lớp nổi).
 - Build web commit `9e3a4c1d44d8a7a36bf16975b73c78082f10cf2e` đã thành công; deploy GitHub Pages đang được kiểm tra. Build APK mới run `49104314597` đang chờ/chạy; workflow đã được khôi phục về manual-only sau khi kích hoạt build một lần. Cần kiểm tra trạng thái mạng thật trên Android (tắt/bật Wi-Fi hoặc dữ liệu di động) để xác nhận sự kiện WebView trên thiết bị.
+
+
+## Sửa trạng thái mạng và bố cục nút Ví QR – 13/12/2026
+
+- Phản hồi lỗi thực tế từ người dùng: trạng thái mất mạng chưa được thông báo khi cuộn trong Cài đặt; nút sửa/xóa thẻ QR vẫn che nội dung đồng bộ.
+- Thay cách theo dõi mạng trên Android bằng Capacitor Network (`@capacitor/network`), đồng thời giữ sự kiện `online/offline` của trình duyệt làm dự phòng.
+- Bổ sung trạng thái mạng cố định ở mép dưới màn hình, luôn nhìn thấy khi cuộn trang Cài đặt hoặc Ví QR; trạng thái đổi trực tiếp giữa “Đang có kết nối mạng” và “Mất kết nối Internet”.
+- Di chuyển hai nút sửa/xóa ra khỏi bề mặt thẻ QR, đặt thành một hàng công cụ riêng bên dưới bộ thẻ, cạnh nhãn “Đã đồng bộ”; không còn dùng vị trí tuyệt đối đè lên nội dung thẻ.
+- Không thay đổi dữ liệu QR, quy trình đồng bộ Supabase, dữ liệu tài chính hoặc cấu trúc Database.
+- Commit mã nguồn: `2cc769acb9ae20e35bd578f0cfa48c4bf1649445` (trạng thái mạng); `c117e9bbbc275e7b8731b5a9aec16385e8927a1d` (phụ thuộc Network); `b00cdeef2a9bafc5042f00f6be390db3e344d88d` (nút QR); `1a3a0a61a0f29ac784a4218ab30fe2bdc8c69d6e` (CSS).
+- Cần build và kiểm thử APK trên Android thực tế; chưa tuyên bố xác minh phần cứng trước khi kiểm tra trên điện thoại.
