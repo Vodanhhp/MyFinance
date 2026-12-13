@@ -292,13 +292,15 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     setQrCodeBusy(true);
     try{
       const file=pendingQrFile,id=keyId(),item={id,name:name.slice(0,120),createdAt:new Date().toISOString(),mimeType:file.type};
-      await saveLocalQr(userId,item,file);
+      const newOrder=0;
+      await saveCloudQr(userId,{...item,order:newOrder,colorIndex:qrCodes.length%QR_CARD_BACKGROUNDS.length},file);
       const image=await blobToDataUrl(file);
-      const newCard={...item,colorIndex:qrCodes.length%QR_CARD_BACKGROUNDS.length,image,blob:file};
-      const nextCards=[newCard,...qrCodes.map((q,index)=>({...q,colorIndex:Number.isInteger(q.colorIndex)?q.colorIndex:index%QR_CARD_BACKGROUNDS.length}))];
-      await Promise.all(nextCards.map((q,order)=>saveLocalQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order,colorIndex:q.colorIndex})));
+      const newCard={...item,order:newOrder,colorIndex:qrCodes.length%QR_CARD_BACKGROUNDS.length,image,blob:file};
+      const nextCards=[newCard,...qrCodes.map((q,index)=>({...q,order:index+1,colorIndex:Number.isInteger(q.colorIndex)?q.colorIndex:index%QR_CARD_BACKGROUNDS.length}))];
+      await Promise.all(nextCards.map(q=>saveCloudQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order:q.order,colorIndex:q.colorIndex})));
+      await Promise.all(nextCards.map(q=>saveLocalQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order:q.order,colorIndex:q.colorIndex},q.id===id?file:null).catch(error=>console.warn("QR local cache:",error))));
       setQrCodes(nextCards);setSelectedId(id);setPendingQrFile(null);setQrCodeName("");
-      setToast("Đã lưu ví QR trên thiết bị này.");
+      setToast("Đã lưu và đồng bộ ví QR lên Cloud.");
     }catch(error){setToast("Không lưu được ảnh QR trên thiết bị: "+(error.message||"Bộ nhớ thiết bị không khả dụng."));}
     finally{setQrCodeBusy(false);}
   };
@@ -309,8 +311,9 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     const trimmed=name.trim();if(!trimmed){setToast("Tên mã QR không được để trống.");return;}
     try{
       const next={...selected,name:trimmed.slice(0,120)};
+      await saveCloudQr(userId,{id:next.id,name:next.name,createdAt:next.createdAt,mimeType:next.mimeType,order:selected.order,colorIndex:next.colorIndex});
       await saveLocalQr(userId,{id:next.id,name:next.name,createdAt:next.createdAt,mimeType:next.mimeType,order:selected.order,colorIndex:next.colorIndex});
-      setQrCodes(current=>current.map(q=>q.id===selected.id?next:q));setToast("Đã cập nhật tên ví QR trên thiết bị này.");
+      setQrCodes(current=>current.map(q=>q.id===selected.id?next:q));setToast("Đã cập nhật tên thẻ QR trên Cloud.");
     }catch(error){setToast("Chưa cập nhật được tên ví QR: "+(error.message||"Lỗi bộ nhớ."));}
   };
   const remove=()=>{if(selected)setPendingDeleteQr(selected);};
@@ -318,15 +321,16 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     if(!pendingDeleteQr)return;
     setQrCodeBusy(true);
     try{
+      await deleteCloudQr(userId,pendingDeleteQr.id);
       await deleteLocalQr(userId,pendingDeleteQr.id);
       setQrCodes(current=>current.filter(q=>q.id!==pendingDeleteQr.id));
-      setToast("Đã xóa ví QR khỏi thiết bị này.");
+      setToast("Đã xóa thẻ QR trên Cloud và thiết bị này.");
       setPendingDeleteQr(null);
     }catch(error){setToast("Chưa xóa được thẻ QR: "+(error.message||"Lỗi bộ nhớ."));}
     finally{setQrCodeBusy(false);}
   };
   return <div className="qr-wallet-view">
-    <div className="qr-wallet-intro"><div className="qr-wallet-emblem"><Wallet size={25}/></div><div><b>Chiếc ví QR của bạn</b><p>Lưu ảnh QR ngay trên thiết bị này. Không tải ảnh lên Cloud.</p></div></div>
+    <div className="qr-wallet-intro"><div className="qr-wallet-emblem"><Wallet size={25}/></div><div><b>Chiếc ví QR của bạn</b><p>Lưu ảnh QR an toàn trên Cloud. Dùng được trên các thiết bị đăng nhập cùng tài khoản.</p></div></div>
     {qrCodes.length===0?<div className="qr-wallet-empty"><div className="qr-wallet-empty-icon"><Wallet size={30}/></div><b>{qrCodeBusy?"Đang tải Ví QR...":"Ví QR đang trống"}</b><span>{qrCodeBusy?"Đang đọc các ảnh QR đã lưu trên thiết bị.":"Thêm ảnh QR ngân hàng để bắt đầu xếp thẻ vào ví."}</span></div>:<>
       <div className="qr-wallet-stack" ref={stackRef} style={{"--card-count":qrCodes.length}} aria-label="Các thẻ trong Ví QR" tabIndex={0}>
         {qrCodes.map((q,i)=><div role="button" tabIndex={0} key={q.id} className={"qr-wallet-card"+(selectedId===q.id?" is-selected":"")} data-name={q.name} style={{"--card-index":i,"--card-left-inset":Math.min(qrCodes.length-1-i,3)*6+"px","--card-top-inset":Math.min(qrCodes.length-1-i,3)*42+"px",zIndex:qrCodes.length-i+(selectedId===q.id?1000:0),background:qrCardBackground(q.colorIndex)}} onClick={()=>handleCardClick(q)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();handleCardClick(q);}}}>
@@ -345,7 +349,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
       <label className="primary-btn qr-upload-btn"><Plus size={17}/> {qrCodeBusy?"Đang xử lý ảnh...":pendingQrFile?"Chọn ảnh khác":"Chọn ảnh QR có sẵn"}<input className="qr-wallet-file-input" type="file" accept="image/*,.heic,.heif,.avif" disabled={qrCodeBusy} onChange={upload} aria-label="Chọn ảnh QR từ thiết bị"/></label>
       {pendingQrFile&&<div className="qr-name-label"><small>ẢNH ĐÃ CHỌN: {pendingQrFile.name}</small><label>Tên ví QR<input autoFocus value={qrCodeName} onChange={e=>setQrCodeName(e.target.value)} placeholder="Ví dụ: VietinBank · Tài khoản cá nhân"/></label><button type="button" className="primary-btn full" disabled={qrCodeBusy||!qrCodeName.trim()} onClick={savePendingQr}>{qrCodeBusy?"Đang lưu...":"Xác nhận và lưu ví QR"}</button><button type="button" className="text-btn" disabled={qrCodeBusy} onClick={()=>{setPendingQrFile(null);setQrCodeName("");}}>Hủy ảnh đã chọn</button></div>}
     </div>
-    <p className="qr-wallet-storage-note">Ảnh QR chỉ lưu trong bộ nhớ ứng dụng trên thiết bị này; không tự đồng bộ sang thiết bị khác.</p>
+    <p className="qr-wallet-storage-note">Ảnh QR được đồng bộ riêng theo tài khoản trên Cloud; thiết bị này giữ thêm bản cache để tải nhanh.</p>
     {pendingDeleteQr&&<div className="modal-backdrop" onClick={()=>!qrCodeBusy&&setPendingDeleteQr(null)}><section className="modal-sheet wallet-delete-confirm" role="dialog" aria-modal="true" aria-labelledby="qr-delete-title" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">QUẢN LÝ VÍ QR</span><h2 id="qr-delete-title">Xóa thẻ QR?</h2></div><button className="icon-btn" type="button" disabled={qrCodeBusy} onClick={()=>setPendingDeleteQr(null)} aria-label="Đóng"><X/></button></div><p>Bạn có chắc muốn xóa thẻ QR <b>{pendingDeleteQr.name}</b> khỏi thiết bị này không?</p><p className="muted">Ảnh QR sẽ bị xóa khỏi bộ nhớ ứng dụng trên thiết bị này. Các ví ngân hàng và lịch sử giao dịch không bị ảnh hưởng.</p><div className="category-actions"><button type="button" className="text-btn" disabled={qrCodeBusy} onClick={()=>setPendingDeleteQr(null)}>Hủy</button><button type="button" className="primary-btn danger-btn" disabled={qrCodeBusy} onClick={confirmRemove}>{qrCodeBusy?"Đang xóa...":"Xác nhận xóa"}</button></div></section></div>}
   </div>;
 }
