@@ -275,31 +275,8 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     return()=>{active=false;};
   },[userId]);
 
-  const [syncStatus,setSyncStatus]=useState("synced");
-  const [syncError,setSyncError]=useState("");
-  useEffect(()=>{setSyncStatus(selected?.syncStatus||"synced");setSyncError(selected?.syncError||"");},[selectedId]);
   const [pendingQrFile,setPendingQrFile]=useState(null);
   const [pendingDeleteQr,setPendingDeleteQr]=useState(null);
-  const syncSelected=async()=>{
-    if(!selected||qrCodeBusy)return;
-    setQrCodeBusy(true);setSyncStatus("syncing");setSyncError("");
-    try{
-      let blob=selected.blob||null;
-      if(!blob){const local=(await listLocalQr(userId)).find(row=>row.id===selected.id);blob=local?.blob||null;}
-      if(!blob)throw new Error("Không tìm thấy ảnh gốc trên thiết bị. Hãy chọn lại ảnh QR.");
-      await saveCloudQr(userId,{id:selected.id,name:selected.name,createdAt:selected.createdAt,mimeType:selected.mimeType,order:selected.order,colorIndex:selected.colorIndex},blob);
-      const verified=await listCloudQr(userId);
-      if(!verified.some(row=>row.id===selected.id))throw new Error("Cloud chưa xác nhận lưu thẻ QR này.");
-      setQrCodes(current=>current.map(q=>q.id===selected.id?{...q,blob,syncStatus:"synced",syncError:""}:q));
-      setSyncStatus("synced");setToast("Đã đồng bộ và xác minh thẻ QR trên Cloud.");
-    }catch(error){
-      const message=error.message||"Không rõ nguyên nhân.";
-      const failedStatus=typeof navigator!=="undefined"&&!navigator.onLine?"offline":"error";
-      setQrCodes(current=>current.map(q=>q.id===selected.id?{...q,syncStatus:failedStatus,syncError:message}:q));
-      setSyncError(message);setSyncStatus(failedStatus);
-      setToast("Thẻ QR vẫn được giữ trên thiết bị. "+message);
-    }finally{setQrCodeBusy(false);}
-  };
   const upload=async e=>{
     const file=e.target.files?.[0];if(!file)return;
     const allowedMime=["image/jpeg","image/png","image/webp","image/gif"];
@@ -318,12 +295,12 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     if(!pendingQrFile)return;
     const name=qrCodeName.trim();
     if(!name){setToast("Vui lòng nhập tên ví QR.");return;}
-    setQrCodeBusy(true);setSyncStatus("syncing");setSyncError("");
+    setQrCodeBusy(true);
     const file=pendingQrFile,id=keyId(),item={id,name:name.slice(0,120),createdAt:new Date().toISOString()};
     const newOrder=0, colorIndex=qrCodes.length%QR_CARD_BACKGROUNDS.length;
     try{
       const image=await blobToDataUrl(file);
-      const newCard={...item,order:newOrder,colorIndex,mimeType:file.type,image,blob:file,syncStatus:"syncing"};
+      const newCard={...item,order:newOrder,colorIndex,mimeType:file.type,image,blob:file};
       const nextCards=[newCard,...qrCodes.map((q,index)=>({...q,order:index+1,colorIndex:Number.isInteger(q.colorIndex)?q.colorIndex:index%QR_CARD_BACKGROUNDS.length}))];
       await saveLocalQr(userId,{...item,order:newOrder,colorIndex,mimeType:file.type},file);
       await Promise.all(nextCards.slice(1).map(q=>saveLocalQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order:q.order,colorIndex:q.colorIndex})));
@@ -333,12 +310,9 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
         await Promise.all(nextCards.slice(1).map(q=>saveCloudQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order:q.order,colorIndex:q.colorIndex})));
         const verified=await listCloudQr(userId);
         if(!verified.some(q=>q.id===id))throw new Error("Cloud chưa xác nhận lưu thẻ QR mới.");
-        setQrCodes(current=>current.map(q=>q.id===id?{...q,syncStatus:"synced",syncError:""}:q));
-        setSyncStatus("synced");setToast("Đã lưu và đồng bộ ví QR lên Cloud.");
+        setToast("Đã lưu và đồng bộ ví QR lên Cloud.");
       }catch(syncError){
-        const failedStatus=typeof navigator!=="undefined"&&!navigator.onLine?"offline":"error";
-        setQrCodes(current=>current.map(q=>q.id===id?{...q,syncStatus:failedStatus,syncError:syncError.message||"Lỗi kết nối Cloud."}:q));
-        setSyncError(syncError.message||"Lỗi kết nối Cloud.");setSyncStatus(failedStatus);
+        
         setToast("Đã lưu thẻ QR trên thiết bị nhưng chưa đồng bộ Cloud. Chạm nút đồng bộ trên thẻ để thử lại.");
       }
     }catch(error){setSyncStatus("error");setSyncError(error.message||"Không lưu được ảnh QR.");setToast("Không lưu được thẻ QR trên thiết bị: "+(error.message||"Lỗi không xác định."));}
@@ -377,7 +351,6 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
           <span className="qr-wallet-card-head"><span className="qr-wallet-chip"/><span className="qr-wallet-card-name" title={q.name}>{q.name}</span><span className="qr-wallet-card-mark"><Wallet size={17}/></span></span>
           <span className="qr-wallet-card-body"><span className="qr-wallet-card-preview"><img src={q.image} alt="" draggable="false"/></span><span className="qr-wallet-card-copy"><small>{selectedId===q.id?"Đang ở trên cùng · Chạm để mở mã QR":"Chạm để đưa thẻ lên trên"}</small></span></span>
           {selectedId===q.id&&<span className="qr-wallet-card-footer" onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
-            <button type="button" className={`qr-wallet-sync-label is-${syncStatus}`} disabled={qrCodeBusy||syncStatus==="synced"} onClick={syncSelected} title={syncError||"Chạm để đồng bộ lại thẻ QR lên Cloud"}>{syncStatus==="syncing"?<><LoaderCircle size={15} className="spin"/> Đang đồng bộ...</>:syncStatus==="synced"?<>✓ Đã đồng bộ</>:syncStatus==="offline"?<>↻ Mất kết nối · Thử lại</>:<>↻ Lỗi đồng bộ · Thử lại</>}</button>
             <span className="qr-wallet-card-actions">
               <button type="button" title="Sửa tên thẻ" aria-label="Sửa tên thẻ" disabled={qrCodeBusy} onClick={rename}><Pencil size={14}/></button>
               <button type="button" title="Xóa thẻ QR" aria-label="Xóa thẻ QR" disabled={qrCodeBusy} onClick={remove}><Trash2 size={14}/></button>
@@ -630,6 +603,7 @@ export default function App() {
   const [showTotalBalance,setShowTotalBalance] = useState(false);
   const [cloudBusy,setCloudBusy] = useState(false);
   const [cloudMessage,setCloudMessage] = useState("");
+  const [cloudSyncStatus,setCloudSyncStatus] = useState("synced");
   const [tab,setTab] = useState("home");
   const [theme,setTheme] = useState(()=>{try{return localStorage.getItem("myfinance.theme.v1")==="light"?"light":"dark";}catch{return "dark";}});
   const [bankBrands,setBankBrands] = useState(BANK_BRANDS);
@@ -762,7 +736,7 @@ export default function App() {
     const load=async()=>{
       if(!session?.user?.id){setCloudReady(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setSelectedWallet("");return;}
       setCloudReady(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setSelectedWallet("");dueAlertKeys.current.clear();
-      setCloudBusy(true);setCloudMessage("");
+      setCloudBusy(true);setCloudSyncStatus("syncing");setCloudMessage("");
       const [a,t,c,r]=await Promise.all([
         supabase.from("mf_accounts").select("*").eq("user_id",session.user.id).order("name"),
         supabase.from("mf_transactions").select("*").eq("user_id",session.user.id).order("occurred_at",{ascending:false}).order("created_at",{ascending:false}).range(0,9999),
@@ -770,18 +744,46 @@ export default function App() {
         supabase.from("mf_reminders").select("*").eq("user_id",session.user.id).order("due_at")
       ]);
       if(!alive)return;
-      if(a.error||t.error||c.error||r.error){setCloudMessage(a.error?.message||t.error?.message||c.error?.message||r.error?.message||"Không tải được dữ liệu.");setCloudBusy(false);return;}
+      if(a.error||t.error||c.error||r.error){const message=a.error?.message||t.error?.message||c.error?.message||r.error?.message||"Không tải được dữ liệu.";setCloudMessage(message);setCloudSyncStatus("error");setCloudBusy(false);return;}
       const accounts=a.data||[];
       setCategoryRows(Array.isArray(c.data)?c.data.filter(x=>x&&typeof x==="object"):[]);
       setReminders(r.data||[]);
       setAccountOpeningBalances(Object.fromEntries(accounts.map(x=>[x.name,Number(x.opening_balance)||0])));
       const tx=(t.data||[]).map(x=>{const savedFlowType=x.original_data?.flowType||x.flow_type;return {id:x.id,date:x.occurred_at,createdAt:x.created_at,amount:Number(x.amount),currency:x.currency,wallet:accounts.find(a=>a.id===x.account_id)?.name||"Chưa xác định",category:x.canonical_category||"Chưa phân loại",originalCategory:x.original_category||"",canonicalGroup:x.canonical_group||"Cần rà soát",note:x.note||"",duplicateFlag:x.duplicate_flag||"",reviewFlag:x.review_flag||"",flowType:savedFlowType,transferPairId:x.transfer_pair_id||null,excludedFromReports:!!x.excluded_from_reports,raw:{...(x.original_data||{}),flowType:savedFlowType,walletTransfer:!!x.transfer_pair_id}};});
       setData({transactions:tx,accounts:accounts.map(x=>x.name)});
-      setCloudReady(true);setCloudBusy(false);
+      setCloudReady(true);setCloudSyncStatus("synced");setCloudBusy(false);
     };
     load();
     return ()=>{alive=false;};
   },[session?.user?.id]);
+
+  const syncAllData=async()=>{
+    if(cloudBusy)return;
+    if(!navigator.onLine){setCloudSyncStatus("error");setCloudMessage("Thiết bị đang mất kết nối mạng.");setToast("Không thể đồng bộ: thiết bị đang mất kết nối mạng.");return;}
+    if(!session?.user?.id||!supabase){setCloudSyncStatus("error");setToast("Chưa có phiên đăng nhập để đồng bộ.");return;}
+    setCloudBusy(true);setCloudSyncStatus("syncing");setCloudMessage("");
+    try{
+      const userId=session.user.id;
+      const [a,t,c,r]=await Promise.all([
+        supabase.from("mf_accounts").select("*").eq("user_id",userId).order("name"),
+        supabase.from("mf_transactions").select("*").eq("user_id",userId).order("occurred_at",{ascending:false}).order("created_at",{ascending:false}).range(0,9999),
+        supabase.from("mf_categories").select("id,user_id,original_name,canonical_name,group_name,flow_type,is_system").order("canonical_name"),
+        supabase.from("mf_reminders").select("*").eq("user_id",userId).order("due_at")
+      ]);
+      const error=a.error||t.error||c.error||r.error;
+      if(error)throw error;
+      const accounts=a.data||[];
+      const tx=(t.data||[]).map(x=>{const savedFlowType=x.original_data?.flowType||x.flow_type;return {id:x.id,date:x.occurred_at,createdAt:x.created_at,amount:Number(x.amount),currency:x.currency,wallet:accounts.find(account=>account.id===x.account_id)?.name||"Chưa xác định",category:x.canonical_category||"Chưa phân loại",originalCategory:x.original_category||"",canonicalGroup:x.canonical_group||"Cần rà soát",note:x.note||"",duplicateFlag:x.duplicate_flag||"",reviewFlag:x.review_flag||"",flowType:savedFlowType,transferPairId:x.transfer_pair_id||null,excludedFromReports:!!x.excluded_from_reports,raw:{...(x.original_data||{}),flowType:savedFlowType,walletTransfer:!!x.transfer_pair_id}};});
+      setCategoryRows(Array.isArray(c.data)?c.data.filter(x=>x&&typeof x==="object"):[]);
+      setReminders(r.data||[]);
+      setAccountOpeningBalances(Object.fromEntries(accounts.map(x=>[x.name,Number(x.opening_balance)||0])));
+      setData({transactions:tx,accounts:accounts.map(x=>x.name)});
+      setCloudReady(true);setCloudSyncStatus("synced");setToast("Đã đồng bộ dữ liệu MyFinance với Cloud.");
+    }catch(error){
+      setCloudSyncStatus("error");setCloudMessage(error.message||"Không thể đồng bộ dữ liệu với Cloud.");
+      setToast("Đồng bộ thất bại: "+(error.message||"Lỗi kết nối Cloud."));
+    }finally{setCloudBusy(false);}
+  };
 
   useEffect(()=>{
     if(!session?.user?.id||!cloudReady)return;
@@ -1021,7 +1023,7 @@ export default function App() {
   if(!cloudReady)return <div className="auth-shell"><div className="sync-strip"><LoaderCircle className="spin" size={16}/> Đang tải dữ liệu riêng của bạn...</div></div>;
 
   return <div className="app-shell">
-    <header className="topbar"><div className="brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div></header>
+    <header className="topbar"><div className="brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div><button type="button" className={`topbar-sync-button is-${cloudSyncStatus}`} onClick={syncAllData} disabled={cloudBusy||!cloudReady} title={cloudSyncStatus==="error"?(cloudMessage||"Đồng bộ thất bại"):cloudSyncStatus==="syncing"?"Đang đồng bộ dữ liệu":"Chạm để đồng bộ toàn bộ dữ liệu"}>{cloudSyncStatus==="syncing"||cloudBusy?<><LoaderCircle size={16} className="spin"/> Đang đồng bộ</>:cloudSyncStatus==="error"?<><Cloud size={16}/> Lỗi kết nối</>:<><Check size={16}/> Đã đồng bộ</>}</button></header>
     <AppRenderBoundary key={tab}><main className="content">
       {cloudMessage&&<div className="notice-card"><Cloud size={20}/><div><b>Chưa kết nối được dữ liệu đám mây</b><p>{cloudMessage}</p></div></div>}
       {cloudBusy&&<div className="sync-strip"><LoaderCircle className="spin" size={15}/> Đang đồng bộ dữ liệu...</div>}
