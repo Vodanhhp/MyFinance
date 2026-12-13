@@ -756,7 +756,13 @@ export default function App() {
     return ()=>{alive=false;};
   },[session?.user?.id]);
 
-  useEffect(()=>{\n    const offline=()=>{setCloudSyncStatus("error");setCloudMessage("Thiết bị đang mất kết nối mạng.");};\n    window.addEventListener("offline",offline);\n    return()=>window.removeEventListener("offline",offline);\n  },[]);\n\n  const syncAllData=async()=>{
+  useEffect(()=>{
+    const offline=()=>{setCloudSyncStatus("error");setCloudMessage("Thiết bị đang mất kết nối mạng.");};
+    window.addEventListener("offline",offline);
+    return()=>window.removeEventListener("offline",offline);
+  },[]);
+
+  const syncAllData=async()=>{
     if(cloudBusy)return;
     if(!navigator.onLine){setCloudSyncStatus("error");setCloudMessage("Thiết bị đang mất kết nối mạng.");setToast("Không thể đồng bộ: thiết bị đang mất kết nối mạng.");return;}
     if(!session?.user?.id||!supabase){setCloudSyncStatus("error");setToast("Chưa có phiên đăng nhập để đồng bộ.");return;}
