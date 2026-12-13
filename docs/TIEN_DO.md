@@ -358,3 +358,12 @@ Cập nhật lần cuối: 09/12/2026
 - Không thay đổi Supabase schema, tài khoản đăng nhập, giao dịch, số dư, ví QR hoặc dữ liệu tài chính.
 - Commit khôi phục hàm kiểm tra: 17bd1c09555f81501dd49f4b6a725c5cd50fbf99. Commit bắt buộc passcode dự phòng trước khi bật sinh trắc học: 4b4000bb80687a24199b57bde6ad30f8093c9cb8.
 - Build APK GitHub Actions run 49004211986 (source commit 3e4e98d90cad1e8440282348c1843911235c0049) đang chạy tại thời điểm ghi nhật ký; cần kiểm tra kết quả build và thử trên Android thật trước khi kết luận hoàn tất.
+
+
+## Điều chỉnh giao diện thẻ Ví QR – 13/12/2026
+- Thay dòng nhãn cố định “MYFINANCE · QR WALLET” ở đầu mỗi thẻ bằng tên riêng người dùng đặt cho thẻ (ví dụ MBbank, VietinBank); tên dài được rút gọn bằng dấu ba chấm để không tràn hàng.
+- Bỏ tên bị lặp ở phần thân thẻ; phần thân tập trung vào ảnh QR và hướng dẫn chạm để mở/đưa thẻ lên trên.
+- Thu chiều cao thẻ từ 142px xuống 132px, đồng thời điều chỉnh khoảng xếp chồng thành 30px/thẻ để các thẻ sát hơn nhưng vẫn lộ rõ hàng tên của từng thẻ.
+- Chỉ thay JSX/CSS giao diện Ví QR. Giữ nguyên tên, ảnh, màu, thứ tự, thao tác sửa/xóa và IndexedDB cục bộ; không thay đổi Supabase hoặc dữ liệu tài chính.
+- Commit giao diện: 0b851db5f4268c222e0c56902ad2420f7bada2f0, 29ab9fd3b463a24152ea0c452dbc479c2d2cd534, 723c15c4d086bd234152c54dc51108ae984c2a94.
+- Cần kiểm tra build web và APK sau thay đổi; chưa xác nhận hiển thị trên điện thoại thật cho đến khi người dùng kiểm tra.
