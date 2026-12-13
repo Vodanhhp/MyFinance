@@ -206,46 +206,65 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     const index=qrCodes.findIndex(q=>q.id===id);
     if(index<0)return;
     const next=[qrCodes[index],...qrCodes.filter(q=>q.id!==id)];
-    setQrCodes(next);
-    setSelectedId(id);
-    // Đưa thẻ vừa chọn lên đầu và cuộn danh sách về vị trí dễ nhìn thấy.
-    requestAnimationFrame(()=>stackRef.current?.scrollTo({top:0,behavior:"smooth"}));
+    setQrCodeBusy(true);
     try{
+      await Promise.all(next.map((q,order)=>saveCloudQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order,colorIndex:q.colorIndex})));
       await Promise.all(next.map((q,order)=>saveLocalQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order,colorIndex:q.colorIndex})));
+      setQrCodes(next);
+      setSelectedId(id);
+      requestAnimationFrame(()=>stackRef.current?.scrollTo({top:0,behavior:"smooth"}));
     }catch(error){
-      setToast("Đã đổi vị trí thẻ trong phiên này nhưng chưa lưu được thứ tự: "+(error.message||"Lỗi bộ nhớ."));
-    }
+      setToast("Chưa đồng bộ được thứ tự thẻ QR lên Cloud: "+(error.message||"Lỗi không xác định."));
+    }finally{setQrCodeBusy(false);}
   };
 
   useEffect(()=>{
     let active=true;
-    const loadLocalWallet=async()=>{
+    const loadWallet=async()=>{
       setQrCodeBusy(true);
       try{
-        let rows=await listLocalQr(userId);
-        // Chuyển các ảnh QR dạng data URL từ phiên bản cũ sang kho ảnh cục bộ.
+        // Đọc dữ liệu cục bộ trước để chuyển các thẻ cũ lên Cloud nếu tài khoản chưa có dữ liệu.
+        let localRows=await listLocalQr(userId);
         let legacy=[];
         try{const value=JSON.parse(localStorage.getItem(qrCodesStorageKey(userId))||"[]");legacy=Array.isArray(value)?value:[];}catch{}
-        const known=new Set(rows.map(x=>x.id));
+        const known=new Set(localRows.map(x=>x.id));
         for(const old of legacy){
           if(!old?.id||known.has(old.id)||!String(old.image||"").startsWith("data:image/"))continue;
           try{
             const response=await fetch(old.image);
+            if(!response.ok)throw new Error("Không đọc được ảnh QR cũ.");
             const blob=await response.blob();
             const item={id:old.id,name:String(old.name||"Mã QR").slice(0,120),createdAt:old.createdAt||new Date().toISOString(),mimeType:blob.type||"image/jpeg"};
             await saveLocalQr(userId,item,blob);
             known.add(old.id);
-          }catch(error){console.warn("MyFinance local QR migration:",error);}
+          }catch(error){console.warn("MyFinance legacy QR migration:",error);}
         }
-        rows=await listLocalQr(userId);
-        const hydrated=await Promise.all(rows.map(async (row,index)=>({...row,colorIndex:Number.isInteger(row.colorIndex)?row.colorIndex:index%QR_CARD_BACKGROUNDS.length,image:await blobToDataUrl(row.blob)})));
+        localRows=await listLocalQr(userId);
+        let cloudRows=await listCloudQr(userId);
+        // Chỉ chuyển kho cục bộ lên Cloud khi Cloud chưa có thẻ nào; không ghi đè kho đã đồng bộ.
+        if(cloudRows.length===0&&localRows.length>0){
+          for(let index=0;index<localRows.length;index++){
+            const row=localRows[index];
+            if(!row.blob)throw new Error("Thẻ QR \""+row.name+"\" không còn ảnh trong bộ nhớ máy nên chưa thể sao lưu lên Cloud.");
+            await saveCloudQr(userId,{id:row.id,name:row.name,createdAt:row.createdAt,mimeType:row.mimeType,order:index,colorIndex:row.colorIndex??index%QR_CARD_BACKGROUNDS.length},row.blob);
+          }
+          cloudRows=await listCloudQr(userId);
+          if(cloudRows.length!==localRows.length)throw new Error("Số thẻ tải lên Cloud không khớp. Dữ liệu trên máy vẫn được giữ nguyên.");
+        }
+        // Cloud là nguồn chính; cập nhật bản cache cục bộ từ dữ liệu đã tải và xác minh.
+        const hydrated=await Promise.all(cloudRows.map(async(row,index)=>{
+          await saveLocalQr(userId,{id:row.id,name:row.name,createdAt:row.createdAt,mimeType:row.mimeType,order:row.order,colorIndex:row.colorIndex},row.blob);
+          return {...row,colorIndex:Number.isInteger(row.colorIndex)?row.colorIndex:index%QR_CARD_BACKGROUNDS.length,image:await blobToDataUrl(row.blob)};
+        }));
         if(!active)return;
         setQrCodes(hydrated);
         setSelectedId(current=>hydrated.some(item=>item.id===current)?current:(hydrated[0]?.id||""));
-      }catch(error){if(active)setToast("Không đọc được Ví QR trên thiết bị: "+(error.message||"Lỗi bộ nhớ."));}
-      finally{if(active)setQrCodeBusy(false);}
+        if(localRows.length>0&&cloudRows.length>0)setToast("Ví QR đã được đồng bộ và xác minh với Cloud.");
+      }catch(error){
+        if(active)setToast("Không đồng bộ được Ví QR: "+(error.message||"Lỗi kết nối."));
+      }finally{if(active)setQrCodeBusy(false);}
     };
-    if(userId)loadLocalWallet();
+    if(userId)loadWallet();
     return()=>{active=false;};
   },[userId]);
 
