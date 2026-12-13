@@ -197,6 +197,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
   const stackRef=useRef(null);
   useEffect(()=>{if(!qrCodes.some(q=>q.id===selectedId))setSelectedId(qrCodes[0]?.id||"");},[qrCodes,selectedId]);
   const selected=qrCodes.find(q=>q.id===selectedId)||null;
+  useEffect(()=>{setSyncStatus(selected?.syncStatus||"synced");setSyncError(selected?.syncError||"");},[selectedId]);
   const handleCardClick=q=>{
     // Thẻ phía sau: đưa lên trên. Thẻ đang ở trên cùng: mở mã QR.
     if(selectedId===q.id){setActiveQrCode(q);return;}
@@ -289,11 +290,13 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
       await saveCloudQr(userId,{id:selected.id,name:selected.name,createdAt:selected.createdAt,mimeType:selected.mimeType,order:selected.order,colorIndex:selected.colorIndex},blob);
       const verified=await listCloudQr(userId);
       if(!verified.some(row=>row.id===selected.id))throw new Error("Cloud chưa xác nhận lưu thẻ QR này.");
-      setQrCodes(current=>current.map(q=>q.id===selected.id?{...q,blob}:q));
+      setQrCodes(current=>current.map(q=>q.id===selected.id?{...q,blob,syncStatus:"synced",syncError:""}:q));
       setSyncStatus("synced");setToast("Đã đồng bộ và xác minh thẻ QR trên Cloud.");
     }catch(error){
       const message=error.message||"Không rõ nguyên nhân.";
-      setSyncError(message);setSyncStatus(typeof navigator!=="undefined"&&!navigator.onLine?"offline":"error");
+      const failedStatus=typeof navigator!=="undefined"&&!navigator.onLine?"offline":"error";
+      setQrCodes(current=>current.map(q=>q.id===selected.id?{...q,syncStatus:failedStatus,syncError:message}:q));
+      setSyncError(message);setSyncStatus(failedStatus);
       setToast("Thẻ QR vẫn được giữ trên thiết bị. "+message);
     }finally{setQrCodeBusy(false);}
   };
@@ -320,7 +323,7 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
     const newOrder=0, colorIndex=qrCodes.length%QR_CARD_BACKGROUNDS.length;
     try{
       const image=await blobToDataUrl(file);
-      const newCard={...item,order:newOrder,colorIndex,mimeType:file.type,image,blob:file};
+      const newCard={...item,order:newOrder,colorIndex,mimeType:file.type,image,blob:file,syncStatus:"syncing"};
       const nextCards=[newCard,...qrCodes.map((q,index)=>({...q,order:index+1,colorIndex:Number.isInteger(q.colorIndex)?q.colorIndex:index%QR_CARD_BACKGROUNDS.length}))];
       await saveLocalQr(userId,{...item,order:newOrder,colorIndex,mimeType:file.type},file);
       await Promise.all(nextCards.slice(1).map(q=>saveLocalQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order:q.order,colorIndex:q.colorIndex})));
@@ -330,9 +333,12 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
         await Promise.all(nextCards.slice(1).map(q=>saveCloudQr(userId,{id:q.id,name:q.name,createdAt:q.createdAt,mimeType:q.mimeType,order:q.order,colorIndex:q.colorIndex})));
         const verified=await listCloudQr(userId);
         if(!verified.some(q=>q.id===id))throw new Error("Cloud chưa xác nhận lưu thẻ QR mới.");
+        setQrCodes(current=>current.map(q=>q.id===id?{...q,syncStatus:"synced",syncError:""}:q));
         setSyncStatus("synced");setToast("Đã lưu và đồng bộ ví QR lên Cloud.");
       }catch(syncError){
-        setSyncError(syncError.message||"Lỗi kết nối Cloud.");setSyncStatus(typeof navigator!=="undefined"&&!navigator.onLine?"offline":"error");
+        const failedStatus=typeof navigator!=="undefined"&&!navigator.onLine?"offline":"error";
+        setQrCodes(current=>current.map(q=>q.id===id?{...q,syncStatus:failedStatus,syncError:syncError.message||"Lỗi kết nối Cloud."}:q));
+        setSyncError(syncError.message||"Lỗi kết nối Cloud.");setSyncStatus(failedStatus);
         setToast("Đã lưu thẻ QR trên thiết bị nhưng chưa đồng bộ Cloud. Chạm nút đồng bộ trên thẻ để thử lại.");
       }
     }catch(error){setSyncStatus("error");setSyncError(error.message||"Không lưu được ảnh QR.");setToast("Không lưu được thẻ QR trên thiết bị: "+(error.message||"Lỗi không xác định."));}
