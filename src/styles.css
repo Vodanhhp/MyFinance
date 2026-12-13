@@ -1011,20 +1011,6 @@ html[data-theme="dark"] .report-exclusion-toggle{background:#1d2a23;border-color
 }
 
 
-.qr-wallet-card-footer{position:absolute;left:12px;right:10px;bottom:9px;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0}
-.qr-wallet-sync-label{
-  min-width:0;max-width:calc(100% - 82px);display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  padding:7px 10px;border:1px solid #bfe8ce;border-radius:999px;background:#eaf8ef;color:#087f4e;
-  font-size:11px;font-weight:800;line-height:1.2;white-space:normal;overflow-wrap:anywhere;cursor:pointer;
-}
-.qr-wallet-sync-label:disabled{cursor:default;opacity:1}
-.qr-wallet-card-footer .qr-wallet-card-actions{position:static!important;display:flex;align-items:center;gap:6px;flex:0 0 auto}
-.qr-wallet-card-footer .qr-wallet-card-actions button{width:31px;height:31px;flex:0 0 31px;border-radius:9px}
-.qr-wallet-card-footer .qr-wallet-sync-label.is-syncing{background:#fff0b3;border-color:#e8c64e;color:#805400}
-
-.qr-wallet-sync-label.is-syncing{background:#fff2c9;border-color:#f3d36e;color:#946000}
-.qr-wallet-sync-label.is-offline,.qr-wallet-sync-label.is-error{background:#fff0f1;border-color:#f2c2c8;color:#c92f42}
-.qr-wallet-sync-label.is-synced{background:#eaf8ef;border-color:#bfe8ce;color:#087f4e}
 
 .qr-wallet-card-actions{
   position:static!important;
@@ -1044,3 +1030,9 @@ html[data-theme="dark"] .report-exclusion-toggle{background:#1d2a23;border-color
   border-radius:10px;
 }
 .qr-wallet-card.is-selected .qr-wallet-card-copy{padding-right:0!important}
+
+.topbar-sync-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:7px 13px;border:1px solid #b9e6ca;border-radius:999px;background:#eaf8ef;color:#087f4e;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;flex:0 0 auto}
+.topbar-sync-button.is-syncing{background:#fff0b3;border-color:#e8c64e;color:#805400}
+.topbar-sync-button.is-error{background:#fff0f1;border-color:#f2c2c8;color:#c92f42}
+.topbar-sync-button:disabled{opacity:1;cursor:default}
+@media(max-width:420px){.topbar-sync-button{padding:7px 9px;font-size:11px;gap:5px}.topbar .brand small{display:none}}
