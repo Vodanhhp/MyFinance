@@ -399,3 +399,14 @@ Cập nhật lần cuối: 09/12/2026
 - Không thay đổi dữ liệu QR, quy trình đồng bộ Supabase, dữ liệu tài chính hoặc cấu trúc Database.
 - Commit mã nguồn: `2cc769acb9ae20e35bd578f0cfa48c4bf1649445` (trạng thái mạng); `c117e9bbbc275e7b8731b5a9aec16385e8927a1d` (phụ thuộc Network); `b00cdeef2a9bafc5042f00f6be390db3e344d88d` (nút QR); `1a3a0a61a0f29ac784a4218ab30fe2bdc8c69d6e` (CSS).
 - Cần build và kiểm thử APK trên Android thực tế; chưa tuyên bố xác minh phần cứng trước khi kiểm tra trên điện thoại.
+
+
+## Hoàn thiện trạng thái và đồng bộ thủ công từng thẻ QR – 13/12/2026
+
+- Điều chỉnh lại theo xác nhận của người dùng: không dùng banner “Có mạng/Mất mạng” cố định hoặc thanh mạng trên header; trạng thái hiển thị trực tiếp trên thẻ QR đang chọn.
+- Mỗi thẻ có trạng thái riêng: xanh lá “Đã đồng bộ” chỉ sau khi ghi Cloud và đọc lại xác minh; vàng chanh/vàng cam “Đang đồng bộ...” kèm spinner trong lúc thao tác; đỏ “Mất kết nối” hoặc “Lỗi đồng bộ” khi thất bại.
+- Nút trạng thái trên thẻ là thao tác đồng bộ lại. Khi thêm QR, ứng dụng lưu ảnh vào IndexedDB trước; nếu Cloud lỗi/mất mạng, giữ ảnh và thẻ tại máy, không xóa dữ liệu. Người dùng có thể chạm nút trạng thái ngay trên thẻ để thử lại.
+- Đặt nút đồng bộ, sửa và xóa bên trong thẻ QR đã chọn; không đặt nhóm nút bên ngoài thẻ.
+- Không thay đổi schema Supabase, policies, ví tiền, giao dịch, số dư hoặc các dữ liệu tài chính khác. Không xóa object QR cũ.
+- Mã nguồn: `e243946b6467c98b3768cdfb3754a8a67338b72c`, `9144dc2d3342e96fc690f37f26ab8e8f29f931e5`, `c4fec9cfacd3ef53d52b4af58e23e571ed708066`, `6b265589f91da16af1737a497b1b3efb089cf770`, `957d696d0263528f664b1ca94846141857d7e85d`, `f81d264793684189272baddaf163b0c9499d0f27`.
+- Chưa kết luận build hoặc kiểm thử Android thành công. Cần chạy build APK, kiểm tra artifact và thử thực tế trên Oppo Reno5 trước khi xác nhận hoàn tất.
