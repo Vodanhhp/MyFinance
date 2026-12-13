@@ -312,10 +312,9 @@ function QrWalletManager({qrCodes,setQrCodes,userId,setToast,setActiveQrCode,qrC
         if(!verified.some(q=>q.id===id))throw new Error("Cloud chưa xác nhận lưu thẻ QR mới.");
         setToast("Đã lưu và đồng bộ ví QR lên Cloud.");
       }catch(syncError){
-        
-        setToast("Đã lưu thẻ QR trên thiết bị nhưng chưa đồng bộ Cloud. Chạm nút đồng bộ trên thẻ để thử lại.");
+        setToast("Đã lưu thẻ QR trên thiết bị nhưng chưa đồng bộ Cloud. Bạn có thể thử lại sau.");
       }
-    }catch(error){setSyncStatus("error");setSyncError(error.message||"Không lưu được ảnh QR.");setToast("Không lưu được thẻ QR trên thiết bị: "+(error.message||"Lỗi không xác định."));}
+    }catch(error){setToast("Không lưu được thẻ QR trên thiết bị: "+(error.message||"Lỗi không xác định."));}
     finally{setQrCodeBusy(false);}
   };
   const openSelected=()=>{if(selected)setActiveQrCode(selected);};
@@ -757,7 +756,7 @@ export default function App() {
     return ()=>{alive=false;};
   },[session?.user?.id]);
 
-  const syncAllData=async()=>{
+  useEffect(()=>{\n    const offline=()=>{setCloudSyncStatus("error");setCloudMessage("Thiết bị đang mất kết nối mạng.");};\n    window.addEventListener("offline",offline);\n    return()=>window.removeEventListener("offline",offline);\n  },[]);\n\n  const syncAllData=async()=>{
     if(cloudBusy)return;
     if(!navigator.onLine){setCloudSyncStatus("error");setCloudMessage("Thiết bị đang mất kết nối mạng.");setToast("Không thể đồng bộ: thiết bị đang mất kết nối mạng.");return;}
     if(!session?.user?.id||!supabase){setCloudSyncStatus("error");setToast("Chưa có phiên đăng nhập để đồng bộ.");return;}
