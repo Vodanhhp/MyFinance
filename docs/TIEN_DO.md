@@ -367,3 +367,15 @@ Cập nhật lần cuối: 09/12/2026
 - Chỉ thay JSX/CSS giao diện Ví QR. Giữ nguyên tên, ảnh, màu, thứ tự, thao tác sửa/xóa và IndexedDB cục bộ; không thay đổi Supabase hoặc dữ liệu tài chính.
 - Commit giao diện: 0b851db5f4268c222e0c56902ad2420f7bada2f0, 29ab9fd3b463a24152ea0c452dbc479c2d2cd534, 723c15c4d086bd234152c54dc51108ae984c2a94.
 - Cần kiểm tra build web và APK sau thay đổi; chưa xác nhận hiển thị trên điện thoại thật cho đến khi người dùng kiểm tra.
+
+
+## Sửa dứt điểm đồng bộ Ví QR lên Supabase Cloud – 13/12/2026
+- Điều tra lại hai lần triển khai trước, mã nguồn cũ, schema Supabase Loto Lab và Storage logs.
+- Kết quả kiểm tra thực tế: bucket `myfinance-qr-wallets` là private, giới hạn 5 MB, MIME JPG/PNG/WEBP/GIF; có 3 object đã upload thành công (tổng dung lượng theo metadata Storage) nhưng bảng `public.mf_qr_wallets` có 0 dòng. RLS Storage có đủ SELECT/INSERT/UPDATE/DELETE theo thư mục user_id; bảng QR có policy owner-only; authenticated có đủ quyền SQL SELECT/INSERT/UPDATE/DELETE.
+- Log Storage/Data API ngày 12/12 ghi nhận các request `POST /rest/v1/mf_qr_wallets?on_conflict=id` trả HTTP 400 trong khi các request tải ảnh Storage và GET danh sách đều trả 200. Nguyên nhân đã xác định: mã cũ upsert theo `id` đơn, nhưng khóa chính thực tế là khóa kép `(user_id,id)`; target conflict không khớp constraint. Vì vậy ảnh đã lên Storage nhưng metadata không được lưu, dẫn đến lần tải sau không có dòng để tìm ảnh.
+- Sửa mã dùng `onConflict: "user_id,id"`; xác minh phiên bằng `supabase.auth.getUser()` và đối chiếu đúng user_id; giữ bucket private; không dùng service_role ở client.
+- Bổ sung luồng tải Cloud → cache IndexedDB; khi Cloud chưa có dữ liệu, chuyển các thẻ đang có trên máy lên Cloud theo từng thẻ, đọc lại danh sách và xác minh số lượng trước khi hiển thị là đã đồng bộ. Có cờ tiếp tục migration dang dở để lần chạy sau không bỏ sót thẻ. Không xóa dữ liệu local gốc khi chuyển thất bại.
+- Thêm/sửa/xóa/đổi thứ tự đều ghi Cloud trước; sau đó cập nhật cache cục bộ. Ảnh hỗ trợ đúng các định dạng bucket cho phép; lỗi trả mã và thông điệp cụ thể. Xóa metadata trước rồi dọn object, cảnh báo nếu phần dọn ảnh lỗi.
+- Không thay đổi schema, policies, dữ liệu tài chính, giao dịch, số dư hoặc các ví tiền. Ba object Storage cũ không có metadata được giữ nguyên, không tự ý xóa.
+- Commit triển khai đồng bộ: `dbb8bf945d8801405c502d55add685e3dc9d6ffb`, `e18d2a1714bf750dd8d35f3cf0205d02197d1abf`, `08bf3c976cb0f5aa0a2002706a55e71405d5597d`, `1e5b2fc0c3aa64754effd74d4e2ad649cad3f3f7`, `4d14157b3c08cbd73f66a7d58ac6684893c1e675`, `20e564e54a34b09e5a095e806f84e79ca6362751`.
+- Build web trên commit `1e5b2fc0c3aa64754effd74d4e2ad649cad3f3f7` đã thành công; build mới nhất sau các chỉnh sửa cuối đang chạy. Cần kiểm tra thao tác thật trên điện thoại: thêm một thẻ mới, đăng nhập cùng tài khoản trên trình duyệt/thiết bị khác, xác nhận ảnh tải được rồi mới kết luận end-to-end hoàn tất. APK chưa được build trong lượt này.
