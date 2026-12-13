@@ -130,6 +130,61 @@ const deleteLocalQr = async (userId,id) => {
   });
   db.close();
 };
+const QR_WALLET_BUCKET = "myfinance-qr-wallets";
+const requireQrCloudUser = async userId => {
+  if(!supabase||!isSupabaseConfigured) throw new Error("Chưa kết nối được Supabase. Kiểm tra kết nối mạng rồi thử lại.");
+  const {data,error}=await supabase.auth.getUser();
+  if(error) throw new Error("Không xác minh được phiên đăng nhập: "+error.message);
+  if(!data?.user?.id||data.user.id!==userId) throw new Error("Phiên đăng nhập đã thay đổi. Vui lòng đăng nhập lại để đồng bộ Ví QR.");
+  return data.user;
+};
+const saveCloudQr = async (userId,item,blob=null) => {
+  await requireQrCloudUser(userId);
+  if(!item?.id||!String(item.name||"").trim()) throw new Error("Thiếu tên hoặc mã thẻ QR.");
+  const storagePath=userId+"/"+item.id;
+  let uploaded=false;
+  if(blob){
+    const {error:uploadError}=await supabase.storage.from(QR_WALLET_BUCKET).upload(storagePath,blob,{
+      contentType:item.mimeType||blob.type||"image/jpeg",upsert:true,cacheControl:"3600"
+    });
+    if(uploadError) throw new Error("Tải ảnh QR lên Cloud thất bại ("+(uploadError.statusCode||"Storage")+"): "+uploadError.message);
+    uploaded=true;
+  }
+  const {error}=await supabase.from("mf_qr_wallets").upsert({
+    id:item.id,user_id:userId,name:String(item.name).trim().slice(0,120),storage_path:storagePath,
+    mime_type:item.mimeType||blob?.type||"image/jpeg",
+    sort_order:Number.isFinite(Number(item.order))?Number(item.order):0,
+    color_index:Number.isFinite(Number(item.colorIndex))?Number(item.colorIndex):0,
+    updated_at:new Date().toISOString()
+  },{onConflict:"user_id,id"});
+  if(error){
+    if(uploaded) await supabase.storage.from(QR_WALLET_BUCKET).remove([storagePath]).catch(()=>{});
+    throw new Error("Ảnh đã tải lên nhưng không lưu được thông tin thẻ trong Database ("+(error.code||"DB")+"): "+error.message);
+  }
+  return storagePath;
+};
+const listCloudQr = async userId => {
+  await requireQrCloudUser(userId);
+  const {data,error}=await supabase.from("mf_qr_wallets")
+    .select("id,name,storage_path,mime_type,created_at,sort_order,color_index")
+    .eq("user_id",userId).order("sort_order",{ascending:true}).order("created_at",{ascending:true});
+  if(error) throw new Error("Không đọc được danh sách Ví QR từ Cloud ("+(error.code||"DB")+"): "+error.message);
+  const rows=await Promise.all((data||[]).map(async row=>{
+    const {data:blob,error:downloadError}=await supabase.storage.from(QR_WALLET_BUCKET).download(row.storage_path);
+    if(downloadError) throw new Error("Không tải được ảnh QR \""+row.name+"\" ("+(downloadError.statusCode||"Storage")+"): "+downloadError.message);
+    return {id:row.id,name:row.name,createdAt:row.created_at,mimeType:row.mime_type,order:row.sort_order,colorIndex:row.color_index,blob};
+  }));
+  return rows;
+};
+const deleteCloudQr = async (userId,id) => {
+  await requireQrCloudUser(userId);
+  const {data:row,error:readError}=await supabase.from("mf_qr_wallets").select("storage_path").eq("id",id).eq("user_id",userId).single();
+  if(readError) throw new Error("Không tìm thấy thẻ QR trên Cloud ("+(readError.code||"DB")+"): "+readError.message);
+  const {error:deleteError}=await supabase.from("mf_qr_wallets").delete().eq("id",id).eq("user_id",userId);
+  if(deleteError) throw new Error("Không xóa được thông tin thẻ QR ("+(deleteError.code||"DB")+"): "+deleteError.message);
+  const {error:removeError}=await supabase.storage.from(QR_WALLET_BUCKET).remove([row.storage_path]);
+  if(removeError) throw new Error("Đã xóa thông tin thẻ nhưng chưa dọn được ảnh trên Cloud: "+removeError.message);
+};
 const blobToDataUrl = blob => new Promise((resolve,reject) => {
   const reader = new FileReader();
   reader.onload = () => resolve(String(reader.result || ""));
