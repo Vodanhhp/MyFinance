@@ -379,3 +379,12 @@ Cập nhật lần cuối: 09/12/2026
 - Không thay đổi schema, policies, dữ liệu tài chính, giao dịch, số dư hoặc các ví tiền. Ba object Storage cũ không có metadata được giữ nguyên, không tự ý xóa.
 - Commit triển khai đồng bộ: `dbb8bf945d8801405c502d55add685e3dc9d6ffb`, `e18d2a1714bf750dd8d35f3cf0205d02197d1abf`, `08bf3c976cb0f5aa0a2002706a55e71405d5597d`, `1e5b2fc0c3aa64754effd74d4e2ad649cad3f3f7`, `4d14157b3c08cbd73f66a7d58ac6684893c1e675`, `20e564e54a34b09e5a095e806f84e79ca6362751`.
 - Build web trên commit `1e5b2fc0c3aa64754effd74d4e2ad649cad3f3f7` đã thành công; build mới nhất sau các chỉnh sửa cuối đang chạy. Cần kiểm tra thao tác thật trên điện thoại: thêm một thẻ mới, đăng nhập cùng tài khoản trên trình duyệt/thiết bị khác, xác nhận ảnh tải được rồi mới kết luận end-to-end hoàn tất. APK chưa được build trong lượt này.
+
+
+## Sửa thanh trạng thái mạng và lỗi thẻ QR đè tiêu đề – 13/12/2026
+- Theo ảnh kiểm tra thực tế sau khi Ví QR báo đồng bộ: các nút sửa/xóa của thẻ ví ở vùng nội dung có thể nổi đè lên thanh tiêu đề khi cuộn. Tăng stacking level của topbar lên 2000, giữ thanh tiêu đề luôn nằm trên các thẻ/nút nổi; giới hạn co giãn thương hiệu và pill trạng thái để không chồng chữ trên màn hình hẹp.
+- Thay nhãn Cloud chung chung ở góc phải bằng trạng thái mạng trực tiếp: biểu tượng Wi-Fi xanh “Có mạng” và biểu tượng Wi-Fi đỏ “Mất kết nối”. Theo dõi hai sự kiện online/offline của trình duyệt/WebView và cập nhật ngay khi hệ điều hành báo thay đổi; trạng thái được gắn role=status/aria-live để hỗ trợ truy cập.
+- Phân biệt rõ đây là trạng thái kết nối mạng do WebView cung cấp, không khẳng định đó là xác nhận giao dịch hoặc đồng bộ Cloud. Lỗi Cloud trong thao tác cụ thể vẫn hiện thông báo riêng.
+- Không thay đổi QR data, logic Supabase, ví tiền, số dư, giao dịch hay dữ liệu tài chính.
+- Commit: `a73fe7d798f25d803b2af472b1a2f029e70b6d19` (logic trạng thái mạng), `9e3a4c1d44d8a7a36bf16975b73c78082f10cf2e` (giao diện header và lớp nổi).
+- Build web commit `9e3a4c1d44d8a7a36bf16975b73c78082f10cf2e` đã thành công; deploy GitHub Pages đang được kiểm tra. Build APK mới run `49104314597` đang chờ/chạy; workflow đã được khôi phục về manual-only sau khi kích hoạt build một lần. Cần kiểm tra trạng thái mạng thật trên Android (tắt/bật Wi-Fi hoặc dữ liệu di động) để xác nhận sự kiện WebView trên thiết bị.
