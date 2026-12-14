@@ -435,3 +435,13 @@ Cập nhật lần cuối: 09/12/2026
 - Commit triển khai: `f3d78497488235d49c532afa87742258e873214b`.
 - Đã bật publication `supabase_realtime` cho cả bốn bảng `mf_accounts`, `mf_transactions`, `mf_categories`, `mf_reminders` trong Supabase project Loto Lab và truy vấn `pg_publication_tables` xác nhận đủ bốn bảng. Các lần mở lại app/đưa app về foreground và sự kiện online vẫn là cơ chế đồng bộ dự phòng nếu realtime tạm ngắt.
 - Chưa build APK và chưa kiểm thử trên Oppo Reno5 tại thời điểm ghi nhật ký.
+
+
+## Khôi phục trạng thái đồng bộ trên thanh đầu – 14/12/2026
+
+- Khôi phục nút trạng thái đồng bộ trên thanh đầu với ba trạng thái: “Đang đồng bộ”, “Đã đồng bộ”, “Lỗi kết nối”. Người dùng có thể chạm nút để tải lại dữ liệu từ Cloud như trước.
+- Giữ nguyên đồng bộ tự động khi đăng nhập/mở app, có thay đổi Realtime từ thiết bị khác, có mạng trở lại hoặc app quay lại foreground.
+- Đồng bộ tự động không bật toast gây phiền; trạng thái trên nút vẫn phản ánh kết quả lần đồng bộ gần nhất. Khi lỗi, thông tin lỗi hiển thị trong tiêu đề nút và vùng cảnh báo dữ liệu Cloud hiện có.
+- Không thay đổi schema, chính sách Supabase, số dư, giao dịch, ví QR hoặc dữ liệu tài chính.
+- Commit mã nguồn: 7c83d7e1739e3c0868350900073f9f5412c029b4.
+- Cần build APK mới và kiểm tra thực tế trên Android.
