@@ -543,6 +543,65 @@ const checkPin = async (pin, record) => {
   return difference === 0;
 };
 
+function AuthScreen() {
+  const [mode, setMode] = useState("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const submit = async e => {
+    e.preventDefault();
+    setBusy(true); setMessage(""); setError("");
+    try {
+      if (mode === "signup") {
+        const {data,error} = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            emailRedirectTo: MYFINANCE_AUTH_REDIRECT,
+            data: {myfinance_onboarding_pending: true}
+          }
+        });
+        if (error) throw error;
+        setMessage(data.session
+          ? "Tạo tài khoản thành công."
+          : "Đã gửi email xác nhận. Hãy mở email để kích hoạt tài khoản rồi đăng nhập.");
+      } else if (mode === "recovery") {
+        const {error} = await supabase.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: MYFINANCE_AUTH_REDIRECT
+        });
+        if (error) throw error;
+        setMessage("Đã gửi liên kết khôi phục mật khẩu. Hãy kiểm tra hộp thư và thư mục Spam.");
+      } else {
+        const {error} = await supabase.auth.signInWithPassword({email: email.trim(), password});
+        if (error) throw error;
+      }
+    } catch (err) {
+      setError(err.message || "Không thể xác thực. Vui lòng thử lại.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const title = mode === "login" ? "Đăng nhập" : mode === "signup" ? "Tạo tài khoản" : "Khôi phục mật khẩu";
+  return <div className="auth-shell"><div className="auth-card">
+    <div className="brand auth-brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div>
+    <div className="auth-symbol"><LockKeyhole size={25}/></div>
+    <h1>{title}</h1>
+    <p className="auth-intro">Dữ liệu tài chính được lưu trong tài khoản riêng của bạn.</p>
+    <form onSubmit={submit}>
+      <label>Email<div className="auth-input"><Mail size={17}/><input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="email@example.com"/></div></label>
+      {mode !== "recovery" && <label>Mật khẩu<div className="auth-input"><LockKeyhole size={17}/><input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Tối thiểu 8 ký tự"/></div></label>}
+      <button className="primary-btn full" disabled={busy}>{busy ? <LoaderCircle className="spin"/> : null}{mode === "login" ? "Đăng nhập" : mode === "signup" ? "Tạo tài khoản" : "Gửi liên kết khôi phục"}</button>
+    </form>
+    {error && <div className="auth-message">{error}</div>}
+    {message && <div className="auth-message">{message}</div>}
+    {mode === "login" && <button className="auth-switch" onClick={()=>{setMode("recovery");setMessage("");setError("");}}>Quên mật khẩu?</button>}
+    <button className="auth-switch" onClick={()=>{setMode(mode === "login" ? "signup" : "login");setMessage("");setError("");setPassword("");}}>{mode === "login" ? "Chưa có tài khoản? Đăng ký" : mode === "signup" ? "Đã có tài khoản? Đăng nhập" : "Quay lại đăng nhập"}</button>
+    <small className="auth-foot">Kết nối riêng · Mã hóa khi truyền tải · Phân quyền theo tài khoản</small>
+  </div></div>;
+}
+
 function PinGate({mode,onSubmit,onCancel,error,busy,onBiometric,biometricAvailable}) {
   const [currentPin,setCurrentPin]=useState("");
   const [newPin,setNewPin]=useState("");
