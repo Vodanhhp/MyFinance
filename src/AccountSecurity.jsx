@@ -130,7 +130,7 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onA
     try {
       if (!newEmail.trim() || newEmail.trim() === user.email) throw new Error("Hãy nhập địa chỉ email mới khác email hiện tại.");
       await reauthenticate();
-      const { error: updateError } = await supabase.auth.updateUser({ email: newEmail.trim() });
+      const { error: updateError } = await supabase.auth.updateUser({ email: newEmail.trim() }, { emailRedirectTo: MYFINANCE_AUTH_REDIRECT });
       if (updateError) throw updateError;
       setMessage("Đã gửi yêu cầu đổi email. Email chỉ thay đổi sau khi xác nhận.");
       setNewEmail(""); setCurrentPassword(""); setMode("");
