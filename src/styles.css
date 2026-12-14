@@ -1602,3 +1602,8 @@ html[data-theme="dark"] .payment-picker-trigger{background:#19251f;border-color:
 .category-action-buttons button:disabled{opacity:.55}
 
 /* Category dialogs build refresh */
+
+
+/* Dashboard profile avatar: use the saved profile photo, otherwise show initials. */
+.mf-demo-avatar{overflow:hidden;flex:0 0 43px}
+.mf-demo-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
