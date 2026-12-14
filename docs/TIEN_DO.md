@@ -466,3 +466,15 @@ Cập nhật lần cuối: 09/12/2026
 - Không thay đổi Supabase schema, RLS, tài khoản, dữ liệu tài chính, ảnh QR hoặc workflow build APK.
 - Commit: `a3dffff2133d7ec3501ee33264b87ee42cb525be` (đưa MainApp thành entry point), `f1c1c9d0bcb961ec2f30e13170f1fab0059976f3` (áp dụng giao diện mới lên màn hình thật).
 - Cần kiểm tra build web sau commit và build APK thủ công; chưa xác nhận hiển thị trên điện thoại thật cho đến khi cài APK mới và kiểm tra.
+
+
+## Build APK giao diện mới đã thành công – 14/12/2026
+
+- Hoàn tất tích hợp giao diện đã duyệt vào ứng dụng chính trên nhánh `main`; build Android APK mới từ commit nguồn `83e16b1e67fdbcc3b9cc9a75c18b1235aca56b5a`.
+- GitHub Actions workflow **Build MyFinance Android APK**, run **49200834261**, kết luận `success`. Các bước cài dependencies, build web, tạo Android project, đồng bộ Capacitor, build debug APK và upload artifact đều hoàn tất.
+- Artifact: `MyFinance-Android-APK`, ID **16712284152**, dung lượng **18,689,381 bytes**; ZIP chứa APK cài đặt. Thời hạn lưu artifact đến **28/12/2026**.
+- Build có bước khóa WebView text scale, áp dụng launcher icon, quyền Android, payment return link, ML Kit barcode model và splash screen Android 12+.
+- Workflow đã được trả về chế độ chạy thủ công (`workflow_dispatch`); không giữ trigger push tự động. Commit khôi phục workflow thủ công: `b5d583a2a2cd64a652ca8dc6f25bf149e859ab0a`.
+- Build thành công xác nhận APK đã biên dịch và artifact đã upload; **chưa xác nhận giao diện, đồng bộ nền, thông báo lịch hẹn, quét QR/ngân hàng hoặc lưu ảnh QR hoạt động đúng trên điện thoại thật**. Cần cài APK mới trên Oppo Reno5 và kiểm tra các luồng chính trước khi kết luận nghiệm thu.
+- Không thay đổi schema Supabase, dữ liệu tài chính, số dư, giao dịch, tài khoản hoặc dữ liệu Ví QR trong lượt build này.
+- Tiến trình build: https://github.com/Vodanhhp/MyFinance/actions/runs/49200834261
