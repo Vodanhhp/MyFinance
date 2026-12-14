@@ -445,3 +445,13 @@ Cập nhật lần cuối: 09/12/2026
 - Không thay đổi schema, chính sách Supabase, số dư, giao dịch, ví QR hoặc dữ liệu tài chính.
 - Commit mã nguồn: 7c83d7e1739e3c0868350900073f9f5412c029b4.
 - Cần build APK mới và kiểm tra thực tế trên Android.
+
+
+## Làm mới giao diện MyFinance – 14/12/2026
+
+- Làm mới phong cách dashboard theo hướng ứng dụng tài chính hiện đại: nền tối xanh rêu, điểm nhấn xanh ngọc, thanh đầu có chiều sâu, thẻ tổng tài sản có họa tiết trang trí nhẹ, thẻ Thu/Chi và thao tác nhanh rõ ràng hơn.
+- Tăng phân cấp thị giác cho số dư, biểu tượng giao dịch, nút thao tác và thanh điều hướng dưới; bổ sung trạng thái nhấn nhẹ cho thao tác nhanh.
+- Tối ưu lưới thao tác nhanh thành bốn mục cân đối trên điện thoại; vẫn có quy tắc responsive cho màn hình nhỏ.
+- Bổ sung phối màu tương ứng cho chế độ sáng; không thay đổi cấu trúc dữ liệu, tính toán số dư, đồng bộ, chức năng giao dịch, QR hoặc lịch hẹn.
+- Commit giao diện: e8cf78a00c45f7b2a2843c3b67ae04f260c66907.
+- Chưa build APK và chưa kiểm thử trực quan trên thiết bị Android.
