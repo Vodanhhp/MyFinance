@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { App as CapacitorApp } from "@capacitor/app";
 
 const MYFINANCE_AUTH_REDIRECT = "com.vieclamhp247.myfinance://auth/callback";
@@ -90,7 +91,7 @@ function CompactPicker({label,value,options,onChange,tone="green"}) {
     <button type="button" className="compact-picker-trigger" onClick={()=>setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
       <span>{selected||"Chọn "+String(label||"nội dung").toLocaleLowerCase("vi")}</span><ChevronDown size={16}/>
     </button>
-    {open&&<div className="compact-picker-backdrop" onClick={()=>setOpen(false)}>
+    {open&&createPortal(<div className="compact-picker-backdrop" onClick={()=>setOpen(false)}>
       <section className="compact-picker-panel" role="dialog" aria-modal="true" aria-label={label} onClick={event=>event.stopPropagation()}>
         <div className="compact-picker-heading">{label}</div>
         <div className="compact-picker-options">
@@ -98,7 +99,7 @@ function CompactPicker({label,value,options,onChange,tone="green"}) {
           {!choices.length&&<p className="compact-picker-empty">Chưa có nội dung để chọn.</p>}
         </div>
       </section>
-    </div>}
+    </div>,document.body)}
   </div>;
 }
 
