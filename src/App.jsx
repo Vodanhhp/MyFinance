@@ -882,6 +882,8 @@ function MainApp() {
       if(pendingSync.current.requested){
         const next=pendingSync.current;
         pendingSync.current={requested:false,manual:false,forceFull:false};
+        // Lượt này được yêu cầu trong lúc truy vấn trước đang chạy nên phải được phép chạy ngay.
+        lastSuccessfulSyncAt.current=0;
         setTimeout(()=>syncAllDataRef.current?.(next.manual,next.forceFull),500);
       }
     }
