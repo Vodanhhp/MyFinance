@@ -1572,3 +1572,14 @@ html[data-theme="dark"] .compact-picker-label{color:#e8f2eb}
 html[data-theme="dark"] .compact-picker-trigger{background:#19251f;border-color:#35483d;color:#e9f2ec}
 html[data-theme="dark"] .compact-picker-panel{background:#fff;border-color:#e5ebe7;color:#283b30}
 @media(prefers-reduced-motion:reduce){.compact-picker-option{transition:none}}
+
+
+/* Payment form uses the same compact text-only selection sheet as transaction entry. */
+.payment-picker-wrap{display:block;width:100%;margin:12px 0 14px}
+.payment-picker-label{display:block;margin:0 0 6px;color:var(--text,#e8f2eb);font-size:13px;font-weight:600}
+.payment-picker-trigger{width:100%;min-height:43px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #dce5df;border-radius:10px;background:#fff;color:#33483b;text-align:left;font:inherit;font-size:14px;font-weight:400}
+.payment-picker-chevron{color:#87978d;font-size:19px;line-height:1}
+.payment-picker-panel{width:min(330px,100%)}
+.payment-picker-backdrop{z-index:120}
+html[data-theme="dark"] .payment-picker-label{color:#e8f2eb}
+html[data-theme="dark"] .payment-picker-trigger{background:#19251f;border-color:#35483d;color:#e9f2ec}
