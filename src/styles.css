@@ -1600,3 +1600,5 @@ html[data-theme="dark"] .payment-picker-trigger{background:#19251f;border-color:
 .category-dialog-confirm{background:#138451;color:#fff}
 .category-dialog-delete{background:#c84f4f;color:#fff}
 .category-action-buttons button:disabled{opacity:.55}
+
+/* Category dialogs build refresh */
