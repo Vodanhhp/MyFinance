@@ -433,5 +433,5 @@ Cập nhật lần cuối: 09/12/2026
 - Lỗi đồng bộ nền chỉ ghi log kỹ thuật, không bật toast/banner. Dữ liệu đang hiển thị được giữ lại khi lần tải nền thất bại và sẽ thử lại ở sự kiện kết nối/hoạt động kế tiếp.
 - Không thay đổi Ví QR, tài khoản đăng nhập, khóa ứng dụng, dữ liệu số dư, giao dịch hoặc cấu trúc Database.
 - Commit triển khai: `f3d78497488235d49c532afa87742258e873214b`.
-- Cần xác minh Supabase Realtime đã bật publication cho bốn bảng trên; các lần mở lại app/đưa app về foreground và sự kiện online vẫn là cơ chế đồng bộ dự phòng nếu realtime không kết nối.
+- Đã bật publication `supabase_realtime` cho cả bốn bảng `mf_accounts`, `mf_transactions`, `mf_categories`, `mf_reminders` trong Supabase project Loto Lab và truy vấn `pg_publication_tables` xác nhận đủ bốn bảng. Các lần mở lại app/đưa app về foreground và sự kiện online vẫn là cơ chế đồng bộ dự phòng nếu realtime tạm ngắt.
 - Chưa build APK và chưa kiểm thử trên Oppo Reno5 tại thời điểm ghi nhật ký.
