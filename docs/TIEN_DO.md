@@ -478,3 +478,12 @@ Cập nhật lần cuối: 09/12/2026
 - Build thành công xác nhận APK đã biên dịch và artifact đã upload; **chưa xác nhận giao diện, đồng bộ nền, thông báo lịch hẹn, quét QR/ngân hàng hoặc lưu ảnh QR hoạt động đúng trên điện thoại thật**. Cần cài APK mới trên Oppo Reno5 và kiểm tra các luồng chính trước khi kết luận nghiệm thu.
 - Không thay đổi schema Supabase, dữ liệu tài chính, số dư, giao dịch, tài khoản hoặc dữ liệu Ví QR trong lượt build này.
 - Tiến trình build: https://github.com/Vodanhhp/MyFinance/actions/runs/49200834261
+
+
+## Đính chính trạng thái nghiệm thu giao diện mới – 14/12/2026
+
+- Người dùng phản hồi sau build rằng giao diện đang thấy trên ứng dụng vẫn là giao diện cũ; do đó **chưa được xác nhận giao diện mới đã xuất hiện trên thiết bị thực tế**.
+- Đã đối chiếu mã nguồn: `src/App.jsx` trên `main` có cấu trúc dashboard mới (lời chào, thẻ tổng tiền, thống kê Thu/Chi, thao tác nhanh); `src/styles.css` có các quy tắc trình bày tương ứng.
+- Đã đối chiếu commit build APK `83e16b1e67fdbcc3b9cc9a75c18b1235aca56b5a` với `main`: khác biệt sau commit build chỉ nằm ở workflow và nhật ký, không có thay đổi mã giao diện. Vì vậy artifact run `49200834261` được tạo từ source đã chứa các thay đổi giao diện trên.
+- Tuy nhiên, việc build thành công và kiểm tra mã nguồn không chứng minh người dùng đã cài đúng artifact, cũng không thay thế kiểm tra giao diện trên Oppo Reno5. Chưa được ghi nhận là đã nghiệm thu.
+- Bước xác minh tiếp theo: xác nhận APK đang được mở có phải artifact từ run `49200834261` hay không; nếu chưa cài đúng bản, cung cấp/cài đúng artifact và kiểm tra lại. Nếu đã cài đúng artifact mà vẫn là giao diện cũ, cần lấy ảnh màn hình hoặc thông tin phiên bản/build đang chạy để truy nguyên WebView/cache/đường dẫn entry point trước khi sửa tiếp.
