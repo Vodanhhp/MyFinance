@@ -3,7 +3,7 @@ import { App as CapacitorApp } from "@capacitor/app";
 
 const MYFINANCE_AUTH_REDIRECT = "com.vieclamhp247.myfinance://auth/callback";
 import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
-import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, BarChart3, Check, ChevronDown, CircleHelp, Cloud, Download, Eye, EyeOff, FileSpreadsheet, Filter, Home, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X, LogOut, LockKeyhole, Mail, LoaderCircle, PiggyBank, Banknote, Landmark, UserRound, Pencil, QrCode, CalendarDays } from "lucide-react";
+import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, BarChart3, Check, ChevronDown, CircleHelp, Cloud, Download, Eye, EyeOff, FileSpreadsheet, Filter, Fingerprint, Home, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X, LogOut, LockKeyhole, Mail, LoaderCircle, PiggyBank, Banknote, Landmark, UserRound, Pencil, QrCode, CalendarDays } from "lucide-react";
 import { CATEGORY_MAP, TRANSFER_GROUPS, categoryFor } from "./category-map";
 import PaymentPage from "./PaymentPage";
 import AccountSecurity from "./AccountSecurity";
@@ -528,60 +528,32 @@ function PinGate({mode,onSubmit,onCancel,error,busy,onBiometric,biometricAvailab
   const [currentPin,setCurrentPin]=useState("");
   const [newPin,setNewPin]=useState("");
   const [confirmPin,setConfirmPin]=useState("");
-  const setup=mode==="setup", change=mode==="change";
+  const setup=mode==="setup", change=mode==="change", unlock=!setup&&!change;
   const submit=async e=>{
     e.preventDefault();
-    if(!setup && !/^\d{4,6}$/.test(currentPin)){return;}
+    if(!setup && !/^\\d{4,6}$/.test(currentPin)){return;}
     if(setup||change){
-      if(!/^\d{4,6}$/.test(newPin)){return;}
+      if(!/^\\d{4,6}$/.test(newPin)){return;}
       if(newPin!==confirmPin){return;}
     }
     await onSubmit({currentPin,newPin});
   };
-  return <div className="auth-shell"><div className="auth-card pin-card">
-    <div className="brand auth-brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Khóa riêng trên thiết bị này</small></div></div>
-    <div className="auth-symbol"><LockKeyhole size={25}/></div>
-    <h1>{setup?"Tạo mã PIN":change?"Đổi mã PIN":"Mở khóa MyFinance"}</h1>
-    <p className="auth-intro">{setup?"Tạo mã PIN từ 4–6 chữ số. Những lần mở ứng dụng trên thiết bị này sẽ yêu cầu mã PIN.":change?"Nhập mã PIN hiện tại rồi tạo mã mới.":"Phiên đăng nhập vẫn được bảo lưu. Nhập mã PIN để tiếp tục."}</p>
+  return <div className={unlock?"auth-shell pin-unlock-shell":"auth-shell"}><div className={unlock?"auth-card pin-card pin-unlock-card":"auth-card pin-card"}>
+    {!unlock&&<div className="brand auth-brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Khóa riêng trên thiết bị này</small></div></div>}
+    {unlock&&<div className="pin-fingerprint-mark"><Fingerprint size={38} strokeWidth={1.7}/></div>}
+    {!unlock&&<div className="auth-symbol"><LockKeyhole size={25}/></div>}
+    <h1>{setup?"Tạo mã PIN":change?"Đổi mã PIN":"Mở khóa"}</h1>
+    {!unlock&&<p className="auth-intro">{setup?"Tạo mã PIN từ 4–6 chữ số. Những lần mở ứng dụng trên thiết bị này sẽ yêu cầu mã PIN.":"Nhập mã PIN hiện tại rồi tạo mã mới."}</p>}
     <form onSubmit={submit}>
-      {!setup&&<label>{change?"Mã PIN hiện tại":"Mã PIN"}<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={currentPin} onChange={e=>setCurrentPin(e.target.value.replace(/\D/g,""))} placeholder="4–6 chữ số" required/></div></label>}
-      {(setup||change)&&<><label>{change?"Mã PIN mới":"Tạo mã PIN"}<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={newPin} onChange={e=>setNewPin(e.target.value.replace(/\D/g,""))} placeholder="4–6 chữ số" required/></div></label><label>Nhập lại mã PIN<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={confirmPin} onChange={e=>setConfirmPin(e.target.value.replace(/\D/g,""))} placeholder="Nhập lại mã PIN" required/></div></label></>}
+      {!setup&&<label>{change?"Mã PIN hiện tại":"Mã PIN"}<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={currentPin} onChange={e=>setCurrentPin(e.target.value.replace(/\\D/g,""))} placeholder="Nhập mã PIN" required/></div></label>}
+      {(setup||change)&&<><label>{change?"Mã PIN mới":"Tạo mã PIN"}<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={newPin} onChange={e=>setNewPin(e.target.value.replace(/\\D/g,""))} placeholder="4–6 chữ số" required/></div></label><label>Nhập lại mã PIN<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={confirmPin} onChange={e=>setConfirmPin(e.target.value.replace(/\\D/g,""))} placeholder="Nhập lại mã PIN" required/></div></label></>}
       {error&&<div className="auth-message">{error}</div>}
-      <button className="primary-btn full" disabled={busy}>{busy?<LoaderCircle className="spin"/>:null}{setup?"Lưu mã PIN":change?"Đổi mã PIN":"Mở khóa"}</button>
-      {!setup&&!change&&biometricAvailable&&<button type="button" className="auth-switch" onClick={onBiometric}>Mở khóa bằng vân tay</button>}
+      <button className="primary-btn full" disabled={busy}>{busy?<LoaderCircle className="spin"/>:null}{setup?"Lưu mã PIN":change?"Đổi mã PIN":"Mở khóa bằng PIN"}</button>
+      {!setup&&!change&&biometricAvailable&&<button type="button" className="pin-biometric-button" onClick={onBiometric} disabled={busy}><Fingerprint size={25} strokeWidth={1.8}/><span>Dùng vân tay</span></button>}
       {change&&<button type="button" className="auth-switch" onClick={onCancel}>Hủy</button>}
     </form>
-    <small className="auth-foot">Mã PIN được băm bằng PBKDF2 và lưu cục bộ trên thiết bị; không thay thế mật khẩu tài khoản.</small>
+    {!unlock&&<small className="auth-foot">Mã PIN được bảo vệ bằng PBKDF2 và lưu trên thiết bị; không thay thế mật khẩu tài khoản.</small>}
   </div></div>;
-}
-
-function AuthScreen() {
-  const [mode, setMode] = useState("login");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const submit = async e => {
-    e.preventDefault(); setBusy(true); setMessage(""); setError("");
-    try {
-      if (mode === "signup") {
-        const {data,error} = await supabase.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:MYFINANCE_AUTH_REDIRECT,data:{myfinance_onboarding_pending:true}}});
-        if(error) throw error;
-        setMessage(data.session ? "Tạo tài khoản thành công." : "Đã gửi email xác nhận. Hãy mở email để kích hoạt tài khoản rồi đăng nhập.");
-      } else if (mode === "recovery") {
-        const {error} = await supabase.auth.resetPasswordForEmail(email.trim(), {redirectTo:MYFINANCE_AUTH_REDIRECT});
-        if(error) throw error;
-        setMessage("Đã gửi liên kết khôi phục mật khẩu. Hãy kiểm tra hộp thư và thư mục Spam.");
-      } else {
-        const {error} = await supabase.auth.signInWithPassword({email:email.trim(),password});
-        if(error) throw error;
-      }
-    } catch(err) { setError(err.message || "Không thể xác thực. Vui lòng thử lại."); }
-    finally { setBusy(false); }
-  };
-  const title = mode==="login"?"Đăng nhập":mode==="signup"?"Tạo tài khoản":"Khôi phục mật khẩu";
-  return <div className="auth-shell"><div className="auth-card"><div className="brand auth-brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div><div className="auth-symbol"><LockKeyhole size={25}/></div><h1>{title}</h1><p className="auth-intro">Dữ liệu tài chính được lưu trong tài khoản riêng của bạn, không công khai trên GitHub.</p><form onSubmit={submit}><label>Email<div className="auth-input"><Mail size={17}/><input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="email@example.com"/></div></label>{mode!=="recovery"&&<label>Mật khẩu<div className="auth-input"><LockKeyhole size={17}/><input type="password" autoComplete={mode==="login"?"current-password":"new-password"} minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Tối thiểu 8 ký tự"/></div></label>}<button className="primary-btn full" disabled={busy}>{busy?<LoaderCircle className="spin"/>:null}{mode==="login"?"Đăng nhập":mode==="signup"?"Tạo tài khoản":"Gửi liên kết khôi phục"}</button></form>{error&&<div className="auth-message">{error}</div>}{message&&<div className="auth-message">{message}</div>}{mode==="login"&&<button className="auth-switch" onClick={()=>{setMode("recovery");setMessage("");setError("");}}>Quên mật khẩu?</button>}<button className="auth-switch" onClick={()=>{setMode(mode==="login"?"signup":"login");setMessage("");setError("");setPassword("");}}>{mode==="login"?"Chưa có tài khoản? Đăng ký":mode==="signup"?"Đã có tài khoản? Đăng nhập":"Quay lại đăng nhập"}</button><small className="auth-foot">Kết nối riêng · Mã hóa khi truyền tải · Phân quyền theo tài khoản</small></div></div>;
 }
 
 function MainApp() {
