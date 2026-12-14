@@ -1277,3 +1277,110 @@ html[data-theme="light"] .mf-demo-actions button b{color:#456356}
 html[data-theme="light"] .mf-demo-tx{border-bottom-color:#edf2ee}
 html[data-theme="light"] .mf-demo-tx-empty{color:#71877e}
 @media(max-width:370px){.home-redesign>.mf-demo-content{padding-left:13px;padding-right:13px}.mf-demo-total strong{font-size:25px}.mf-demo-stat>b{font-size:14px}.mf-demo-actions button b{font-size:8px}}
+
+
+/* Readability + compact spacing pass – 14/12/2026
+   Raise small mobile text to comfortable sizes while tightening vertical rhythm. */
+.app-shell{font-size:15px}
+.content{padding:16px 15px 18px}
+.page-title{margin:2px 2px 13px}
+.page-title h1,.welcome h1{font-size:clamp(24px,6vw,28px)}
+.welcome{padding:16px;margin-bottom:14px}
+.welcome p{font-size:13px;line-height:1.45}
+.eyebrow,.mf-demo-kicker{font-size:11px;letter-spacing:1px}
+.balance-head{font-size:13px}
+.secure{font-size:11px}
+.balance-foot{font-size:12px;gap:10px}
+.stat-top{font-size:12px}
+.stat-card{padding:13px}
+.stat-card strong{font-size:clamp(18px,4.5vw,21px);margin:7px 0 3px}
+.stat-card small{font-size:11px}
+.section-head{margin:20px 2px 9px}
+.section-head h2,.mf-demo-section-title h2{font-size:17px}
+.text-btn,.mf-demo-link{font-size:12px}
+.quick-grid{gap:8px}
+.quick-grid button{min-height:92px;padding:10px 5px}
+.quick-grid b{font-size:12px;line-height:1.3}
+.quick-icon{width:40px;height:40px}
+.tx-row{padding:11px 12px;gap:9px}
+.tx-main b{font-size:13px}
+.tx-main small{font-size:11px;margin-top:3px}
+.tx-main em{font-size:10px}
+.tx-row>strong{font-size:13px}
+.empty b{font-size:14px}
+.empty p{font-size:12px;line-height:1.5}
+.primary-btn{font-size:13px;padding:11px 14px}
+.searchbar{height:43px}
+.searchbar input{font-size:13px}
+.chips button{font-size:12px;padding:7px 10px}
+.list-summary{font-size:11px}
+.report-card{padding:14px}
+.report-card h3{font-size:14px}
+.report-total{font-size:26px}
+.bar-row{font-size:11px}
+.bar-row b{font-size:12px}
+.muted-note{font-size:11px;line-height:1.5}
+.category-row{font-size:12px;padding:10px 0}
+.wallet-card{padding:11px;margin-top:8px}
+.wallet-info b{font-size:13px}
+.wallet-info small{font-size:11px}
+.wallet-card strong{font-size:13px}
+.settings-card,.info-card{padding:12px;gap:10px}
+.settings-card b,.info-card b{font-size:13px}
+.settings-card p,.info-card p{font-size:11px;line-height:1.5}
+.setting-row,.danger-row{padding:12px 4px}
+.setting-row b,.danger-row b{font-size:13px}
+.setting-row small,.danger-row small{font-size:11px}
+.bottom-nav{padding-left:5px;padding-right:5px}
+.bottom-nav button{font-size:10px;gap:4px}
+.bottom-nav button svg{width:20px;height:20px}
+.modal-sheet{padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+.modal-head h2{font-size:21px}
+.modal-sheet label,.auth-card label,.category-editor label{font-size:12px;margin:10px 0}
+.modal-sheet input,.modal-sheet select,.auth-input input,.category-editor input{font-size:14px}
+.kind-switch button{font-size:12px;padding:9px 7px}
+.import-drop b{font-size:14px}
+.import-drop p,.import-rules p{font-size:11px;line-height:1.5}
+.toast{font-size:12px}
+.auth-card h1{font-size:27px}
+.auth-intro{font-size:13px;line-height:1.55}
+.auth-message{font-size:12px}
+.auth-switch{font-size:13px}
+.auth-foot{font-size:11px}
+.topbar-sync-button{font-size:12px}
+.reminder-main b{font-size:14px}
+.reminder-main small{font-size:12px}
+.reminder-main p{font-size:12px}
+.reminder-main strong{font-size:13px}
+.reminder-actions .primary-btn,.reminder-card>.text-btn{font-size:12px}
+.mf-demo-content{padding:17px 15px 20px}
+.mf-demo-heading h1{font-size:26px}
+.mf-demo-heading p{font-size:13px}
+.mf-demo-balance-top{font-size:11px}
+.mf-demo-private{font-size:11px}
+.mf-demo-balance-bottom span{font-size:11px}
+.mf-demo-balance-bottom b{font-size:13px}
+.mf-demo-stat>span{font-size:12px}
+.mf-demo-stat>b{font-size:18px}
+.mf-demo-stat small{font-size:11px}
+.mf-demo-section-title{margin:19px 2px 9px}
+.mf-demo-section-title p{font-size:11px}
+.mf-demo-chart-legend{font-size:11px}
+.mf-demo-chart-legend b{font-size:12px}
+.mf-demo-bar-day small{font-size:10px}
+.mf-demo-actions button{padding:9px 3px}
+.mf-demo-actions button b{font-size:11px;white-space:normal;line-height:1.25}
+.mf-demo-tx b{font-size:12px}
+.mf-demo-tx small{font-size:11px}
+.mf-demo-tx>strong{font-size:12px}
+.mf-demo-tx-empty{font-size:12px}
+@media(max-width:390px){
+  .content{padding-left:13px;padding-right:13px}
+  .quick-grid{gap:6px}
+  .quick-grid button{min-height:88px;padding:9px 3px}
+  .quick-grid b{font-size:11px}
+  .bottom-nav button{font-size:9px}
+  .stat-card{padding:11px}
+  .mf-demo-actions{gap:6px}
+  .mf-demo-actions button b{font-size:10px}
+}
