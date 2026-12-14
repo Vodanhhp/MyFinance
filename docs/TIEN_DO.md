@@ -580,3 +580,12 @@ Cập nhật lần cuối: 09/12/2026
 - Giữ nguyên lần đồng bộ đầu tiên, đồng bộ thủ công và đối soát toàn bộ định kỳ 24 giờ; không thay đổi dữ liệu, schema, RLS, tài khoản, số dư, giao dịch hoặc Ví QR.
 - Commit mã nguồn: a1af1839dbcec9f10de33f676605cc9dd0cae86b.
 - Chưa build APK và chưa kiểm thử trên Oppo Reno5. Cần chạy build thủ công qua GitHub Actions, sau đó kiểm tra thời gian mở app, trạng thái nút đồng bộ, cập nhật từ thiết bị khác và tình huống mất/kết nối lại mạng.
+
+## Khóa ứng dụng bằng PIN và sinh trắc học — 14/12/2026
+- Kiểm tra cấu trúc hiện tại: Supabase Auth đã bật `persistSession: true` và `autoRefreshToken: true`; thư viện `@aparajita/capacitor-biometric-auth` đã được cài; ứng dụng đã có PIN PBKDF2 cục bộ, bật/tắt sinh trắc học trong Tài khoản và bảo mật, màn hình PIN và khóa lại khi Android báo ứng dụng chuyển sang nền.
+- Không thêm dependency, không thay đổi schema/database, RLS, bảng, dữ liệu tài chính, QR, lịch hẹn hoặc cấu hình Supabase.
+- Sửa thứ tự khởi tạo phiên: kiểm tra PIN cục bộ và đặt trạng thái khóa trước khi render giao diện đã đăng nhập sau khi khôi phục phiên Supabase; cũng áp dụng khi sự kiện Auth SIGNED_IN/SIGNED_OUT xảy ra. Mục tiêu là tránh lóe màn hình dữ liệu trước màn hình khóa khi mở lại app.
+- Khi app chuyển inactive, tiếp tục khóa nếu tài khoản trên thiết bị đã có PIN; khi app active, tự thử sinh trắc học nếu đã bật, nếu hủy/thất bại thì giữ màn hình PIN để nhập thủ công. Khi vuốt đóng/tiến trình bị kết thúc, lần mở lại khôi phục phiên Supabase nhưng yêu cầu khóa cục bộ trước khi hiển thị dữ liệu.
+- Commit mã nguồn: 49214e0e0b0249c36e7ad4ef6661f2eec4518eae.
+- Lưu ý: PIN hiện hỗ trợ 4–6 chữ số; bản ghi PIN và trạng thái bật sinh trắc học lưu cục bộ theo user ID trên thiết bị. PIN/vân tay chỉ mở khóa giao diện thiết bị, không thay thế xác thực Supabase.
+- Chưa chạy build APK hoặc kiểm thử trên Oppo Reno5. Cần build từ HEAD mới nhất và kiểm tra: mở app lần đầu sau đăng nhập, đưa app nền rồi quay lại, vuốt đóng và mở lại, thử vân tay thành công/hủy/thất bại, PIN đúng/sai, đăng xuất và đăng nhập tài khoản khác.
