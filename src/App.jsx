@@ -1312,7 +1312,11 @@ function MainApp() {
               <h1>{new Date().getHours()<11?"Chào buổi sáng!":new Date().getHours()<18?"Chào buổi chiều!":"Chào buổi tối!"}</h1>
               <p>Cùng xem lại dòng tiền của bạn hôm nay.</p>
             </div>
-            <div className="mf-demo-avatar">{(session.user.user_metadata?.full_name||session.user.email||"M").trim().charAt(0).toUpperCase()}</div>
+            <div className="mf-demo-avatar" aria-label="Ảnh đại diện">
+              {session.user.user_metadata?.avatar_url
+                ? <img src={session.user.user_metadata.avatar_url} alt="Ảnh đại diện" onError={event=>{event.currentTarget.style.display="none";}}/>
+                : (session.user.user_metadata?.full_name||session.user.email?.split("@")[0]||"M").trim().split(/\s+/).filter(Boolean).slice(-2).map(part=>part.charAt(0).toLocaleUpperCase("vi")).join("")}
+            </div>
           </div>
 
           <section className="mf-demo-balance">
