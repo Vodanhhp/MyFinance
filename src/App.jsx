@@ -762,13 +762,14 @@ export default function App() {
     return()=>window.removeEventListener("offline",offline);
   },[]);
 
+  const syncAllDataRef=useRef(null);
+  const autoSyncTimer=useRef(null);
+  const autoSyncRunning=useRef(false);
   const syncAllData=async()=>{
-    if(cloudBusy)return;
-    if(!navigator.onLine){setCloudSyncStatus("error");setCloudMessage("Thiết bị đang mất kết nối mạng.");setToast("Không thể đồng bộ: thiết bị đang mất kết nối mạng.");return;}
-    if(!session?.user?.id||!supabase){setCloudSyncStatus("error");setToast("Chưa có phiên đăng nhập để đồng bộ.");return;}
-    setCloudBusy(true);setCloudSyncStatus("syncing");setCloudMessage("");
+    const userId=session?.user?.id;
+    if(autoSyncRunning.current||!userId||!supabase||!navigator.onLine)return;
+    autoSyncRunning.current=true;
     try{
-      const userId=session.user.id;
       const [a,t,c,r]=await Promise.all([
         supabase.from("mf_accounts").select("*").eq("user_id",userId).order("name"),
         supabase.from("mf_transactions").select("*").eq("user_id",userId).order("occurred_at",{ascending:false}).order("created_at",{ascending:false}).range(0,9999),
@@ -783,12 +784,47 @@ export default function App() {
       setReminders(r.data||[]);
       setAccountOpeningBalances(Object.fromEntries(accounts.map(x=>[x.name,Number(x.opening_balance)||0])));
       setData({transactions:tx,accounts:accounts.map(x=>x.name)});
-      setCloudReady(true);setCloudSyncStatus("synced");setToast("Đã đồng bộ dữ liệu MyFinance với Cloud.");
+      setCloudReady(true);
     }catch(error){
-      setCloudSyncStatus("error");setCloudMessage(error.message||"Không thể đồng bộ dữ liệu với Cloud.");
-      setToast("Đồng bộ thất bại: "+(error.message||"Lỗi kết nối Cloud."));
-    }finally{setCloudBusy(false);}
+      // Đồng bộ nền: giữ nguyên dữ liệu đang hiển thị và thử lại ở lần có mạng/hoạt động tiếp theo.
+      console.warn("MyFinance background sync:",error?.message||error);
+    }finally{
+      autoSyncRunning.current=false;
+    }
   };
+  syncAllDataRef.current=syncAllData;
+
+  // Tải lại dữ liệu im lặng khi có thay đổi từ thiết bị khác hoặc khi ứng dụng kết nối lại.
+  useEffect(()=>{
+    const userId=session?.user?.id;
+    if(!userId||!supabase)return;
+    let disposed=false;
+    const scheduleSync=()=>{
+      if(autoSyncTimer.current)clearTimeout(autoSyncTimer.current);
+      autoSyncTimer.current=setTimeout(()=>{if(!disposed)syncAllDataRef.current?.();},450);
+    };
+    const channel=supabase.channel("myfinance-live-"+userId)
+      .on("postgres_changes",{event:"*",schema:"public",table:"mf_accounts",filter:"user_id=eq."+userId},scheduleSync)
+      .on("postgres_changes",{event:"*",schema:"public",table:"mf_transactions",filter:"user_id=eq."+userId},scheduleSync)
+      .on("postgres_changes",{event:"*",schema:"public",table:"mf_categories",filter:"user_id=eq."+userId},scheduleSync)
+      .on("postgres_changes",{event:"*",schema:"public",table:"mf_reminders",filter:"user_id=eq."+userId},scheduleSync)
+      .subscribe();
+    const onReconnect=()=>scheduleSync();
+    const onVisible=()=>{if(document.visibilityState==="visible")scheduleSync();};
+    window.addEventListener("online",onReconnect);
+    window.addEventListener("focus",onReconnect);
+    document.addEventListener("visibilitychange",onVisible);
+    const appListener=CapacitorApp.addListener("appStateChange",state=>{if(state.isActive)scheduleSync();});
+    return()=>{
+      disposed=true;
+      if(autoSyncTimer.current)clearTimeout(autoSyncTimer.current);
+      window.removeEventListener("online",onReconnect);
+      window.removeEventListener("focus",onReconnect);
+      document.removeEventListener("visibilitychange",onVisible);
+      channel.unsubscribe();
+      appListener.then(listener=>listener.remove()).catch(()=>{});
+    };
+  },[session?.user?.id]);
 
   useEffect(()=>{
     if(!session?.user?.id||!cloudReady)return;
@@ -1028,7 +1064,7 @@ export default function App() {
   if(!cloudReady)return <div className="auth-shell"><div className="sync-strip"><LoaderCircle className="spin" size={16}/> Đang tải dữ liệu riêng của bạn...</div></div>;
 
   return <div className="app-shell">
-    <header className="topbar"><div className="brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div><button type="button" className={`topbar-sync-button is-${cloudSyncStatus}`} onClick={syncAllData} disabled={cloudBusy||!cloudReady} title={cloudSyncStatus==="error"?(cloudMessage||"Đồng bộ thất bại"):cloudSyncStatus==="syncing"?"Đang đồng bộ dữ liệu":"Chạm để đồng bộ toàn bộ dữ liệu"}>{cloudSyncStatus==="syncing"||cloudBusy?<><LoaderCircle size={16} className="spin"/> Đang đồng bộ</>:cloudSyncStatus==="error"?<><Cloud size={16}/> Lỗi kết nối</>:<><Check size={16}/> Đã đồng bộ</>}</button></header>
+    <header className="topbar"><div className="brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div></header>
     <AppRenderBoundary key={tab}><main className="content">
       {cloudMessage&&<div className="notice-card"><Cloud size={20}/><div><b>Chưa kết nối được dữ liệu đám mây</b><p>{cloudMessage}</p></div></div>}
       {cloudBusy&&<div className="sync-strip"><LoaderCircle className="spin" size={15}/> Đang đồng bộ dữ liệu...</div>}
