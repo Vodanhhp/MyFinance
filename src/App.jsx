@@ -834,7 +834,7 @@ function MainApp() {
       const pageSize=1000;
       for(let offset=0;;offset+=pageSize){
         let query=supabase.from("mf_transactions").select("*").eq("user_id",userId)
-          .order("occurred_at",{ascending:false}).order("created_at",{ascending:false})
+          .order("occurred_at",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:true})
           .range(offset,offset+pageSize-1);
         if(!fullSync){
           const overlap=new Date(Math.max(0,Date.parse(savedCursor)-2000)).toISOString();
