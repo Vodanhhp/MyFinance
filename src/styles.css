@@ -1434,3 +1434,56 @@ html[data-theme="light"] .tx-row strong.negative,html[data-theme="light"] .mf-de
 html[data-theme="light"] .tx-row strong.transferred,html[data-theme="light"] .tx-detail-amount.transferred{color:#17688e}
 html[data-theme="light"] .tx-row strong.adjusted-text,html[data-theme="light"] .tx-detail-amount.adjusted-text{color:#986313}
 @media(max-width:390px){.transaction-kind-switch{gap:2px;padding:4px}.transaction-kind-switch button{font-size:10px;padding:9px 1px}}
+
+
+/* Amount history suggestions: larger, detached floating panel with clear grey chips. */
+.vnd-input-wrap{position:relative;isolation:isolate}
+.amount-suggestions{
+  position:absolute;z-index:80;left:0;right:0;top:calc(100% + 9px);
+  padding:13px;border-radius:16px;
+  background:#26312b;border:1px solid #536158;
+  box-shadow:0 14px 34px rgba(0,0,0,.42),0 3px 9px rgba(0,0,0,.22);
+  animation:amount-suggestions-in .16s ease-out;
+}
+.amount-suggestions-label{
+  display:block;margin:0 0 10px;padding:0 2px;
+  color:#c4d2c9;font-size:12px;font-weight:800;letter-spacing:.25px;
+}
+.amount-suggestions-list{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+.amount-suggestions-list button{
+  min-width:0;min-height:46px;padding:10px 8px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid #68756d;border-radius:11px;
+  background:#46524a;color:#fff;
+  font-size:15px;font-weight:800;line-height:1.25;
+  font-variant-numeric:tabular-nums;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  white-space:nowrap;
+}
+.amount-suggestions-list button:active{
+  background:#59675e;border-color:#8b9a90;transform:scale(.98);
+}
+html[data-theme="light"] .amount-suggestions{
+  background:#f1f3f2;border:1px solid #cbd3ce;
+  box-shadow:0 14px 30px rgba(20,42,29,.20),0 3px 8px rgba(20,42,29,.08);
+}
+html[data-theme="light"] .amount-suggestions-label{color:#526158}
+html[data-theme="light"] .amount-suggestions-list button{
+  background:#dfe4e1;border-color:#c6cfca;color:#1e3026;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+html[data-theme="light"] .amount-suggestions-list button:active{
+  background:#d0d9d3;border-color:#aab8af;
+}
+@keyframes amount-suggestions-in{
+  from{opacity:0;transform:translateY(-5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:390px){
+  .amount-suggestions{padding:11px;border-radius:14px}
+  .amount-suggestions-list{gap:7px}
+  .amount-suggestions-list button{min-height:44px;padding:9px 5px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.amount-suggestions{animation:none}}
