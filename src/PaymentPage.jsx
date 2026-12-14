@@ -1,8 +1,37 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Capacitor } from "@capacitor/core";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Camera, ImagePlus, ScanLine, History, Clock3, X, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
 import { BrowserMultiFormatReader } from "@zxing/browser";
+
+
+function PaymentCompactPicker({ label, value, options = [], onChange, valueKey, labelKey, tone = "green" }) {
+  const [open, setOpen] = useState(false);
+  const selected = options.find(item => String(valueKey ? item?.[valueKey] : item) === String(value ?? ""));
+  const selectedLabel = selected ? (labelKey ? selected?.[labelKey] : selected) : "Chọn " + label.toLowerCase();
+  return <div className="payment-picker-wrap">
+    <span className="payment-picker-label">{label}</span>
+    <button type="button" className="payment-picker-trigger" onClick={() => setOpen(true)}>
+      <span>{selectedLabel}</span><span className="payment-picker-chevron">⌄</span>
+    </button>
+    {open && createPortal(<div className="compact-picker-backdrop payment-picker-backdrop" onClick={() => setOpen(false)}>
+      <div className="compact-picker-panel payment-picker-panel" role="dialog" aria-label={label} onClick={event => event.stopPropagation()}>
+        <div className="compact-picker-heading">{label}</div>
+        <div className="compact-picker-options">
+          {options.map((item,index) => {
+            const itemValue = valueKey ? item?.[valueKey] : item;
+            const itemLabel = labelKey ? item?.[labelKey] : item;
+            const active = String(itemValue) === String(value ?? "");
+            return <button type="button" key={String(itemValue ?? index)} className={"compact-picker-option" + (active ? " selected tone-" + tone : "")}
+              onClick={() => { onChange(itemValue); setOpen(false); }}>{itemLabel}</button>;
+          })}
+          {!options.length && <div className="compact-picker-empty">Chưa có lựa chọn</div>}
+        </div>
+      </div>
+    </div>, document.body)}
+  </div>;
+}
 
 const parseVndInput = value => Number(String(value ?? "").replace(/[^0-9]/g, "")) || 0;
 const formatVndInput = value => String(value ?? "").replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -494,10 +523,10 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         <div className="payment-detail-row"><span>Trạng thái mã</span><b>VietQR · CRC hợp lệ</b></div>
         <label>Số tiền (VND)<VndInput pattern="[0-9]*" autoComplete="off" value={amount} onChange={setAmount} placeholder="Nhập số tiền"/></label>
         <label>Nội dung chuyển khoản<input value={note} onChange={e => setNote(e.target.value)} placeholder="Nội dung chuyển khoản"/></label>
-        <label>Ví trừ tiền<select value={wallet} onChange={e => setWallet(e.target.value)}>{wallets.map(x => <option key={x} value={x}>{x}</option>)}</select></label>
-        <label>Danh mục chi<select value={category} onChange={e => setCategory(e.target.value)}>{expenseCategories.map(x => <option key={x.id} value={x.canonical_name}>{x.canonical_name}</option>)}</select></label>
+        <PaymentCompactPicker label="Ví trừ tiền" value={wallet} options={wallets} onChange={setWallet} tone="green"/>
+        <PaymentCompactPicker label="Danh mục chi" value={category} options={expenseCategories} valueKey="canonical_name" labelKey="canonical_name" onChange={setCategory} tone="red"/>
         <div className="payment-amount-preview">{amount ? money(amount) : "Chưa nhập số tiền"}</div>
-        <label>Ứng dụng ngân hàng chuyển tiền<select value={bankApp} onChange={e => { setBankApp(e.target.value); setBankLaunchHint(""); setBankAppOpened(false); setBankReturnPending(false); }}>{bankApps.map(app => <option key={app.appId} value={app.appId}>{app.appName}{Number(app.autofill) === 1 ? " · Tự điền" : " · Mở ứng dụng"}</option>)}</select></label>
+        <PaymentCompactPicker label="Ứng dụng ngân hàng chuyển tiền" value={bankApp} options={bankApps} valueKey="appId" labelKey="appName" onChange={value => { setBankApp(value); setBankLaunchHint(""); setBankAppOpened(false); setBankReturnPending(false); }} tone="blue"/>
         <small className="payment-disclaimer">Danh sách được đồng bộ từ VietQR ({bankApps.length} ứng dụng). “Tự điền” là khả năng do VietQR công bố; các ứng dụng còn lại vẫn có thể mở nhưng có thể cần nhập thông tin thủ công.</small>
         {bankAppOpened && <div className="payment-bank-return" role="status"><b>{bankReturnPending ? "Bạn đã quay lại MyFinance" : "Đã yêu cầu mở ứng dụng ngân hàng"}</b><span>{bankReturnPending ? "Hãy kiểm tra trạng thái giao dịch trong ngân hàng. Việc quay lại không tự xác nhận đã chuyển tiền." : (bankLaunchHint || "Kiểm tra thông tin người nhận trong ngân hàng trước khi xác nhận.")}</span></div>}
         <button className="primary-btn full payment-open-bank" onClick={openBankApp} disabled={openingBank || !amount}><ArrowUpRight size={18}/>{openingBank ? "Đang mở ngân hàng..." : "Mở " + (bankApps.find(app => app.appId === bankApp)?.appName || "ngân hàng")}</button>
