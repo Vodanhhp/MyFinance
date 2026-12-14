@@ -1486,3 +1486,5 @@ function TransactionRow({t}) {
 }
 
 export default MainApp;
+
+// Rebuild after category dialog styling update
