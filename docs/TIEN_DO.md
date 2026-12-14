@@ -487,3 +487,19 @@ Cập nhật lần cuối: 09/12/2026
 - Đã đối chiếu commit build APK `83e16b1e67fdbcc3b9cc9a75c18b1235aca56b5a` với `main`: khác biệt sau commit build chỉ nằm ở workflow và nhật ký, không có thay đổi mã giao diện. Vì vậy artifact run `49200834261` được tạo từ source đã chứa các thay đổi giao diện trên.
 - Tuy nhiên, việc build thành công và kiểm tra mã nguồn không chứng minh người dùng đã cài đúng artifact, cũng không thay thế kiểm tra giao diện trên Oppo Reno5. Chưa được ghi nhận là đã nghiệm thu.
 - Bước xác minh tiếp theo: xác nhận APK đang được mở có phải artifact từ run `49200834261` hay không; nếu chưa cài đúng bản, cung cấp/cài đúng artifact và kiểm tra lại. Nếu đã cài đúng artifact mà vẫn là giao diện cũ, cần lấy ảnh màn hình hoặc thông tin phiên bản/build đang chạy để truy nguyên WebView/cache/đường dẫn entry point trước khi sửa tiếp.
+
+
+## Sửa đúng bố cục dashboard đã duyệt – 14/12/2026
+
+- Người dùng xác nhận đã cài APK run `49200834261` nhưng vẫn thấy giao diện cũ. Kiểm tra lại lịch sử commit cho thấy lần tích hợp trước chỉ áp dụng CSS lên dashboard cũ; file demo đã bị xóa mà bố cục demo chưa được chuyển đầy đủ sang màn hình chính. Kết luận trước đó rằng giao diện mới đã tích hợp hoàn chỉnh là sai.
+- Đã sửa trực tiếp ứng dụng thật trên `main`:
+  - Chuyển bố cục dashboard demo vào màn hình Tổng quan production.
+  - Dùng số liệu thật từ giao dịch và ví; không dùng số dư/giao dịch minh họa.
+  - Thêm biểu đồ dòng tiền thực tế, chọn 7 ngày hoặc tháng này.
+  - Giữ chức năng ẩn/hiện tổng tài sản, thêm giao dịch, quét QR, lịch hẹn, quản lý ví, xem giao dịch gần đây và các lịch nhắc đến hạn.
+  - Giữ nguyên các màn hình giao dịch, ví, thanh toán, cài đặt và các luồng dữ liệu hiện có.
+- Commit mã giao diện: `6f506aba5c83c3223bd6ec67ef296bc4dac0cacc`; commit CSS: `ad1e860750259299bd723b7aabd051bb2e7c107e`.
+- Đã khởi chạy build kiểm tra APK mới: GitHub Actions run **49202092485** (run number 220), từ commit có thay đổi dashboard `f7c0b7bf7ff098c943075409a8ec8bcc1bd1275a`.
+- Workflow APK đã được trả về chế độ `workflow_dispatch` sau khi khởi chạy build một lần; không giữ trigger push.
+- Trạng thái tại thời điểm ghi: build đang chạy; chưa có APK mới và chưa nghiệm thu trên điện thoại. Chỉ gửi bản cài sau khi build thành công và artifact được xác nhận.
+- Không thay đổi dữ liệu, số dư, giao dịch, tài khoản, schema Supabase hoặc dữ liệu Ví QR trong lần sửa giao diện này.
