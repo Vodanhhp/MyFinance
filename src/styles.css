@@ -1384,3 +1384,19 @@ html[data-theme="light"] .mf-demo-tx-empty{color:#71877e}
   .mf-demo-actions{gap:6px}
   .mf-demo-actions button b{font-size:10px}
 }
+
+
+/* Minimal PIN / biometric unlock screen */
+.pin-unlock-shell{background:#f3f7f4;padding:18px}
+.pin-unlock-card{width:min(100%,340px);padding:28px 22px 22px;border-radius:20px;text-align:center;box-shadow:0 12px 36px #12351b0d}
+.pin-unlock-card h1{font-size:22px;letter-spacing:-.4px;margin:0 0 18px}
+.pin-fingerprint-mark{width:72px;height:72px;border-radius:50%;margin:0 auto 17px;display:grid;place-items:center;background:#e7f5ec;color:#07824d}
+.pin-unlock-card form{text-align:left}
+.pin-unlock-card label{font-size:12px;margin:0 0 13px}
+.pin-unlock-card .auth-input{height:50px;border-radius:12px;margin-top:7px}
+.pin-unlock-card .auth-input input{font-size:17px;letter-spacing:3px}
+.pin-unlock-card .primary-btn{height:46px;margin-top:4px;font-size:13px}
+.pin-biometric-button{width:100%;min-height:52px;margin-top:12px;border:1px solid #dcebe1;border-radius:12px;background:#f7fbf8;color:#087f4e;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:700}
+.pin-biometric-button:disabled{opacity:.6}
+.pin-unlock-card .auth-message{text-align:center;font-size:12px}
+@media(max-width:390px){.pin-unlock-card{padding:24px 19px 20px}.pin-fingerprint-mark{width:66px;height:66px}}
