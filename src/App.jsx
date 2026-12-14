@@ -811,7 +811,7 @@ function MainApp() {
   const syncAllData=async(manual=false,forceFull=false)=>{
     const userId=session?.user?.id;
     if(autoSyncRunning.current||!userId||!supabase)return;
-    if(!navigator.onLine){setCloudSyncStatus("error");setCloudMessage("Thiết bị đang mất kết nối mạng.");if(manual)setToast("Không thể đồng bộ: thiết bị đang mất kết nối mạng.");return;}
+    if(!navigator.onLine){setCloudSyncStatus("error");setCloudMessage("Thiết bị đang mất kết nối mạng.");setCloudBusy(false);if(manual)setToast("Không thể đồng bộ: thiết bị đang mất kết nối mạng.");return;}
     autoSyncRunning.current=true;
     const syncStartedAt=new Date().toISOString();
     setCloudSyncStatus("syncing");setCloudMessage("");
@@ -852,7 +852,7 @@ function MainApp() {
       setReminders(r.data||[]);
       setAccountOpeningBalances(Object.fromEntries(accounts.map(x=>[x.name,Number(x.opening_balance)||0])));
       setData(current=>{
-        const merged=fullSync?tx:[...new Map([...tx,...(current.transactions||[])].map(item=>[item.id,item])).values()];
+        const merged=fullSync?tx:[...new Map([...(current.transactions||[]),...tx].map(item=>[item.id,item])).values()];
         return {transactions:merged.sort(sortNewestFirst),accounts:accountNames};
       });
       localStorage.setItem(cursorKey,syncStartedAt);
