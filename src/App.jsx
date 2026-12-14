@@ -1,3 +1,4 @@
+import DemoPreview from "./DemoPreview";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { App as CapacitorApp } from "@capacitor/app";
 import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
@@ -582,7 +583,7 @@ function AuthScreen() {
   return <div className="auth-shell"><div className="auth-card"><div className="brand auth-brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div><div className="auth-symbol"><LockKeyhole size={25}/></div><h1>{title}</h1><p className="auth-intro">Dữ liệu tài chính được lưu trong tài khoản riêng của bạn, không công khai trên GitHub.</p><form onSubmit={submit}><label>Email<div className="auth-input"><Mail size={17}/><input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="email@example.com"/></div></label>{mode!=="recovery"&&<label>Mật khẩu<div className="auth-input"><LockKeyhole size={17}/><input type="password" autoComplete={mode==="login"?"current-password":"new-password"} minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Tối thiểu 8 ký tự"/></div></label>}<button className="primary-btn full" disabled={busy}>{busy?<LoaderCircle className="spin"/>:null}{mode==="login"?"Đăng nhập":mode==="signup"?"Tạo tài khoản":"Gửi liên kết khôi phục"}</button></form>{error&&<div className="auth-message">{error}</div>}{message&&<div className="auth-message">{message}</div>}{mode==="login"&&<button className="auth-switch" onClick={()=>{setMode("recovery");setMessage("");setError("");}}>Quên mật khẩu?</button>}<button className="auth-switch" onClick={()=>{setMode(mode==="login"?"signup":"login");setMessage("");setError("");setPassword("");}}>{mode==="login"?"Chưa có tài khoản? Đăng ký":mode==="signup"?"Đã có tài khoản? Đăng nhập":"Quay lại đăng nhập"}</button><small className="auth-foot">Kết nối riêng · Mã hóa khi truyền tải · Phân quyền theo tài khoản</small></div></div>;
 }
 
-export default function App() {
+function MainApp() {
   const [session,setSession] = useState(null);
   const [authChecked,setAuthChecked] = useState(false);
   const [data,setData] = useState({transactions:[],accounts:[]});
@@ -1180,3 +1181,5 @@ function TransactionRow({t}) {
     </div>}
   </>;
 }
+
+export default function App() { const demo = new URLSearchParams(window.location.search).get("demo")==="1"; return demo ? <DemoPreview/> : <MainApp/>; }
