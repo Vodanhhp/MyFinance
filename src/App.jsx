@@ -828,7 +828,8 @@ function MainApp() {
       const nextNames=accountNames.slice().sort().join("|");
       const cursorKey="myfinance247.sync-cursor.v1."+userId;
       const savedCursor=localStorage.getItem(cursorKey);
-      const fullSync=forceFull||!savedCursor||!cloudReady||cachedNames!==nextNames;
+      const lastFullSync=Number(localStorage.getItem("myfinance247.full-sync-at.v1."+userId)||0);
+      const fullSync=forceFull||manual||!savedCursor||!cloudReady||cachedNames!==nextNames||Date.now()-lastFullSync>24*60*60*1000;
       const transactionRows=[];
       const pageSize=1000;
       for(let offset=0;;offset+=pageSize){
@@ -856,6 +857,7 @@ function MainApp() {
         return {transactions:merged.sort(sortNewestFirst),accounts:accountNames};
       });
       localStorage.setItem(cursorKey,syncStartedAt);
+      if(fullSync)localStorage.setItem("myfinance247.full-sync-at.v1."+userId,String(Date.now()));
       setCloudReady(true);setCloudSyncStatus("synced");setCloudBusy(false);
     }catch(error){
       // Giữ nguyên cache đang hiển thị; lần có mạng hoặc sự kiện tiếp theo sẽ thử đồng bộ lại.
@@ -876,7 +878,7 @@ function MainApp() {
     let disposed=false;
     const scheduleSync=payload=>{
       if(autoSyncTimer.current)clearTimeout(autoSyncTimer.current);
-      const forceFull=payload?.eventType==="DELETE";
+      const forceFull=payload?.eventType!=="INSERT";
       autoSyncTimer.current=setTimeout(()=>{if(!disposed)syncAllDataRef.current?.(false,forceFull);},450);
     };
     const channel=supabase.channel("myfinance-live-"+userId)
