@@ -403,7 +403,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       // bn is optional. Do not send the unverified name embedded in a QR;
       // the receiving bank should resolve the beneficiary from account + bank code.
       deeplink.searchParams.delete("bn");
-      // VietQR documents url as a return URL; use the production HTTPS app domain.
+      // Return to the installed Android app through its registered custom scheme.
       deeplink.searchParams.set("url", PAYMENT_RETURN_URL);
       const paymentUrl = deeplink.toString();
       const supportsAutofill = Number(supportedApp.autofill) === 1 || supportedApp.autofill === true;
