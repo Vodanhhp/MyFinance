@@ -716,8 +716,8 @@ function MainApp() {
       .then(handle=>{listener=handle;if(!alive)handle.remove();})
       .catch(error=>console.warn("Không đăng ký được bộ nhận liên kết ứng dụng:",error));
     CapacitorApp.getLaunchUrl().then(launch=>{if(launch?.url)handleAuthDeepLink(launch.url);}).catch(()=>{});
-    supabase.auth.getSession().then(({data:{session}})=>{if(alive){setSession(session);setAuthChecked(true);}});
-    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,next)=>{setSession(next);if(event==="PASSWORD_RECOVERY"){recoveryAuthPending=true;window.history.replaceState({},document.title,window.location.pathname+window.location.search+"#type=recovery");setShowAccountPanel(true);}});
+    supabase.auth.getSession().then(({data:{session}})=>{if(alive){const userId=session?.user?.id;let shouldLock=false;if(userId){try{shouldLock=!!localStorage.getItem(pinStorageKey(userId));}catch{}}setIsLocked(shouldLock);biometricAttempted.current=false;setSession(session);setAuthChecked(true);}});
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,next)=>{if(event==="SIGNED_IN"||event==="SIGNED_OUT"){const userId=next?.user?.id;let shouldLock=false;if(userId){try{shouldLock=!!localStorage.getItem(pinStorageKey(userId));}catch{}}setIsLocked(shouldLock);biometricAttempted.current=false;}setSession(next);if(event==="PASSWORD_RECOVERY"){recoveryAuthPending=true;window.history.replaceState({},document.title,window.location.pathname+window.location.search+"#type=recovery");setShowAccountPanel(true);}});
     return ()=>{alive=false;listener?.remove();subscription.unsubscribe();};
   },[]);
 
