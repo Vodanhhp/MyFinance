@@ -920,7 +920,7 @@ function MainApp() {
     try{
       const [a,c,r]=await Promise.all([
         supabase.from("mf_accounts").select("*").eq("user_id",userId).order("name"),
-        supabase.from("mf_categories").select("id,user_id,original_name,canonical_name,group_name,flow_type,is_system").eq("user_id",userId).order("canonical_name"),
+        supabase.from("mf_categories").select("id,user_id,original_name,canonical_name,group_name,flow_type,is_system").or("user_id.is.null,user_id.eq."+userId).order("canonical_name"),
         supabase.from("mf_reminders").select("*").eq("user_id",userId).order("due_at")
       ]);
       if(a.error||c.error||r.error)throw a.error||c.error||r.error;
@@ -1172,7 +1172,7 @@ function MainApp() {
     const {data:accounts,error:accountError}=await supabase.from("mf_accounts").upsert(accountRows,{onConflict:"user_id,name"}).select("id,name");
     if(accountError)throw accountError;
     const accountByName=new Map((accounts||[]).map(a=>[a.name,a.id]));
-    const {data:cats,error:catError}=await supabase.from("mf_categories").select("id,original_name,canonical_name,group_name,flow_type").eq("user_id",userId);
+    const {data:cats,error:catError}=await supabase.from("mf_categories").select("id,original_name,canonical_name,group_name,flow_type").or("user_id.is.null,user_id.eq."+userId);
     if(catError)throw catError;
     const catByOriginal=new Map((cats||[]).filter(c=>c.original_name).map(c=>[c.original_name,c]));
     const payload=rows.map(t=>{
