@@ -296,6 +296,20 @@ jobs:
           if activity is None:
               raise SystemExit("Could not find MainActivity in AndroidManifest.xml")
           activity.set(android + "theme", "@style/AppTheme.NoActionBarLaunch")
+          # Receive Supabase auth callbacks and return from VietQR bank apps
+          # without depending on the optional MyFinance website domain.
+          activity.set(android + "launchMode", "singleTask")
+          def add_deep_link(host):
+              intent = ET.SubElement(activity, "intent-filter")
+              ET.SubElement(intent, "action", {android + "name": "android.intent.action.VIEW"})
+              ET.SubElement(intent, "category", {android + "name": "android.intent.category.DEFAULT"})
+              ET.SubElement(intent, "category", {android + "name": "android.intent.category.BROWSABLE"})
+              ET.SubElement(intent, "data", {
+                  android + "scheme": "com.vieclamhp247.myfinance",
+                  android + "host": host,
+              })
+          add_deep_link("auth")
+          add_deep_link("payment")
           ET.register_namespace("android", ns["android"])
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
 
@@ -304,6 +318,17 @@ jobs:
           main = next(a for a in check.find("application").findall("activity") if a.get(android + "name", "").endswith("MainActivity"))
           if main.get(android + "theme") != "@style/AppTheme.NoActionBarLaunch":
               raise SystemExit("MainActivity launch theme was not applied")
+          if main.get(android + "launchMode") != "singleTask":
+              raise SystemExit("MainActivity must use singleTask for app deep links")
+          filters = main.findall("intent-filter")
+          registered_hosts = {
+              data.get(android + "host")
+              for intent in filters
+              for data in intent.findall("data")
+              if data.get(android + "scheme") == "com.vieclamhp247.myfinance"
+          }
+          if not {"auth", "payment"}.issubset(registered_hosts):
+              raise SystemExit(f"Missing MyFinance deep-link hosts: {registered_hosts}")
           if not (splash_dir / "myfinance_splash_logo.png").is_file():
               raise SystemExit("Dedicated splash logo was not generated")
           PY
