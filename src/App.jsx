@@ -867,7 +867,19 @@ function MainApp() {
         const savedFlowType=x.original_data?.flowType||x.flow_type;
         return {id:x.id,date:x.occurred_at,createdAt:x.created_at,amount:Number(x.amount),currency:x.currency,wallet:accounts.find(account=>account.id===x.account_id)?.name||"Chưa xác định",category:x.canonical_category||"Chưa phân loại",originalCategory:x.original_category||"",canonicalGroup:x.canonical_group||"Cần rà soát",note:x.note||"",duplicateFlag:x.duplicate_flag||"",reviewFlag:x.review_flag||"",flowType:savedFlowType,transferPairId:x.transfer_pair_id||null,excludedFromReports:!!x.excluded_from_reports,raw:{...(x.original_data||{}),flowType:savedFlowType,walletTransfer:!!x.transfer_pair_id}};
       });
-      setCategoryRows(Array.isArray(c.data)?c.data.filter(x=>x&&typeof x==="object"):[]);
+      const loadedCategories=Array.isArray(c.data)?c.data.filter(x=>x&&typeof x==="object"):[];
+      // Bảo đảm mỗi tài khoản có danh mục Chi "Góp họ"; chỉ bổ sung nếu chưa tồn tại,
+      // không sửa danh mục cũ hoặc giao dịch đã ghi nhận.
+      const hasGopHoExpense=loadedCategories.some(x=>x.flow_type==="expense"&&String(x.canonical_name||"").trim().normalize("NFC").toLocaleLowerCase("vi")==="góp họ");
+      if(!hasGopHoExpense){
+        const {data:gopHoCategory,error:gopHoError}=await supabase.from("mf_categories").insert({
+          user_id:userId,original_name:"Góp họ",canonical_name:"Góp họ",
+          group_name:"Chi tiêu",flow_type:"expense",is_system:false
+        }).select("id,user_id,original_name,canonical_name,group_name,flow_type,is_system").single();
+        if(gopHoError)throw gopHoError;
+        loadedCategories.push(gopHoCategory);
+      }
+      setCategoryRows(loadedCategories);
       setReminders(r.data||[]);
       setAccountOpeningBalances(Object.fromEntries(accounts.map(x=>[x.name,Number(x.opening_balance)||0])));
       setData(current=>{
