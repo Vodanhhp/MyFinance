@@ -780,29 +780,23 @@ function MainApp() {
   },[appIsActive,isLocked,session?.user?.id]);
 
   useEffect(()=>{
-    let alive=true;
-    const load=async()=>{
-      if(!session?.user?.id){setCloudReady(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setSelectedWallet("");return;}
-      setCloudReady(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setSelectedWallet("");dueAlertKeys.current.clear();
-      setCloudBusy(true);setCloudSyncStatus("syncing");setCloudMessage("");
-      const [a,t,c,r]=await Promise.all([
-        supabase.from("mf_accounts").select("*").eq("user_id",session.user.id).order("name"),
-        supabase.from("mf_transactions").select("*").eq("user_id",session.user.id).order("occurred_at",{ascending:false}).order("created_at",{ascending:false}).range(0,9999),
-        supabase.from("mf_categories").select("id,user_id,original_name,canonical_name,group_name,flow_type,is_system").order("canonical_name"),
-        supabase.from("mf_reminders").select("*").eq("user_id",session.user.id).order("due_at")
-      ]);
-      if(!alive)return;
-      if(a.error||t.error||c.error||r.error){const message=a.error?.message||t.error?.message||c.error?.message||r.error?.message||"Không tải được dữ liệu.";setCloudMessage(message);setCloudSyncStatus("error");setCloudBusy(false);return;}
-      const accounts=a.data||[];
-      setCategoryRows(Array.isArray(c.data)?c.data.filter(x=>x&&typeof x==="object"):[]);
-      setReminders(r.data||[]);
-      setAccountOpeningBalances(Object.fromEntries(accounts.map(x=>[x.name,Number(x.opening_balance)||0])));
-      const tx=(t.data||[]).map(x=>{const savedFlowType=x.original_data?.flowType||x.flow_type;return {id:x.id,date:x.occurred_at,createdAt:x.created_at,amount:Number(x.amount),currency:x.currency,wallet:accounts.find(a=>a.id===x.account_id)?.name||"Chưa xác định",category:x.canonical_category||"Chưa phân loại",originalCategory:x.original_category||"",canonicalGroup:x.canonical_group||"Cần rà soát",note:x.note||"",duplicateFlag:x.duplicate_flag||"",reviewFlag:x.review_flag||"",flowType:savedFlowType,transferPairId:x.transfer_pair_id||null,excludedFromReports:!!x.excluded_from_reports,raw:{...(x.original_data||{}),flowType:savedFlowType,walletTransfer:!!x.transfer_pair_id}};});
-      setData({transactions:tx,accounts:accounts.map(x=>x.name)});
-      setCloudReady(true);setCloudSyncStatus("synced");setCloudBusy(false);
-    };
-    load();
-    return ()=>{alive=false;};
+    const userId=session?.user?.id;
+    if(!userId){setCloudReady(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setSelectedWallet("");return;}
+    dueAlertKeys.current.clear();
+    let hasCache=false;
+    try{
+      const raw=localStorage.getItem(cacheKey(userId));
+      if(raw){
+        const cached=JSON.parse(raw);
+        if(cached&&Array.isArray(cached.transactions)&&Array.isArray(cached.accounts)){
+          setData(cached);setCloudReady(true);hasCache=true;
+        }
+      }
+    }catch(error){console.warn("MyFinance local cache:",error?.message||error);}
+    if(!hasCache){setCloudReady(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setSelectedWallet("");}
+    setCloudBusy(true);setCloudSyncStatus("syncing");setCloudMessage("");
+    // Cache-first: hiển thị dữ liệu trên máy trước, đồng bộ Cloud chạy nền.
+    Promise.resolve().then(()=>syncAllDataRef.current?.(false,!hasCache)).catch(error=>console.warn("MyFinance startup sync:",error?.message||error));
   },[session?.user?.id]);
 
   useEffect(()=>{
@@ -814,31 +808,60 @@ function MainApp() {
   const syncAllDataRef=useRef(null);
   const autoSyncTimer=useRef(null);
   const autoSyncRunning=useRef(false);
-  const syncAllData=async(manual=false)=>{
+  const syncAllData=async(manual=false,forceFull=false)=>{
     const userId=session?.user?.id;
     if(autoSyncRunning.current||!userId||!supabase)return;
     if(!navigator.onLine){setCloudSyncStatus("error");setCloudMessage("Thiết bị đang mất kết nối mạng.");if(manual)setToast("Không thể đồng bộ: thiết bị đang mất kết nối mạng.");return;}
     autoSyncRunning.current=true;
+    const syncStartedAt=new Date().toISOString();
     setCloudSyncStatus("syncing");setCloudMessage("");
     try{
-      const [a,t,c,r]=await Promise.all([
+      const [a,c,r]=await Promise.all([
         supabase.from("mf_accounts").select("*").eq("user_id",userId).order("name"),
-        supabase.from("mf_transactions").select("*").eq("user_id",userId).order("occurred_at",{ascending:false}).order("created_at",{ascending:false}).range(0,9999),
         supabase.from("mf_categories").select("id,user_id,original_name,canonical_name,group_name,flow_type,is_system").order("canonical_name"),
         supabase.from("mf_reminders").select("*").eq("user_id",userId).order("due_at")
       ]);
-      const error=a.error||t.error||c.error||r.error;
-      if(error)throw error;
+      if(a.error||c.error||r.error)throw a.error||c.error||r.error;
       const accounts=a.data||[];
-      const tx=(t.data||[]).map(x=>{const savedFlowType=x.original_data?.flowType||x.flow_type;return {id:x.id,date:x.occurred_at,createdAt:x.created_at,amount:Number(x.amount),currency:x.currency,wallet:accounts.find(account=>account.id===x.account_id)?.name||"Chưa xác định",category:x.canonical_category||"Chưa phân loại",originalCategory:x.original_category||"",canonicalGroup:x.canonical_group||"Cần rà soát",note:x.note||"",duplicateFlag:x.duplicate_flag||"",reviewFlag:x.review_flag||"",flowType:savedFlowType,transferPairId:x.transfer_pair_id||null,excludedFromReports:!!x.excluded_from_reports,raw:{...(x.original_data||{}),flowType:savedFlowType,walletTransfer:!!x.transfer_pair_id}};});
+      const accountNames=accounts.map(x=>x.name);
+      const cachedNames=(data.accounts||[]).slice().sort().join("|");
+      const nextNames=accountNames.slice().sort().join("|");
+      const cursorKey="myfinance247.sync-cursor.v1."+userId;
+      const savedCursor=localStorage.getItem(cursorKey);
+      const fullSync=forceFull||!savedCursor||!cloudReady||cachedNames!==nextNames;
+      const transactionRows=[];
+      const pageSize=1000;
+      for(let offset=0;;offset+=pageSize){
+        let query=supabase.from("mf_transactions").select("*").eq("user_id",userId)
+          .order("occurred_at",{ascending:false}).order("created_at",{ascending:false})
+          .range(offset,offset+pageSize-1);
+        if(!fullSync){
+          const overlap=new Date(Math.max(0,Date.parse(savedCursor)-2000)).toISOString();
+          query=query.gte("updated_at",overlap);
+        }
+        const {data:page,error}=await query;
+        if(error)throw error;
+        transactionRows.push(...(page||[]));
+        if(!page||page.length<pageSize)break;
+      }
+      const tx=transactionRows.map(x=>{
+        const savedFlowType=x.original_data?.flowType||x.flow_type;
+        return {id:x.id,date:x.occurred_at,createdAt:x.created_at,amount:Number(x.amount),currency:x.currency,wallet:accounts.find(account=>account.id===x.account_id)?.name||"Chưa xác định",category:x.canonical_category||"Chưa phân loại",originalCategory:x.original_category||"",canonicalGroup:x.canonical_group||"Cần rà soát",note:x.note||"",duplicateFlag:x.duplicate_flag||"",reviewFlag:x.review_flag||"",flowType:savedFlowType,transferPairId:x.transfer_pair_id||null,excludedFromReports:!!x.excluded_from_reports,raw:{...(x.original_data||{}),flowType:savedFlowType,walletTransfer:!!x.transfer_pair_id}};
+      });
       setCategoryRows(Array.isArray(c.data)?c.data.filter(x=>x&&typeof x==="object"):[]);
       setReminders(r.data||[]);
       setAccountOpeningBalances(Object.fromEntries(accounts.map(x=>[x.name,Number(x.opening_balance)||0])));
-      setData({transactions:tx,accounts:accounts.map(x=>x.name)});
-      setCloudReady(true);
+      setData(current=>{
+        const merged=fullSync?tx:[...new Map([...tx,...(current.transactions||[])].map(item=>[item.id,item])).values()];
+        return {transactions:merged.sort(sortNewestFirst),accounts:accountNames};
+      });
+      localStorage.setItem(cursorKey,syncStartedAt);
+      setCloudReady(true);setCloudSyncStatus("synced");setCloudBusy(false);
     }catch(error){
-      // Đồng bộ nền: giữ nguyên dữ liệu đang hiển thị và thử lại ở lần có mạng/hoạt động tiếp theo.
+      // Giữ nguyên cache đang hiển thị; lần có mạng hoặc sự kiện tiếp theo sẽ thử đồng bộ lại.
       console.warn("MyFinance background sync:",error?.message||error);
+      setCloudSyncStatus("error");
+      if(manual)setToast("Chưa đồng bộ được: "+(error?.message||"Lỗi kết nối."));
     }finally{
       autoSyncRunning.current=false;
     }
@@ -850,9 +873,10 @@ function MainApp() {
     const userId=session?.user?.id;
     if(!userId||!supabase)return;
     let disposed=false;
-    const scheduleSync=()=>{
+    const scheduleSync=payload=>{
       if(autoSyncTimer.current)clearTimeout(autoSyncTimer.current);
-      autoSyncTimer.current=setTimeout(()=>{if(!disposed)syncAllDataRef.current?.();},450);
+      const forceFull=payload?.eventType==="DELETE";
+      autoSyncTimer.current=setTimeout(()=>{if(!disposed)syncAllDataRef.current?.(false,forceFull);},450);
     };
     const channel=supabase.channel("myfinance-live-"+userId)
       .on("postgres_changes",{event:"*",schema:"public",table:"mf_accounts",filter:"user_id=eq."+userId},scheduleSync)
@@ -1027,7 +1051,7 @@ function MainApp() {
     const catByOriginal=new Map((cats||[]).filter(c=>c.original_name).map(c=>[c.original_name,c]));
     const payload=rows.map(t=>{
       const c=catByOriginal.get(t.originalCategory)|| (cats||[]).find(x=>x.canonical_name===t.category);
-      return {id:t.id,user_id:userId,account_id:accountByName.get(t.wallet||"Chưa xác định")||null,occurred_at:parseDate(t.date).toISOString(),amount:Number(t.amount)||0,currency:t.currency||"VND",flow_type:(String(t.flowType||"").startsWith("loan_")||classify(t)==="wallet_transfer")?"transfer":(t.flowType||classify(t)),category_id:c?.id||null,original_category:t.originalCategory||null,canonical_category:t.category||c?.canonical_name||"Chưa phân loại",canonical_group:t.canonicalGroup||c?.group_name||"Cần rà soát",note:t.note||"",excluded_from_reports:classify(t)==="adjustment"?!!t.excludedFromReports:!["income","expense"].includes(classify(t)),transfer_pair_id:t.transferPairId||null,created_at:t.createdAt||new Date().toISOString(),duplicate_flag:t.duplicateFlag||null,review_flag:t.reviewFlag||null,source_name:t.sourceName||null,source_row_number:t.sourceIndex??null,original_data:{...(t.raw||{}),...(String(t.flowType||"").startsWith("loan_")?{flowType:t.flowType}: {})},import_batch_id:batchId};
+      return {id:t.id,user_id:userId,updated_at:new Date().toISOString(),account_id:accountByName.get(t.wallet||"Chưa xác định")||null,occurred_at:parseDate(t.date).toISOString(),amount:Number(t.amount)||0,currency:t.currency||"VND",flow_type:(String(t.flowType||"").startsWith("loan_")||classify(t)==="wallet_transfer")?"transfer":(t.flowType||classify(t)),category_id:c?.id||null,original_category:t.originalCategory||null,canonical_category:t.category||c?.canonical_name||"Chưa phân loại",canonical_group:t.canonicalGroup||c?.group_name||"Cần rà soát",note:t.note||"",excluded_from_reports:classify(t)==="adjustment"?!!t.excludedFromReports:!["income","expense"].includes(classify(t)),transfer_pair_id:t.transferPairId||null,created_at:t.createdAt||new Date().toISOString(),duplicate_flag:t.duplicateFlag||null,review_flag:t.reviewFlag||null,source_name:t.sourceName||null,source_row_number:t.sourceIndex??null,original_data:{...(t.raw||{}),...(String(t.flowType||"").startsWith("loan_")?{flowType:t.flowType}: {})},import_batch_id:batchId};
     });
     for(let i=0;i<payload.length;i+=250){
       const {error}=await supabase.from("mf_transactions").upsert(payload.slice(i,i+250),{onConflict:"id"});
