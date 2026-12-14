@@ -711,7 +711,7 @@ function MainApp() {
       .catch(error=>console.warn("Không đăng ký được bộ nhận liên kết ứng dụng:",error));
     CapacitorApp.getLaunchUrl().then(launch=>{if(launch?.url)handleAuthDeepLink(launch.url);}).catch(()=>{});
     supabase.auth.getSession().then(({data:{session}})=>{if(alive){setSession(session);setAuthChecked(true);}});
-    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);});
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,next)=>{setSession(next);if(event==="PASSWORD_RECOVERY"){window.history.replaceState({},document.title,window.location.pathname+window.location.search+"#type=recovery");setShowAccountPanel(true);}});
     return ()=>{alive=false;listener?.remove();subscription.unsubscribe();};
   },[]);
 
