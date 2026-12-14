@@ -1036,3 +1036,153 @@ html[data-theme="dark"] .report-exclusion-toggle{background:#1d2a23;border-color
 .topbar-sync-button.is-error{background:#fff0f1;border-color:#f2c2c8;color:#c92f42}
 .topbar-sync-button:disabled{opacity:1;cursor:default}
 @media(max-width:420px){.topbar-sync-button{padding:7px 9px;font-size:11px;gap:5px}.topbar .brand small{display:none}}
+
+
+/* MyFinance Premium Refresh – 14/12/2026 */
+.app-shell{
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(24,166,106,.10),transparent 34%),
+    #0d1512;
+}
+.topbar{
+  height:72px;
+  background:linear-gradient(115deg,#10271d 0%,#12231c 58%,#173729 100%);
+  border-bottom:1px solid rgba(93,190,139,.18);
+  box-shadow:0 8px 24px rgba(0,0,0,.16);
+}
+.brand-mark{
+  width:43px;height:43px;border-radius:15px;
+  background:linear-gradient(145deg,#32d58b,#087448);
+  box-shadow:0 7px 18px rgba(27,198,119,.28),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.brand b{letter-spacing:-.55px}
+.content{padding-top:22px}
+.welcome{margin-bottom:20px}
+.welcome-avatar{
+  width:54px;height:54px;flex-basis:54px;
+  background:linear-gradient(145deg,#1d6948,#123b2b);
+  border:1px solid rgba(82,218,151,.55);
+  box-shadow:0 5px 16px rgba(0,0,0,.2);
+}
+.welcome h1{font-size:26px;letter-spacing:-.9px}
+.welcome-art{
+  width:52px;height:52px;border-radius:17px;
+  background:linear-gradient(145deg,#1a4933,#123324);
+  border:1px solid rgba(76,219,152,.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.balance-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:22px 21px 19px;border:1px solid rgba(122,255,190,.23);
+  border-radius:25px;
+  background:linear-gradient(125deg,#087c4b 0%,#075b3b 52%,#123d2d 100%);
+  box-shadow:0 17px 35px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14);
+}
+.balance-card:before,.balance-card:after{
+  content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none;
+}
+.balance-card:before{
+  width:230px;height:230px;right:-90px;top:-135px;
+  border:1px solid rgba(203,255,226,.17);
+  box-shadow:0 0 0 20px rgba(203,255,226,.035),0 0 0 42px rgba(203,255,226,.025);
+}
+.balance-card:after{
+  width:130px;height:130px;right:15px;bottom:-100px;
+  background:rgba(68,226,147,.13);filter:blur(3px);
+}
+.balance-head{font-size:12px;letter-spacing:.15px}
+.balance-amount-row{margin:17px 0 20px}
+.balance-amount-row>strong{font-size:clamp(27px,7vw,34px);letter-spacing:-1.25px;text-shadow:0 2px 12px rgba(0,0,0,.12)}
+.balance-visibility{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28)}
+.balance-foot{gap:0;justify-content:space-between;border-top:1px solid rgba(255,255,255,.18);padding-top:13px;font-size:11px}
+.stats-grid{gap:12px;margin-top:14px}
+.stat-card{
+  padding:15px;border-radius:19px;
+  background:linear-gradient(145deg,#182720,#131f19);
+  border:1px solid #2a4135;
+  box-shadow:0 7px 20px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.stat-top{font-size:11px}
+.stat-icon{width:34px;height:34px;border-radius:12px}
+.stat-card strong{font-size:18px;letter-spacing:-.55px;margin:10px 0 4px}
+.stat-card small{font-size:10px}
+.section-head{margin:26px 2px 12px}
+.section-head h2{font-size:16px;letter-spacing:-.4px}
+.quick-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.quick-grid button{
+  min-height:104px;padding:13px 5px 11px;
+  border-radius:18px;border:1px solid #2b4035;
+  background:linear-gradient(150deg,#192820,#131e18);
+  box-shadow:0 6px 16px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.quick-grid button:active{transform:translateY(1px) scale(.975)}
+.quick-icon{width:43px;height:43px;border-radius:15px}
+.quick-grid b{font-size:10px;line-height:1.25;text-align:center;color:#e7f1eb}
+.tx-list,.reminder-card,.wallet-card,.report-card,.category-list,.settings-card,.info-card{
+  border-radius:18px;border-color:#2a3d33;
+  box-shadow:0 6px 18px rgba(0,0,0,.11);
+}
+.tx-row{padding:14px 13px;border-color:#26382f}
+.tx-icon{width:41px;height:41px;flex-basis:41px;border-radius:14px}
+.tx-main b{font-size:12px}
+.tx-main small{font-size:10px}
+.tx-row>strong{font-size:12px}
+.bottom-nav{
+  background:rgba(16,27,21,.96);
+  border-top:1px solid rgba(104,169,130,.18);
+  box-shadow:0 -9px 28px rgba(0,0,0,.28);
+  backdrop-filter:blur(18px);
+}
+.bottom-nav button{transition:color .18s ease,transform .18s ease}
+.bottom-nav button.selected{color:#51e39b}
+.bottom-nav button.selected:before{
+  width:27px;height:3px;top:6px;border-radius:0 0 4px 4px;
+  background:#42d98f;box-shadow:0 0 12px rgba(66,217,143,.5);
+}
+.topbar-sync-button{
+  border-color:rgba(100,222,155,.3);
+  box-shadow:0 3px 12px rgba(0,0,0,.12);
+}
+@media(max-width:390px){
+  .quick-grid{gap:6px}
+  .quick-grid button{min-height:98px;padding-left:2px;padding-right:2px}
+  .quick-grid b{font-size:9px}
+  .balance-card{padding:19px 17px 17px}
+}
+/* Keep the premium layout balanced in the optional light theme. */
+html[data-theme="light"] .app-shell{
+  background:radial-gradient(ellipse at 8% 0%,rgba(24,166,106,.09),transparent 34%),#f3f8f5;
+}
+html[data-theme="light"] .topbar{
+  background:linear-gradient(115deg,#ffffff,#f3fbf6);
+  border-bottom-color:#dcece2;box-shadow:0 7px 20px rgba(18,73,43,.06);
+}
+html[data-theme="light"] .brand-mark{color:#fff}
+html[data-theme="light"] .welcome-art{
+  background:linear-gradient(145deg,#e1f8eb,#cceedd);border-color:#c5ead4;
+}
+html[data-theme="light"] .balance-card{
+  background:linear-gradient(125deg,#0a8d55 0%,#087047 55%,#075337 100%);
+  border-color:#43b982;
+}
+html[data-theme="light"] .stat-card{
+  background:linear-gradient(145deg,#fff,#f5faf7);
+  border-color:#deebe2;box-shadow:0 7px 20px rgba(22,80,48,.06);
+}
+html[data-theme="light"] .quick-grid button{
+  background:linear-gradient(150deg,#fff,#f5faf7);
+  border-color:#deebe2;box-shadow:0 6px 16px rgba(22,80,48,.055);
+}
+html[data-theme="light"] .quick-grid b{color:#294b39}
+html[data-theme="light"] .tx-list,html[data-theme="light"] .reminder-card,
+html[data-theme="light"] .wallet-card,html[data-theme="light"] .report-card,
+html[data-theme="light"] .category-list,html[data-theme="light"] .settings-card,
+html[data-theme="light"] .info-card{box-shadow:0 6px 18px rgba(22,80,48,.05)}
+html[data-theme="light"] .bottom-nav{
+  background:rgba(255,255,255,.94);
+  border-top-color:#e1eee5;box-shadow:0 -8px 24px rgba(22,80,48,.08);
+}
+html[data-theme="light"] .bottom-nav button.selected{color:#078c54}
+@media(prefers-reduced-motion:reduce){
+  .quick-grid button,.bottom-nav button{transition:none}
+}
