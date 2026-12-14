@@ -765,10 +765,10 @@ export default function App() {
   const syncAllDataRef=useRef(null);
   const autoSyncTimer=useRef(null);
   const autoSyncRunning=useRef(false);
-  const syncAllData=async()=>{
+  const syncAllData=async(manual=false)=>{
     const userId=session?.user?.id;
     if(autoSyncRunning.current||!userId||!supabase)return;
-    if(!navigator.onLine){setCloudSyncStatus("error");setCloudMessage("Thiết bị đang mất kết nối mạng.");return;}
+    if(!navigator.onLine){setCloudSyncStatus("error");setCloudMessage("Thiết bị đang mất kết nối mạng.");if(manual)setToast("Không thể đồng bộ: thiết bị đang mất kết nối mạng.");return;}
     autoSyncRunning.current=true;
     setCloudSyncStatus("syncing");setCloudMessage("");
     try{
@@ -1066,7 +1066,7 @@ export default function App() {
   if(!cloudReady)return <div className="auth-shell"><div className="sync-strip"><LoaderCircle className="spin" size={16}/> Đang tải dữ liệu riêng của bạn...</div></div>;
 
   return <div className="app-shell">
-    <header className="topbar"><div className="brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div><button type="button" className={`topbar-sync-button is-${cloudSyncStatus}`} onClick={syncAllData} disabled={cloudBusy||cloudSyncStatus==="syncing"} title={cloudSyncStatus==="error"?(cloudMessage||"Đồng bộ thất bại"):cloudSyncStatus==="syncing"?"Đang đồng bộ dữ liệu":"Chạm để đồng bộ toàn bộ dữ liệu"}>{cloudSyncStatus==="syncing"||cloudBusy?<><LoaderCircle size={16} className="spin"/> Đang đồng bộ</>:cloudSyncStatus==="error"?<><Cloud size={16}/> Lỗi kết nối</>:<><Check size={16}/> Đã đồng bộ</>}</button></header>
+    <header className="topbar"><div className="brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div><button type="button" className={`topbar-sync-button is-${cloudSyncStatus}`} onClick={()=>syncAllData(true)} disabled={cloudBusy||cloudSyncStatus==="syncing"} title={cloudSyncStatus==="error"?(cloudMessage||"Đồng bộ thất bại"):cloudSyncStatus==="syncing"?"Đang đồng bộ dữ liệu":"Chạm để đồng bộ toàn bộ dữ liệu"}>{cloudSyncStatus==="syncing"||cloudBusy?<><LoaderCircle size={16} className="spin"/> Đang đồng bộ</>:cloudSyncStatus==="error"?<><Cloud size={16}/> Lỗi kết nối</>:<><Check size={16}/> Đã đồng bộ</>}</button></header>
     <AppRenderBoundary key={tab}><main className="content">
       {cloudMessage&&<div className="notice-card"><Cloud size={20}/><div><b>Chưa kết nối được dữ liệu đám mây</b><p>{cloudMessage}</p></div></div>}
       {cloudBusy&&<div className="sync-strip"><LoaderCircle className="spin" size={15}/> Đang đồng bộ dữ liệu...</div>}
