@@ -1,5 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { App as CapacitorApp } from "@capacitor/app";
+
+const MYFINANCE_AUTH_REDIRECT = "com.vieclamhp247.myfinance://auth/callback";
 import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
 import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, BarChart3, Check, ChevronDown, CircleHelp, Cloud, Download, Eye, EyeOff, FileSpreadsheet, Filter, Home, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X, LogOut, LockKeyhole, Mail, LoaderCircle, PiggyBank, Banknote, Landmark, UserRound, Pencil, QrCode, CalendarDays } from "lucide-react";
 import { CATEGORY_MAP, TRANSFER_GROUPS, categoryFor } from "./category-map";
@@ -564,11 +566,11 @@ function AuthScreen() {
     e.preventDefault(); setBusy(true); setMessage(""); setError("");
     try {
       if (mode === "signup") {
-        const {data,error} = await supabase.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{myfinance_onboarding_pending:true}}});
+        const {data,error} = await supabase.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:MYFINANCE_AUTH_REDIRECT,data:{myfinance_onboarding_pending:true}}});
         if(error) throw error;
         setMessage(data.session ? "Tạo tài khoản thành công." : "Đã gửi email xác nhận. Hãy mở email để kích hoạt tài khoản rồi đăng nhập.");
       } else if (mode === "recovery") {
-        const {error} = await supabase.auth.resetPasswordForEmail(email.trim(), {redirectTo:window.location.origin+window.location.pathname});
+        const {error} = await supabase.auth.resetPasswordForEmail(email.trim(), {redirectTo:MYFINANCE_AUTH_REDIRECT});
         if(error) throw error;
         setMessage("Đã gửi liên kết khôi phục mật khẩu. Hãy kiểm tra hộp thư và thư mục Spam.");
       } else {
@@ -668,9 +670,49 @@ function MainApp() {
   useEffect(()=>{
     if(!isSupabaseConfigured){setAuthChecked(true);return;}
     let alive=true;
+    const handleAuthDeepLink=async url=>{
+      try{
+        const incoming=new URL(url);
+        if(incoming.protocol!=="com.vieclamhp247.myfinance:"||incoming.hostname!=="auth"||incoming.pathname!=="/callback")return;
+        const params=new URLSearchParams(incoming.search);
+        const hashParams=new URLSearchParams(incoming.hash.replace(/^#/,""));
+        const errorDescription=params.get("error_description")||hashParams.get("error_description");
+        if(errorDescription)throw new Error(decodeURIComponent(errorDescription.replace(/\+/g," ")));
+        const code=params.get("code");
+        if(code){
+          const {error}=await supabase.auth.exchangeCodeForSession(code);
+          if(error)throw error;
+        }else{
+          const access_token=hashParams.get("access_token")||params.get("access_token");
+          const refresh_token=hashParams.get("refresh_token")||params.get("refresh_token");
+          if(access_token&&refresh_token){
+            const {error}=await supabase.auth.setSession({access_token,refresh_token});
+            if(error)throw error;
+          }else{
+            throw new Error("Liên kết xác thực không chứa mã đăng nhập hợp lệ. Hãy yêu cầu gửi lại email.");
+          }
+        }
+        const recovery=(params.get("type")||hashParams.get("type"))==="recovery";
+        if(recovery){
+          window.history.replaceState({},document.title,window.location.pathname+window.location.search+"#type=recovery");
+          setShowAccountPanel(true);
+        }else{
+          window.history.replaceState({},document.title,window.location.pathname+window.location.search);
+          setShowAccountPanel(false);
+        }
+      }catch(error){
+        console.error("MyFinance auth deep link:",error);
+        setToast("Không hoàn tất được xác thực: "+(error?.message||"Liên kết không hợp lệ."));
+      }
+    };
+    let listener;
+    Promise.resolve(CapacitorApp.addListener("appUrlOpen",event=>handleAuthDeepLink(event.url)))
+      .then(handle=>{listener=handle;if(!alive)handle.remove();})
+      .catch(error=>console.warn("Không đăng ký được bộ nhận liên kết ứng dụng:",error));
+    CapacitorApp.getLaunchUrl().then(launch=>{if(launch?.url)handleAuthDeepLink(launch.url);}).catch(()=>{});
     supabase.auth.getSession().then(({data:{session}})=>{if(alive){setSession(session);setAuthChecked(true);}});
     const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);});
-    return ()=>{alive=false;subscription.unsubscribe();};
+    return ()=>{alive=false;listener?.remove();subscription.unsubscribe();};
   },[]);
 
   useEffect(()=>{
