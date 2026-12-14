@@ -670,6 +670,7 @@ function MainApp() {
   useEffect(()=>{
     if(!isSupabaseConfigured){setAuthChecked(true);return;}
     let alive=true;
+    let recoveryAuthPending=false;
     const handleAuthDeepLink=async url=>{
       try{
         const incoming=new URL(url);
@@ -697,7 +698,7 @@ function MainApp() {
             throw new Error("Liên kết xác thực không chứa mã đăng nhập hợp lệ. Hãy yêu cầu gửi lại email.");
           }
         }
-        const recovery=(params.get("type")||hashParams.get("type"))==="recovery";
+        const recovery=(params.get("type")||hashParams.get("type"))==="recovery"||recoveryAuthPending;
         if(recovery){
           window.history.replaceState({},document.title,window.location.pathname+window.location.search+"#type=recovery");
           setShowAccountPanel(true);
@@ -716,7 +717,7 @@ function MainApp() {
       .catch(error=>console.warn("Không đăng ký được bộ nhận liên kết ứng dụng:",error));
     CapacitorApp.getLaunchUrl().then(launch=>{if(launch?.url)handleAuthDeepLink(launch.url);}).catch(()=>{});
     supabase.auth.getSession().then(({data:{session}})=>{if(alive){setSession(session);setAuthChecked(true);}});
-    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,next)=>{setSession(next);if(event==="PASSWORD_RECOVERY"){window.history.replaceState({},document.title,window.location.pathname+window.location.search+"#type=recovery");setShowAccountPanel(true);}});
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,next)=>{setSession(next);if(event==="PASSWORD_RECOVERY"){recoveryAuthPending=true;window.history.replaceState({},document.title,window.location.pathname+window.location.search+"#type=recovery");setShowAccountPanel(true);}});
     return ()=>{alive=false;listener?.remove();subscription.unsubscribe();};
   },[]);
 
