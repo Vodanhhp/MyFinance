@@ -3,6 +3,8 @@ import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
 import { Mail, LockKeyhole, ShieldCheck, LogOut, LoaderCircle, KeyRound, RefreshCw, UserRound, Camera, Phone, Pencil, Trash2, AlertTriangle } from "lucide-react";
 import { supabase } from "./lib/supabase";
 
+const MYFINANCE_AUTH_REDIRECT = "com.vieclamhp247.myfinance://auth/callback";
+
 export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onAccountDeleted, onClose }) {
   const meta = user?.user_metadata || {};
   const [fullName, setFullName] = useState(meta.full_name || "");
@@ -138,7 +140,7 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onA
   const sendRecovery = async () => {
     setBusy(true); setError(""); setMessage("");
     try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(user.email, { redirectTo: window.location.origin + window.location.pathname });
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(user.email, { redirectTo: MYFINANCE_AUTH_REDIRECT });
       if (resetError) throw resetError;
       setMessage("Đã gửi email khôi phục mật khẩu.");
     } catch (e) { setError(e.message || "Không gửi được email khôi phục."); }
