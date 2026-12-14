@@ -503,3 +503,19 @@ Cập nhật lần cuối: 09/12/2026
 - Workflow APK đã được trả về chế độ `workflow_dispatch` sau khi khởi chạy build một lần; không giữ trigger push.
 - Trạng thái tại thời điểm ghi: build đang chạy; chưa có APK mới và chưa nghiệm thu trên điện thoại. Chỉ gửi bản cài sau khi build thành công và artifact được xác nhận.
 - Không thay đổi dữ liệu, số dư, giao dịch, tài khoản, schema Supabase hoặc dữ liệu Ví QR trong lần sửa giao diện này.
+
+
+## Kiểm tra phân tách tài khoản và rà soát lỗi – 14/12/2026
+
+- Xác nhận MyFinance dùng Supabase Auth; mỗi lần đăng nhập lấy `session.user.id`. Cache giao dịch được đặt theo khóa `myfinance247.v2.<userId>`; kho QR IndexedDB dùng khóa ghép `userId:id`; PIN/biometric và nhắc lịch cũng phân vùng theo userId.
+- Kiểm tra chính sách RLS trực tiếp trên dự án Supabase Loto Lab (`dwugmvuzmsclqxqlsldz`):
+  - `mf_accounts`, `mf_transactions`, `mf_reminders`, `mf_import_batches`, `mf_qr_wallets`, `mf_qr_payment_history`: chính sách yêu cầu `auth.uid() = user_id` cho quyền đọc/ghi tương ứng.
+  - Storage bucket `myfinance-qr-wallets`: chỉ cho tài khoản truy cập thư mục có tên là UID của chính tài khoản.
+  - `mf_categories`: 48 danh mục đều là danh mục hệ thống (`is_system=true`, `user_id=null`), được chia sẻ có chủ đích; danh mục tùy chỉnh bị giới hạn theo UID.
+  - Dữ liệu hiện có trong các bảng tài chính/QR/lịch hẹn đều thuộc một UID; không đọc hay tiết lộ email/UID người dùng trong báo cáo.
+- Kết luận: tài khoản đăng ký mới có UID khác, không tự xem được số dư, giao dịch, ví QR, lịch hẹn hoặc lịch sử QR của tài khoản cũ. Danh mục hệ thống là phần dùng chung.
+- Rà soát mã đăng nhập: đăng ký dùng `supabase.auth.signUp`, đăng nhập dùng `signInWithPassword`; sau khi đổi UID, ứng dụng xóa state dữ liệu đang hiển thị và tải lại theo UID. Không thay đổi tài khoản hay dữ liệu thật để thử nghiệm.
+- Rà soát log Supabase 24 giờ gần nhất: không có lỗi mức ERROR ở Auth, Edge, Realtime hoặc Storage. Có một lỗi PostgreSQL cũ ngày 13/12 về cột `order_index` không tồn tại; chuỗi `order_index` không còn trong mã App.jsx hiện tại. Một truy vấn bị hủy theo yêu cầu cũng xuất hiện trong log.
+- Supabase advisors còn cảnh báo: bảo vệ mật khẩu bị lộ đang tắt; RPC `lotolab_increment_page_views()` (chức năng LotoLab dùng chung project) là SECURITY DEFINER có thể gọi công khai/đã đăng nhập; bảng `mf_categories` có hai policy SELECT chồng lặp (tối ưu hiệu năng); một số khóa ngoại chưa có index (tối ưu hiệu năng). Chưa tự thay đổi các thiết lập/policy này.
+- APK mới build thành công: GitHub Actions run `49202092485`, artifact `16713366283`, SHA-256 `4b3855eb575f951759003183c60df11a2667f751a5368520c405eede483e415c`; file APK đã được xác minh là Android package. Chưa kiểm thử cài đặt thực tế trên điện thoại.
+- Lưu ý quyền riêng tư: metadata GitHub tại thời điểm rà soát trả về `private=false` cho repo `Vodanhhp/MyFinance`. Cần người dùng xác nhận/chủ động chuyển repo sang Private; không tự thay đổi quyền repo trong lần kiểm tra này.
