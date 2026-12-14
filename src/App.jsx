@@ -794,7 +794,7 @@ function MainApp() {
       }
     }catch(error){console.warn("MyFinance local cache:",error?.message||error);}
     if(!hasCache){setCloudReady(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setSelectedWallet("");}
-    setCloudBusy(true);setCloudSyncStatus("syncing");setCloudMessage("");
+    setCloudBusy(!hasCache);setCloudSyncStatus("syncing");setCloudMessage("");
     // Cache-first: hiển thị dữ liệu trên máy trước, đồng bộ Cloud chạy nền.
     Promise.resolve().then(()=>syncAllDataRef.current?.(false,!hasCache)).catch(error=>console.warn("MyFinance startup sync:",error?.message||error));
   },[session?.user?.id]);
