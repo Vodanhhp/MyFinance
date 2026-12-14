@@ -1400,3 +1400,37 @@ html[data-theme="light"] .mf-demo-tx-empty{color:#71877e}
 .pin-biometric-button:disabled{opacity:.6}
 .pin-unlock-card .auth-message{text-align:center;font-size:12px}
 @media(max-width:390px){.pin-unlock-card{padding:24px 19px 20px}.pin-fingerprint-mark{width:66px;height:66px}}
+
+
+/* Transaction type colors: consistent visual cues across the entry form and history. */
+.transaction-kind-switch{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:#17271f;border:1px solid #304b3b;padding:5px}
+.transaction-kind-switch button{min-width:0;padding:10px 3px;border:1px solid transparent;border-radius:9px;font-weight:800;color:#c1d2c7;background:transparent}
+.transaction-kind-switch button.active.income{background:#123e2c;color:#55e09a;border-color:#23784f;box-shadow:none}
+.transaction-kind-switch button.active.expense{background:#48232a;color:#ff858c;border-color:#98424c;box-shadow:none}
+.transaction-kind-switch button.active.loan{background:#202f50;color:#9eb8ff;border-color:#526eae;box-shadow:none}
+.transaction-kind-switch button.active.transfer{background:#203c50;color:#7dd3fc;border-color:#32799c;box-shadow:none}
+.transaction-kind-switch button.active.adjustment{background:#45351d;color:#f4c46d;border-color:#96702e;box-shadow:none}
+html[data-theme="light"] .transaction-kind-switch{background:#edf3ee;border-color:#dce9df}
+html[data-theme="light"] .transaction-kind-switch button{color:#536b5e}
+html[data-theme="light"] .transaction-kind-switch button.active.income{background:#dcf8e8;color:#087f4e;border-color:#8bd5aa}
+html[data-theme="light"] .transaction-kind-switch button.active.expense{background:#ffe5e7;color:#c63845;border-color:#f2a6ad}
+html[data-theme="light"] .transaction-kind-switch button.active.loan{background:#e7edff;color:#405da8;border-color:#b6c5f3}
+html[data-theme="light"] .transaction-kind-switch button.active.transfer{background:#dff3fc;color:#17688e;border-color:#9bd4ed}
+html[data-theme="light"] .transaction-kind-switch button.active.adjustment{background:#fff1d8;color:#986313;border-color:#edcf91}
+.tx-icon.in,.mf-demo-tx-icon.in{background:#123e2c;color:#55e09a}
+.tx-icon.out,.mf-demo-tx-icon.out{background:#48232a;color:#ff858c}
+.tx-icon.move,.mf-demo-tx-icon.move{background:#203c50;color:#7dd3fc}
+.tx-icon.adjusted,.mf-demo-tx-icon.adjusted{background:#45351d;color:#f4c46d}
+.tx-row strong.positive,.mf-demo-tx strong.positive{color:#55d994}
+.tx-row strong.negative,.mf-demo-tx strong.negative{color:#ff858c}
+.tx-row strong.transferred,.tx-detail-amount.transferred{color:#7dd3fc}
+.tx-row strong.adjusted-text,.tx-detail-amount.adjusted-text{color:#f4c46d}
+html[data-theme="light"] .tx-icon.in,html[data-theme="light"] .mf-demo-tx-icon.in{background:#dcf8e8;color:#087f4e}
+html[data-theme="light"] .tx-icon.out,html[data-theme="light"] .mf-demo-tx-icon.out{background:#ffe5e7;color:#c63845}
+html[data-theme="light"] .tx-icon.move,html[data-theme="light"] .mf-demo-tx-icon.move{background:#dff3fc;color:#17688e}
+html[data-theme="light"] .tx-icon.adjusted,html[data-theme="light"] .mf-demo-tx-icon.adjusted{background:#fff1d8;color:#986313}
+html[data-theme="light"] .tx-row strong.positive,html[data-theme="light"] .mf-demo-tx strong.positive{color:#087f4e}
+html[data-theme="light"] .tx-row strong.negative,html[data-theme="light"] .mf-demo-tx strong.negative{color:#c63845}
+html[data-theme="light"] .tx-row strong.transferred,html[data-theme="light"] .tx-detail-amount.transferred{color:#17688e}
+html[data-theme="light"] .tx-row strong.adjusted-text,html[data-theme="light"] .tx-detail-amount.adjusted-text{color:#986313}
+@media(max-width:390px){.transaction-kind-switch{gap:2px;padding:4px}.transaction-kind-switch button{font-size:10px;padding:9px 1px}}
