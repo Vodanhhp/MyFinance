@@ -808,9 +808,20 @@ function MainApp() {
   const syncAllDataRef=useRef(null);
   const autoSyncTimer=useRef(null);
   const autoSyncRunning=useRef(false);
+  const lastSuccessfulSyncAt=useRef(0);
+  const pendingSync=useRef({requested:false,manual:false,forceFull:false});
   const syncAllData=async(manual=false,forceFull=false)=>{
     const userId=session?.user?.id;
-    if(autoSyncRunning.current||!userId||!supabase)return;
+    if(!userId||!supabase)return;
+    // Gộp sự kiện phát sinh trong lúc đang đồng bộ thành tối đa một lượt tiếp theo.
+    if(autoSyncRunning.current){
+      pendingSync.current.requested=true;
+      pendingSync.current.manual=pendingSync.current.manual||manual;
+      pendingSync.current.forceFull=pendingSync.current.forceFull||forceFull;
+      return;
+    }
+    // Focus/Resume/Realtime có thể phát liên tiếp; bỏ lượt kiểm tra trùng ngay sau lần thành công.
+    if(!manual&&!forceFull&&Date.now()-lastSuccessfulSyncAt.current<15000)return;
     if(!navigator.onLine){setCloudSyncStatus("error");setCloudMessage("Thiết bị đang mất kết nối mạng.");setCloudBusy(false);if(manual)setToast("Không thể đồng bộ: thiết bị đang mất kết nối mạng.");return;}
     autoSyncRunning.current=true;
     const syncStartedAt=new Date().toISOString();
@@ -859,6 +870,7 @@ function MainApp() {
       localStorage.setItem(cursorKey,syncStartedAt);
       if(fullSync)localStorage.setItem("myfinance247.full-sync-at.v1."+userId,String(Date.now()));
       setCloudReady(true);setCloudSyncStatus("synced");setCloudBusy(false);
+      lastSuccessfulSyncAt.current=Date.now();
     }catch(error){
       // Giữ nguyên cache đang hiển thị; lần có mạng hoặc sự kiện tiếp theo sẽ thử đồng bộ lại.
       console.warn("MyFinance background sync:",error?.message||error);
@@ -867,6 +879,11 @@ function MainApp() {
       if(manual)setToast("Chưa đồng bộ được: "+(error?.message||"Lỗi kết nối."));
     }finally{
       autoSyncRunning.current=false;
+      if(pendingSync.current.requested){
+        const next=pendingSync.current;
+        pendingSync.current={requested:false,manual:false,forceFull:false};
+        setTimeout(()=>syncAllDataRef.current?.(next.manual,next.forceFull),500);
+      }
     }
   };
   syncAllDataRef.current=syncAllData;
@@ -878,8 +895,9 @@ function MainApp() {
     let disposed=false;
     const scheduleSync=payload=>{
       if(autoSyncTimer.current)clearTimeout(autoSyncTimer.current);
-      const forceFull=payload?.eventType!=="INSERT";
-      autoSyncTimer.current=setTimeout(()=>{if(!disposed)syncAllDataRef.current?.(false,forceFull);},450);
+      // Chỉ UPDATE/DELETE giao dịch mới cần đối soát toàn bộ; Resume/Online và INSERT là tăng dần.
+      const forceFull=payload?.table==="mf_transactions"&&(payload?.eventType==="UPDATE"||payload?.eventType==="DELETE");
+      autoSyncTimer.current=setTimeout(()=>{if(!disposed)syncAllDataRef.current?.(false,forceFull);},800);
     };
     const channel=supabase.channel("myfinance-live-"+userId)
       .on("postgres_changes",{event:"*",schema:"public",table:"mf_accounts",filter:"user_id=eq."+userId},scheduleSync)
