@@ -532,3 +532,15 @@ Cập nhật lần cuối: 09/12/2026
 - Chưa thể kiểm thử thực tế callback email, QR banking hoặc cài APK trên điện thoại trong phiên này. VietQR phải được thử với các app ngân hàng mục tiêu để xác nhận tham số url chấp nhận custom scheme; nếu ngân hàng không trả về custom scheme, có thể cần giữ domain hoặc dùng cơ chế HTTPS App Links.
 - APK build mới cần được chạy thủ công qua Actions → Build MyFinance Android APK → Run workflow sau khi hoàn tất Redirect URLs; không thay đổi trigger tự động (workflow vẫn manual-only).
 - Bổ sung cả luồng xác nhận đổi email trong Tài khoản và bảo mật dùng cùng callback Android, tránh phụ thuộc Site URL web khi người dùng đổi email đăng nhập.
+
+
+## Chuẩn bị xóa domain website MyFinance – 14/12/2026
+
+- Rà soát mã ứng dụng: luồng đăng ký/xác nhận email, khôi phục mật khẩu và đổi email dùng callback Android `com.vieclamhp247.myfinance://auth/callback`; luồng trả về từ VietQR dùng `com.vieclamhp247.myfinance://payment/return`.
+- Ứng dụng APK kết nối trực tiếp Supabase tại endpoint `https://dwugmvuzmsclqxqlsldz.supabase.co`; endpoint này là backend riêng, không phải domain website MyFinance và không được xóa khi ngừng website.
+- Gỡ bước workflow cũ tạo liên kết không còn được ứng dụng sử dụng `myfinance://payment-return`; giữ hai intent-filter Android đang dùng cho host `auth` và `payment`.
+- Bổ sung bước kiểm tra sau khi build web: APK sẽ không được build tiếp nếu bundle còn chứa domain website MyFinance, thiếu một trong hai callback native hoặc Supabase endpoint không phải domain `supabase.co`.
+- Không thay đổi dữ liệu, schema, RLS, tài khoản, giao dịch, ví, QR hoặc cấu hình backend Supabase.
+- Trước khi xóa domain: trong Supabase Dashboard → Authentication → URL Configuration, thêm Redirect URL `com.vieclamhp247.myfinance://auth/callback`. Đặt Site URL thành cùng callback nếu không còn dùng luồng web. Không xóa project Supabase, URL Supabase hoặc API key.
+- Chưa được xác nhận callback email và callback ngân hàng hoạt động trên điện thoại thật. Chỉ xóa domain sau khi build APK mới và kiểm thử đăng ký/xác nhận email, khôi phục mật khẩu, đổi email, đồng bộ dữ liệu và quay về từ ứng dụng ngân hàng.
+- Lưu ý: luồng VietQR còn phụ thuộc việc app ngân hàng có chuyển tiếp tham số URL custom scheme hay không; nếu ngân hàng bỏ qua tham số này, chức năng quay về tự động có thể không hoạt động dù website domain đã được gỡ khỏi mã.
