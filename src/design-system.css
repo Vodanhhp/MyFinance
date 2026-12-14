@@ -1,0 +1,47 @@
+/*
+ * MYFINANCE 247 — DESIGN SYSTEM
+ * Quy chuẩn giao diện dùng chung cho WebView Android và màn hình nhỏ.
+ * Khi tạo/sửa component mới, ưu tiên dùng các biến --mf-* bên dưới.
+ *
+ * MÀU SẮC: xanh lá là thương hiệu/Thu; đỏ là Chi; xanh lam là Vay/Nợ.
+ * Nền sáng, bề mặt trắng, chữ xám xanh đậm, đường viền nhẹ.
+ *
+ * FONT: Be Vietnam Pro, system-ui, sans-serif.
+ * Nội dung 14px; nhãn 12px; phụ chú 10px; tiêu đề trang 24px.
+ * Vùng chạm tối thiểu 40px; ô nhập và nút chọn cao 44px.
+ *
+ * CỬA SỔ: mobile modal bottom-sheet rộng 100%, cao tối đa 92dvh.
+ * Picker nổi giữa màn hình rộng tối đa 340px, cao tối đa 64dvh.
+ * Desktop modal tối đa 520px; picker tối đa 340px.
+ */
+:root {
+  --mf-brand:#087f4e; --mf-brand-strong:#075b3b; --mf-brand-soft:#e7f5ed;
+  --mf-income:#087f4e; --mf-income-soft:#e7f5ed;
+  --mf-expense:#d34a55; --mf-expense-soft:#fff0f0;
+  --mf-debt:#237eae; --mf-debt-soft:#eaf4fb;
+  --mf-warning:#d58a32; --mf-danger:#c74747;
+  --mf-page:#f4f8f5; --mf-surface:#fff; --mf-surface-muted:#f7faf8;
+  --mf-text:#18352a; --mf-text-secondary:#71847a; --mf-text-muted:#91a096;
+  --mf-border:#e2ebe5; --mf-overlay:rgba(15,28,20,.32);
+  --mf-font-family:'Be Vietnam Pro',system-ui,sans-serif;
+  --mf-font-xs:10px; --mf-font-sm:12px; --mf-font-md:14px;
+  --mf-font-lg:16px; --mf-font-title:24px; --mf-font-dialog-title:20px;
+  --mf-font-weight-normal:400; --mf-font-weight-medium:500;
+  --mf-font-weight-semibold:600; --mf-font-weight-bold:700;
+  --mf-space-1:4px; --mf-space-2:8px; --mf-space-3:12px;
+  --mf-space-4:16px; --mf-space-5:20px; --mf-space-6:24px;
+  --mf-control-height:44px; --mf-touch-min:40px;
+  --mf-control-radius:11px; --mf-card-radius:16px; --mf-dialog-radius:22px;
+  --mf-dialog-width:520px; --mf-dialog-max-height:92dvh;
+  --mf-picker-width:340px; --mf-picker-max-height:64dvh;
+  --mf-picker-radius:14px; --mf-shadow-picker:0 12px 36px rgba(20,45,30,.18);
+}
+
+/* Picker chuẩn: Ví tiền, Danh mục, Loại khoản vay/nợ */
+.compact-picker-wrap{margin:var(--mf-space-3) 0 var(--mf-space-4)}
+.compact-picker-label{color:var(--mf-text);font-family:var(--mf-font-family);font-size:var(--mf-font-sm);font-weight:var(--mf-font-weight-semibold)}
+.compact-picker-trigger{min-height:var(--mf-control-height);border-radius:var(--mf-control-radius);font-family:var(--mf-font-family);font-size:var(--mf-font-md)}
+.compact-picker-backdrop{background:var(--mf-overlay)}
+.compact-picker-panel{width:min(var(--mf-picker-width),100%);max-height:var(--mf-picker-max-height);border-radius:var(--mf-picker-radius);box-shadow:var(--mf-shadow-picker);font-family:var(--mf-font-family)}
+.compact-picker-option{min-height:var(--mf-touch-min);font-family:var(--mf-font-family);font-size:var(--mf-font-md)}
+.compact-picker-option.selected.tone-blue{color:var(--mf-debt)}
