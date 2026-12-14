@@ -597,3 +597,12 @@ Cập nhật lần cuối: 09/12/2026
 - Chỉ thay giao diện PinGate ở chế độ mở khóa và CSS liên quan; màn hình tạo/đổi PIN, xác thực, lưu PIN, sinh trắc học, Supabase và dữ liệu không đổi.
 - Commits: giao diện `90d99be4c9c2991170d181c329f4ca8e3580c025`, CSS `343f42870787a4a641fe3d110ea2112e3e564099`, sửa kiểm tra ký tự số `9363b153ae4c0164f624c7c185743a0b74358934`.
 - Chưa build APK và chưa kiểm tra trực tiếp trên điện thoại.
+
+
+## Phân biệt màu sắc các loại giao dịch — 14/12/2026
+- Màu Thu: xanh lá; Chi: đỏ; Vay/Nợ: xanh lam; Chuyển ví: xanh cyan; Điều chỉnh: vàng hổ phách.
+- Áp dụng cho nút chọn loại giao dịch trong biểu mẫu, biểu tượng giao dịch và số tiền trong danh sách/chi tiết.
+- Có bảng màu riêng cho giao diện tối và giao diện sáng, giữ tương phản để dễ phân biệt trên màn hình điện thoại.
+- Chỉ thay CSS; không thay đổi logic phân loại, dữ liệu giao dịch, số dư, Supabase hoặc cấu hình đồng bộ.
+- Commit CSS: `e42ddf3c52001d9c74cb2d1eb857f7915d9bb299`.
+- Chưa build APK và chưa kiểm tra trực tiếp trên Oppo Reno5.
