@@ -422,3 +422,16 @@ Cập nhật lần cuối: 09/12/2026
 - Không thay đổi schema Supabase, policies, số dư, giao dịch hoặc dữ liệu tài chính. Nút thủ công đọc lại dữ liệu từ Cloud, không xóa hoặc ghi đè dữ liệu Cloud.
 - Commit mã nguồn: `ab789971d9a07003326c168ee37c7e25a98c84c3`, `6c18bb4cf634f73f2cc588eb0f8740f043ae9c7c`, `c99d7bd2f11e0b2a9b5fc861253c79638eabaccf`.
 - Cần build APK và kiểm tra thao tác đồng bộ thực tế trên Android trước khi xác nhận hoàn tất.
+
+## Đồng bộ nền tự động, không thông báo – 14/12/2026
+
+- Bỏ nút đồng bộ thủ công và các nhãn/banner trạng thái đồng bộ trên thanh đầu, không hiện thông báo thành công/thất bại chỉ vì hoạt động đồng bộ.
+- Khi đăng nhập/mở ứng dụng, luồng tải dữ liệu hiện có tiếp tục đọc ví, giao dịch, danh mục và lịch hẹn từ Supabase.
+- Bổ sung Supabase Realtime theo user_id cho các bảng mf_accounts, mf_transactions, mf_categories và mf_reminders. Khi có thay đổi từ phiên/thiết bị khác, ứng dụng đợi debounce ngắn rồi tự tải lại dữ liệu.
+- Khi thiết bị có mạng trở lại, cửa sổ ứng dụng được focus/hiện lại hoặc Android đưa app về foreground, tự tải lại dữ liệu để bắt kịp thay đổi trong lúc app ngủ/ngoại tuyến.
+- Các thao tác thêm/sửa/xóa hiện có vẫn ghi trực tiếp lên Supabase; thay đổi từ chính thiết bị tiếp tục cập nhật giao diện ngay sau khi server xác nhận. Không thêm hàng đợi ghi offline mới và không thay đổi schema.
+- Lỗi đồng bộ nền chỉ ghi log kỹ thuật, không bật toast/banner. Dữ liệu đang hiển thị được giữ lại khi lần tải nền thất bại và sẽ thử lại ở sự kiện kết nối/hoạt động kế tiếp.
+- Không thay đổi Ví QR, tài khoản đăng nhập, khóa ứng dụng, dữ liệu số dư, giao dịch hoặc cấu trúc Database.
+- Commit triển khai: `f3d78497488235d49c532afa87742258e873214b`.
+- Cần xác minh Supabase Realtime đã bật publication cho bốn bảng trên; các lần mở lại app/đưa app về foreground và sự kiện online vẫn là cơ chế đồng bộ dự phòng nếu realtime không kết nối.
+- Chưa build APK và chưa kiểm thử trên Oppo Reno5 tại thời điểm ghi nhật ký.
