@@ -62,6 +62,27 @@ jobs:
           VITE_SUPABASE_URL: https://dwugmvuzmsclqxqlsldz.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_iDAzLmHQC4wOVBFWoelfwA_ERQgGjrJ
 
+      - name: Verify APK does not depend on the MyFinance website domain
+        run: |
+          if grep -R -F -n "myfinance.vieclamhp247.com" dist; then
+            echo "The built app still contains a dependency on the MyFinance website domain."
+            exit 1
+          fi
+          grep -R -F -q "com.vieclamhp247.myfinance://auth/callback" dist || {
+            echo "The native authentication callback is missing from the app bundle."
+            exit 1
+          }
+          grep -R -F -q "com.vieclamhp247.myfinance://payment/return" dist || {
+            echo "The native payment return callback is missing from the app bundle."
+            exit 1
+          }
+          case "$VITE_SUPABASE_URL" in
+            https://*.supabase.co) ;;
+            *) echo "Supabase must use its own hosted endpoint, not the MyFinance website domain."; exit 1 ;;
+          esac
+        env:
+          VITE_SUPABASE_URL: https://dwugmvuzmsclqxqlsldz.supabase.co
+
       - name: Generate Android project
         run: npx cap add android
 
@@ -142,29 +163,6 @@ jobs:
               if f'android:name="{permission}"' not in s:
                   s = s.replace(marker, marker + f'\n    <uses-permission android:name="{permission}" />', 1)
           p.write_text(s)
-          PY
-
-      - name: Configure MyFinance payment return link
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import xml.etree.ElementTree as ET
-
-          p = Path("android/app/src/main/AndroidManifest.xml")
-          s = p.read_text(encoding="utf-8")
-          intent = """        <intent-filter android:label="MyFinance payment return">
-                      <action android:name="android.intent.action.VIEW" />
-                      <category android:name="android.intent.category.DEFAULT" />
-                      <category android:name="android.intent.category.BROWSABLE" />
-                      <data android:scheme="myfinance" android:host="payment-return" />
-                  </intent-filter>
-          """
-          if 'android:host="payment-return"' not in s:
-              if "</activity>" not in s:
-                  raise SystemExit("Could not find MainActivity in AndroidManifest.xml")
-              s = s.replace("</activity>", intent + "        </activity>", 1)
-          ET.fromstring(s)
-          p.write_text(s, encoding="utf-8")
           PY
 
       - name: Configure ML Kit barcode model
