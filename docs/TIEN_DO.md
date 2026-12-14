@@ -558,3 +558,14 @@ Cập nhật lần cuối: 09/12/2026
 - Đã tránh đồng bộ lại thông báo Android từ danh sách lịch hẹn rỗng trong lúc cache đang hiển thị nhưng dữ liệu Cloud chưa xác nhận xong.
 - Commit mã: `638bb8311992c46db952d12a9982c1010b9efa64`; tinh chỉnh an toàn khởi tạo/nhắc lịch: `5ce72c8c4639ec148fa40a0a771d270ff27a34e0`; sửa merge cache/offline: `4636ecb2717ac958c3a7ac7c5a7b5f598a95ce57`; bổ sung đối soát định kỳ/Realtime: `929d7e5bd6df51fde67e04678459ca7b47afb86c`; ổn định thứ tự phân trang: `a5870a794ec3f88b0103a953aea919a628044b87`; giữ đồng bộ nền im lặng: `b2e6475dafc75f860663859c59cb9c35ba0f35b7`.
 - Chưa chạy build Android và chưa kiểm thử trên Oppo Reno5. Cần chạy kiểm tra build, sau đó thử mở app khi online/offline, thêm/sửa giao dịch, cập nhật từ thiết bị thứ hai, xóa giao dịch và kiểm tra lịch nhắc trước khi phát hành APK.
+
+
+## Tăng cỡ chữ và tinh gọn giao diện mobile – 14/12/2026
+
+- Tăng cỡ chữ các nội dung nhỏ thường gặp: giao dịch, ví, danh mục, cài đặt, lịch hẹn, báo cáo, nhãn nút, điều hướng dưới, biểu mẫu và trang đăng nhập.
+- Tăng độ dễ đọc cho màn hình tổng quan: tiêu đề, số liệu, thông tin thu/chi và giao dịch gần đây.
+- Thu gọn nhịp dọc: giảm padding một số thẻ, khoảng cách giữa các mục và chiều cao thao tác nhanh; giữ vùng chạm nút đủ lớn.
+- Giữ nguyên bố cục màu tối/xanh, chủ đề sáng, dữ liệu, nghiệp vụ và cấu hình đồng bộ.
+- Chỉ thay CSS trong `src/styles.css`; không thay đổi logic ứng dụng hoặc Supabase.
+- Commit CSS: `9272e04505fd02c2915b889d3db9745390644911`.
+- Chưa build APK và chưa kiểm tra trực tiếp trên Oppo Reno5; cần xem lại các màn hình có nhiều cột/số tiền dài để bảo đảm không tràn chữ.
