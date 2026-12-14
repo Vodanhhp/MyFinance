@@ -589,3 +589,11 @@ Cập nhật lần cuối: 09/12/2026
 - Commit mã nguồn: 49214e0e0b0249c36e7ad4ef6661f2eec4518eae.
 - Lưu ý: PIN hiện hỗ trợ 4–6 chữ số; bản ghi PIN và trạng thái bật sinh trắc học lưu cục bộ theo user ID trên thiết bị. PIN/vân tay chỉ mở khóa giao diện thiết bị, không thay thế xác thực Supabase.
 - Chưa chạy build APK hoặc kiểm thử trên Oppo Reno5. Cần build từ HEAD mới nhất và kiểm tra: mở app lần đầu sau đăng nhập, đưa app nền rồi quay lại, vuốt đóng và mở lại, thử vân tay thành công/hủy/thất bại, PIN đúng/sai, đăng xuất và đăng nhập tài khoản khác.
+
+
+## Tinh gọn màn hình khóa PIN/vân tay — 14/12/2026
+- Màn hình mở khóa được rút gọn: bỏ logo/đoạn giới thiệu/chân trang dài; đặt biểu tượng vân tay lớn ở trên, một ô PIN và nút mở khóa đơn giản.
+- Nút sinh trắc học có biểu tượng vân tay rõ ràng kèm chữ “Dùng vân tay”; giữ PIN làm phương án dự phòng và giữ cơ chế tự gọi sinh trắc học đã có.
+- Chỉ thay giao diện PinGate ở chế độ mở khóa và CSS liên quan; màn hình tạo/đổi PIN, xác thực, lưu PIN, sinh trắc học, Supabase và dữ liệu không đổi.
+- Commits: giao diện `90d99be4c9c2991170d181c329f4ca8e3580c025`, CSS `343f42870787a4a641fe3d110ea2112e3e564099`, sửa kiểm tra ký tự số `9363b153ae4c0164f624c7c185743a0b74358934`.
+- Chưa build APK và chưa kiểm tra trực tiếp trên điện thoại.
