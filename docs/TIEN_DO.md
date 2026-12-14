@@ -455,3 +455,14 @@ Cập nhật lần cuối: 09/12/2026
 - Bổ sung phối màu tương ứng cho chế độ sáng; không thay đổi cấu trúc dữ liệu, tính toán số dư, đồng bộ, chức năng giao dịch, QR hoặc lịch hẹn.
 - Commit giao diện: e8cf78a00c45f7b2a2843c3b67ae04f260c66907.
 - Chưa build APK và chưa kiểm thử trực quan trên thiết bị Android.
+
+
+## Đưa giao diện demo đã duyệt vào ứng dụng chính – 14/12/2026
+
+- Người dùng đã duyệt phong cách giao diện demo và yêu cầu cập nhật trực tiếp lên nhánh `main`.
+- Chuyển ứng dụng về chạy trực tiếp `MainApp`; gỡ chế độ xem thử qua query `?demo=1`, không còn dùng màn hình demo có số liệu giả làm giao diện sản phẩm.
+- Áp dụng ngôn ngữ thiết kế đã duyệt lên các màn hình thật: header và nút đồng bộ, lời chào, thẻ tổng tài sản, thẻ thu/chi, thao tác nhanh, danh sách giao dịch/lịch hẹn và thanh điều hướng dưới. Tối ưu bo góc, chiều sâu, tương phản, khoảng cách và hiển thị trên màn hình nhỏ; hỗ trợ cả giao diện tối và sáng.
+- Giữ nguyên logic nghiệp vụ và dữ liệu thực: số dư lấy từ ví/giao dịch thật, số dư vẫn ẩn mặc định; nút “Đã đồng bộ” trên header vẫn gọi `syncAllData(true)`; đồng bộ nền, đăng nhập, ví, giao dịch, ví QR, lịch hẹn, báo cáo, cài đặt và bảo mật không bị thay bằng dữ liệu minh họa.
+- Không thay đổi Supabase schema, RLS, tài khoản, dữ liệu tài chính, ảnh QR hoặc workflow build APK.
+- Commit: `a3dffff2133d7ec3501ee33264b87ee42cb525be` (đưa MainApp thành entry point), `f1c1c9d0bcb961ec2f30e13170f1fab0059976f3` (áp dụng giao diện mới lên màn hình thật).
+- Cần kiểm tra build web sau commit và build APK thủ công; chưa xác nhận hiển thị trên điện thoại thật cho đến khi cài APK mới và kiểm tra.
