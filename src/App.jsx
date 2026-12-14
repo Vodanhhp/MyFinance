@@ -861,6 +861,7 @@ function MainApp() {
       // Giữ nguyên cache đang hiển thị; lần có mạng hoặc sự kiện tiếp theo sẽ thử đồng bộ lại.
       console.warn("MyFinance background sync:",error?.message||error);
       setCloudSyncStatus("error");
+      setCloudBusy(false);
       if(manual)setToast("Chưa đồng bộ được: "+(error?.message||"Lỗi kết nối."));
     }finally{
       autoSyncRunning.current=false;
@@ -923,7 +924,7 @@ function MainApp() {
   // Lập lịch bằng Android native khi dữ liệu thay đổi; đồng bộ lại mỗi lần quay lại app.
   // Android có thể xóa exact alarms khi người dùng đổi quyền Alarms & reminders.
   useEffect(()=>{
-    if(!session?.user?.id||!cloudReady)return;
+    if(!session?.user?.id||!cloudReady||cloudSyncStatus!=="synced")return;
     let active=true;
     let syncing=false;
     const syncNativeReminders=async()=>{
