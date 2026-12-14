@@ -569,3 +569,14 @@ Cập nhật lần cuối: 09/12/2026
 - Chỉ thay CSS trong `src/styles.css`; không thay đổi logic ứng dụng hoặc Supabase.
 - Commit CSS: `9272e04505fd02c2915b889d3db9745390644911`.
 - Chưa build APK và chưa kiểm tra trực tiếp trên Oppo Reno5; cần xem lại các màn hình có nhiều cột/số tiền dài để bảo đảm không tràn chữ.
+
+
+## Giảm đồng bộ lặp và kết thúc trạng thái đồng bộ đúng lúc – 14/12/2026
+
+- Bổ sung khoảng nghỉ 15 giây sau một lần đồng bộ thành công đối với các sự kiện tự động không bắt buộc đối soát toàn bộ; tránh các sự kiện focus/foreground/online nối tiếp gọi lại cùng một truy vấn ngay sau khi dữ liệu vừa cập nhật.
+- Gộp các yêu cầu đồng bộ phát sinh trong lúc một lượt đang chạy thành tối đa một lượt tiếp theo, không chạy chồng nhiều truy vấn. Nếu có sự kiện UPDATE/DELETE giao dịch trong lúc đang chạy, yêu cầu đối soát đầy đủ được giữ lại.
+- Chỉ UPDATE/DELETE trên bảng mf_transactions mới kích hoạt tải toàn bộ giao dịch; INSERT, Resume, Online và các sự kiện từ bảng ví/danh mục/lịch hẹn dùng đồng bộ tăng dần.
+- Tăng debounce Realtime lên 800 ms để gom các thay đổi liên tiếp.
+- Giữ nguyên lần đồng bộ đầu tiên, đồng bộ thủ công và đối soát toàn bộ định kỳ 24 giờ; không thay đổi dữ liệu, schema, RLS, tài khoản, số dư, giao dịch hoặc Ví QR.
+- Commit mã nguồn: a1af1839dbcec9f10de33f676605cc9dd0cae86b.
+- Chưa build APK và chưa kiểm thử trên Oppo Reno5. Cần chạy build thủ công qua GitHub Actions, sau đó kiểm tra thời gian mở app, trạng thái nút đồng bộ, cập nhật từ thiết bị khác và tình huống mất/kết nối lại mạng.
