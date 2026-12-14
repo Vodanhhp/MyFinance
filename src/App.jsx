@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { App as CapacitorApp } from "@capacitor/app";
 import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
-import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, BarChart3, Check, ChevronDown, CircleHelp, Cloud, Download, Eye, EyeOff, FileSpreadsheet, Filter, Home, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X, LogOut, LockKeyhole, Mail, LoaderCircle, PiggyBank, Banknote, Landmark, UserRound, Pencil } from "lucide-react";
+import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, BarChart3, Check, ChevronDown, CircleHelp, Cloud, Download, Eye, EyeOff, FileSpreadsheet, Filter, Home, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X, LogOut, LockKeyhole, Mail, LoaderCircle, PiggyBank, Banknote, Landmark, UserRound, Pencil, QrCode, CalendarDays } from "lucide-react";
 import { CATEGORY_MAP, TRANSFER_GROUPS, categoryFor } from "./category-map";
 import PaymentPage from "./PaymentPage";
 import AccountSecurity from "./AccountSecurity";
@@ -600,6 +600,7 @@ function MainApp() {
   const [reminderBusy,setReminderBusy] = useState(false);
   const [reminderForm,setReminderForm] = useState({title:"",note:"",date:new Date().toLocaleDateString("en-CA"),time:"08:00",recurrence:"",type:"general",person:"",amount:"",notificationOffsetMinutes:"0"});
   const [showTotalBalance,setShowTotalBalance] = useState(false);
+  const [dashboardRange,setDashboardRange] = useState("week");
   const [cloudBusy,setCloudBusy] = useState(false);
   const [cloudMessage,setCloudMessage] = useState("");
   const [cloudSyncStatus,setCloudSyncStatus] = useState("synced");
@@ -917,6 +918,40 @@ function MainApp() {
     }).sort(sortNewestFirst);
   },[transactions,query,period,dateFrom,dateTo]);
   const totals=useMemo(()=>transactions.reduce((a,t)=>{const kind=classify(t),amount=Number(t.amount)||0;if(kind==="income")a.income+=Math.abs(amount);else if(kind==="expense")a.expense+=Math.abs(amount);else if(kind==="adjustment"&&!t.excludedFromReports){if(amount>0)a.income+=amount;else if(amount<0)a.expense+=Math.abs(amount);}if(kind==="wallet_transfer"||kind==="transfer")a.transfer+=Math.abs(amount);return a;},{income:0,expense:0,transfer:0}),[transactions]);
+   const dashboardMonthTotals=useMemo(()=>{
+    const now=new Date();
+    return transactions.reduce((sum,t)=>{
+      const d=new Date(t.date),kind=classify(t),amount=Math.abs(Number(t.amount)||0);
+      if(d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()){
+        if(kind==="income")sum.income+=amount;
+        else if(kind==="expense")sum.expense+=amount;
+      }
+      return sum;
+    },{income:0,expense:0});
+  },[transactions]);
+  const dashboardSeries=useMemo(()=>{
+    const now=new Date();
+    const buckets=dashboardRange==="month"
+      ? Array.from({length:Math.min(5,Math.ceil(now.getDate()/7))},(_,i)=>({label:"T"+(i+1),income:0,expense:0}))
+      : Array.from({length:7},(_,i)=>{const d=new Date(now);d.setDate(now.getDate()-6+i);return {label:["CN","T2","T3","T4","T5","T6","T7"][d.getDay()],date:d.toLocaleDateString("en-CA"),income:0,expense:0};});
+    for(const t of transactions){
+      const kind=classify(t);
+      if(kind!=="income"&&kind!=="expense")continue;
+      const d=new Date(t.date);
+      if(Number.isNaN(d.getTime()))continue;
+      if(dashboardRange==="month"){
+        if(d.getFullYear()!==now.getFullYear()||d.getMonth()!==now.getMonth())continue;
+        const index=Math.floor((d.getDate()-1)/7);
+        if(buckets[index])buckets[index][kind]+=Math.abs(Number(t.amount)||0);
+      }else{
+        const key=d.toLocaleDateString("en-CA");
+        const bucket=buckets.find(x=>x.date===key);
+        if(bucket)bucket[kind]+=Math.abs(Number(t.amount)||0);
+      }
+    }
+    const max=Math.max(1,...buckets.flatMap(x=>[x.income,x.expense]));
+    return buckets.map(x=>({...x,incomeHeight:Math.max(3,x.income/max*100),expenseHeight:Math.max(3,x.expense/max*100)}));
+  },[transactions,dashboardRange]);
    const reportMovementTransactions=useMemo(()=>transactions.filter(t=>["wallet_transfer","adjustment"].includes(classify(t))).sort(sortNewestFirst),[transactions]);
   const reviewCount=transactions.filter(t=>t.reviewFlag||t.duplicateFlag||classify(t)==="review").length;
   const byWallet=useMemo(()=>(data.accounts||[]).map(name=>({name,net:(Number(accountOpeningBalances[name])||0)+transactions.filter(t=>t.wallet===name).reduce((s,t)=>s+(Number(t.amount)||0),0),opening:Number(accountOpeningBalances[name])||0,count:transactions.filter(t=>t.wallet===name).length})),[data,transactions,accountOpeningBalances]);
@@ -1067,18 +1102,87 @@ function MainApp() {
 
   return <div className="app-shell">
     <header className="topbar"><div className="brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div><button type="button" className={`topbar-sync-button is-${cloudSyncStatus}`} onClick={()=>syncAllData(true)} disabled={cloudBusy||cloudSyncStatus==="syncing"} title={cloudSyncStatus==="error"?(cloudMessage||"Đồng bộ thất bại"):cloudSyncStatus==="syncing"?"Đang đồng bộ dữ liệu":"Chạm để đồng bộ toàn bộ dữ liệu"}>{cloudSyncStatus==="syncing"||cloudBusy?<><LoaderCircle size={16} className="spin"/> Đang đồng bộ</>:cloudSyncStatus==="error"?<><Cloud size={16}/> Lỗi kết nối</>:<><Check size={16}/> Đã đồng bộ</>}</button></header>
-    <AppRenderBoundary key={tab}><main className="content">
+    <AppRenderBoundary key={tab}><main className={tab==="home"?"content home-redesign":"content"}>
       {cloudMessage&&<div className="notice-card"><Cloud size={20}/><div><b>Chưa kết nối được dữ liệu đám mây</b><p>{cloudMessage}</p></div></div>}
       {cloudBusy&&<div className="sync-strip"><LoaderCircle className="spin" size={15}/> Đang đồng bộ dữ liệu...</div>}
       {tab==="home"&&<>
-         <section className="welcome"><div className="welcome-greeting"><div className="welcome-avatar">{session.user.user_metadata?.avatar_url&&<img src={session.user.user_metadata.avatar_url} alt="Avatar" onError={e=>{e.currentTarget.style.display="none";if(e.currentTarget.nextElementSibling)e.currentTarget.nextElementSibling.style.display="grid";}}/>}<span style={{display:session.user.user_metadata?.avatar_url?"none":"grid"}}>{(session.user.user_metadata?.full_name||session.user.email||"M").trim().charAt(0).toUpperCase()}</span>}</div><div><span className="eyebrow">TỔNG QUAN TÀI CHÍNH</span><h1>Xin chào, {(session.user.user_metadata?.full_name||"bạn").trim().split(/\s+/)[0]}!</h1><p>Theo dõi dòng tiền của bạn mỗi ngày.</p></div></div><div className="welcome-art"><Activity size={32}/></div></section>
-        <div className="balance-card"><div className="balance-head"><span>Tổng tiền hiện có</span><span className="secure"><ShieldCheck size={14}/> Riêng tư</span></div><div className="balance-amount-row"><strong>{showTotalBalance?money(totalAssets):"******** ₫"}</strong><button type="button" className="balance-visibility" onClick={()=>setShowTotalBalance(v=>!v)} aria-label={showTotalBalance?"Ẩn tổng tiền":"Hiện tổng tiền"} title={showTotalBalance?"Ẩn tổng tiền":"Hiện tổng tiền"}>{showTotalBalance?<EyeOff size={21}/>:<Eye size={21}/>}</button></div><div className="balance-foot"><span><ArrowDownLeft size={15}/> Thu {money(totals.income)}</span><span><ArrowUpRight size={15}/> Chi {money(totals.expense)}</span></div></div>
-        <div className="stats-grid"><Stat label="Tổng thu" value={money(totals.income)} icon={ArrowDownLeft} tone="green" sub="Theo giao dịch đã nhập"/><Stat label="Tổng chi" value={money(totals.expense)} icon={ArrowUpRight} tone="orange" sub="Theo giao dịch đã nhập"/></div>
-        <div className="section-head"><h2>Thao tác nhanh</h2></div><div className="quick-grid"><button onClick={()=>setShowForm(true)}><span className="quick-icon green"><Plus/></span><b>Thêm giao dịch</b></button><button onClick={openNewReminder}><span className="quick-icon orange"><Bell/></span><b>Lịch hẹn</b></button><button onClick={()=>setTab("qrwallet")}><span className="quick-icon qr-wallet-quick-icon"><Wallet/></span><b>Ví QR</b></button><button onClick={()=>setTab("reports")}><span className="quick-icon purple"><BarChart3/></span><b>Xem báo cáo</b></button></div>
-        {dueReminders.length>0&&<><div className="section-head"><h2><Bell size={17}/> Đến lịch cần nhớ</h2><span className="count-pill">{dueReminders.length}</span></div><div className="reminder-list">{dueReminders.map(r=><div className="reminder-card due" key={r.id}><div className="reminder-main"><b>{r.title}</b><small>{dateLabel(r.due_at)} · {r.person||r.note||"Đến hạn"}</small>{r.amount? <strong>{money(r.amount)}</strong>:null}</div><div className="reminder-actions"><button className="text-btn" onClick={()=>editReminder(r)}>Sửa</button><button className="primary-btn" disabled={reminderBusy} onClick={()=>completeReminder(r)}>{r.recurrence_days?"Xong kỳ này":"Hoàn thành"}</button></div></div>)}</div></>}
-        <div className="section-head"><h2>Lịch sắp tới</h2><button className="text-btn" onClick={()=>{setTab("reminders");}}>Xem tất cả</button></div><div className="reminder-list">{reminders.filter(r=>r.status==="active"&&new Date(r.due_at)>new Date()).slice(0,3).map(r=><div className="reminder-card" key={r.id}><div className="reminder-main"><b>{r.title}</b><small>{dateLabel(r.due_at)} · {new Date(r.due_at).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit",hourCycle:"h23"})} · {r.person||r.note||"Lịch hẹn"}</small></div></div>)}</div>
-        <div className="section-head"><h2>Giao dịch gần đây</h2><button className="text-btn" onClick={()=>setTab("transactions")}>Xem tất cả</button></div>
-        {transactions.filter(t=>!["wallet_transfer","adjustment"].includes(classify(t))).length===0?<Empty title="Chưa có giao dịch Thu/Chi" desc="Các khoản chuyển ví và điều chỉnh được lưu riêng trong Báo cáo và lịch sử từng ví."/>:<div className="tx-list">{transactions.filter(t=>!["wallet_transfer","adjustment"].includes(classify(t))).sort(sortNewestFirst).slice(0,5).map(t=><TransactionRow key={t.id} t={t}/>)}</div>}
+        <div className="mf-demo-content">
+          <div className="mf-demo-heading">
+            <div>
+              <span className="mf-demo-kicker">{new Date().toLocaleDateString("vi-VN",{weekday:"long",day:"2-digit",month:"long"})}</span>
+              <h1>{new Date().getHours()<11?"Chào buổi sáng!":new Date().getHours()<18?"Chào buổi chiều!":"Chào buổi tối!"}</h1>
+              <p>Cùng xem lại dòng tiền của bạn hôm nay.</p>
+            </div>
+            <div className="mf-demo-avatar">{(session.user.user_metadata?.full_name||session.user.email||"M").trim().charAt(0).toUpperCase()}</div>
+          </div>
+
+          <section className="mf-demo-balance">
+            <div className="mf-demo-balance-top">
+              <span><span className="mf-demo-live-dot"/> TỔNG TÀI SẢN</span>
+              <span className="mf-demo-private"><ShieldCheck size={13}/> Riêng tư</span>
+            </div>
+            <div className="mf-demo-total">
+              <strong>{showTotalBalance?money(totalAssets):"••••••••••"}</strong>
+              <button type="button" onClick={()=>setShowTotalBalance(v=>!v)} aria-label={showTotalBalance?"Ẩn số dư":"Hiện số dư"}>{showTotalBalance?<EyeOff size={19}/>:<Eye size={19}/>}</button>
+            </div>
+            <div className="mf-demo-balance-bottom">
+              <div><span>Thu tháng này</span><b>+ {money(dashboardMonthTotals.income)}</b></div>
+              <div><span>Chi tháng này</span><b>− {money(dashboardMonthTotals.expense)}</b></div>
+            </div>
+            <div className="mf-demo-balance-glow"/>
+          </section>
+
+          <div className="mf-demo-stats">
+            <div className="mf-demo-stat"><div className="mf-demo-stat-icon income"><ArrowDownLeft size={17}/></div><span>Tổng thu</span><b>{money(dashboardMonthTotals.income)}</b><small>Trong tháng này</small></div>
+            <div className="mf-demo-stat"><div className="mf-demo-stat-icon expense"><ArrowUpRight size={17}/></div><span>Tổng chi</span><b>{money(dashboardMonthTotals.expense)}</b><small>Trong tháng này</small></div>
+          </div>
+
+          <div className="mf-demo-section-title">
+            <div><h2>Dòng tiền của bạn</h2><p>Theo dõi thu chi theo thời gian</p></div>
+            <select aria-label="Khoảng thời gian biểu đồ" value={dashboardRange} onChange={e=>setDashboardRange(e.target.value)}>
+              <option value="week">7 ngày</option><option value="month">Tháng này</option>
+            </select>
+          </div>
+          <section className="mf-demo-chart">
+            <div className="mf-demo-chart-legend">
+              <span><i className="income-dot"/> Thu vào</span><span><i className="expense-dot"/> Chi ra</span>
+              <b>{dashboardMonthTotals.income-dashboardMonthTotals.expense>=0?"+":"−"}{money(Math.abs(dashboardMonthTotals.income-dashboardMonthTotals.expense))}</b>
+            </div>
+            <div className="mf-demo-bars" style={{gridTemplateColumns:`repeat(${dashboardSeries.length},minmax(0,1fr))`}}>
+              {dashboardSeries.map((d,i)=><div className="mf-demo-bar-day" key={d.date||d.label+i}>
+                <div className="mf-demo-bar-pair"><i title={"Thu "+money(d.income)} style={{height:d.incomeHeight+"%"}}/><i title={"Chi "+money(d.expense)} style={{height:d.expenseHeight+"%"}}/></div>
+                <small>{d.label}</small>
+              </div>)}
+            </div>
+          </section>
+
+          <div className="mf-demo-section-title"><div><h2>Thao tác nhanh</h2><p>Những việc bạn thường dùng</p></div></div>
+          <div className="mf-demo-actions">
+            <button onClick={()=>setShowForm(true)}><span className="action-green"><Plus/></span><b>Thêm giao dịch</b></button>
+            <button onClick={()=>setTab("payment")}><span className="action-violet"><QrCode/></span><b>Quét mã QR</b></button>
+            <button onClick={openNewReminder}><span className="action-amber"><CalendarDays/></span><b>Lịch hẹn</b></button>
+            <button onClick={()=>setTab("wallets")}><span className="action-blue"><Wallet/></span><b>Quản lý ví</b></button>
+          </div>
+
+          {dueReminders.length>0&&<>
+            <div className="mf-demo-section-title"><div><h2><Bell size={15}/> Đến lịch cần nhớ</h2><p>{dueReminders.length} lịch cần xử lý</p></div></div>
+            <div className="reminder-list">{dueReminders.map(r=><div className="reminder-card due" key={r.id}><div className="reminder-main"><b>{r.title}</b><small>{dateLabel(r.due_at)} · {r.person||r.note||"Đến hạn"}</small>{r.amount?<strong>{money(r.amount)}</strong>:null}</div><div className="reminder-actions"><button className="text-btn" onClick={()=>editReminder(r)}>Sửa</button><button className="primary-btn" disabled={reminderBusy} onClick={()=>completeReminder(r)}>{r.recurrence_days?"Xong kỳ này":"Hoàn thành"}</button></div></div>)}</div>
+          </>}
+
+          <div className="mf-demo-section-title"><div><h2>Giao dịch gần đây</h2><p>Các khoản phát sinh mới nhất</p></div><button className="mf-demo-link" onClick={()=>setTab("transactions")}>Xem tất cả <span>›</span></button></div>
+          <section className="mf-demo-transactions">
+            {transactions.length===0?<div className="mf-demo-tx-empty">Chưa có giao dịch. Hãy thêm giao dịch đầu tiên.</div>:transactions.slice().sort(sortNewestFirst).slice(0,5).map(t=>{
+              const kind=classify(t),income=kind==="income",move=["transfer","wallet_transfer","adjustment"].includes(kind);
+              const Icon=income?ArrowDownLeft:move?ArrowLeftRight:ArrowUpRight;
+              const type=income?"in":move?"move":"out";
+              return <div className="mf-demo-tx" key={t.id}>
+                <span className={"mf-demo-tx-icon "+type}><Icon size={17}/></span>
+                <div><b>{t.note||t.category||"Giao dịch"}</b><small>{dateLabel(t.date)} · {t.wallet}</small></div>
+                <strong className={income?"positive":kind==="expense"?"negative":""}>{(Number(t.amount)||0)>0?"+":"−"} {money(t.amount)}</strong>
+              </div>;
+            })}
+          </section>
+        </div>
       </>}
       {tab==="qrwallet"&&<div className="qr-wallet-page"><div className="page-title"><div><span className="eyebrow">MÃ THANH TOÁN CỦA BẠN</span><h1>Ví QR</h1></div><button className="icon-btn qr-wallet-back" onClick={()=>setTab("home")} aria-label="Quay lại Tổng quan"><X/></button></div><QrWalletManager qrCodes={qrCodes} setQrCodes={setQrCodes} userId={session.user.id} setToast={setToast} setActiveQrCode={setActiveQrCode} qrCodeName={qrCodeName} setQrCodeName={setQrCodeName} qrCodeBusy={qrCodeBusy} setQrCodeBusy={setQrCodeBusy}/></div>}
       {tab==="reminders"&&<><div className="page-title"><div><span className="eyebrow">NHẮC VIỆC CÁ NHÂN</span><h1>Lịch hẹn</h1></div><button className="round-primary" onClick={openNewReminder}><Plus/></button></div><div className="notice-card"><Bell size={20}/><div><b>Nhắc lịch tự động</b><p>Chọn nhắc đúng giờ, trước 5 phút hoặc trước 1 ngày cho từng lịch. MyFinance sẽ hiện thông báo khi đến thời điểm đã chọn.</p></div></div><div className="info-card"><b>Trạng thái thông báo Android</b><p>Kiểm tra xem Android đã lưu lịch nhắc hay chưa. Nếu đã lưu đủ mà vuốt đóng vẫn không báo, cần xử lý quyền chạy nền/tối ưu pin của ColorOS.</p><button className="text-btn" disabled={checkingReminderNotifications} onClick={checkReminderNotifications}>{checkingReminderNotifications?"Đang kiểm tra…":"Kiểm tra lịch nhắc trên điện thoại"}</button>{reminderNotificationStatus&&<small className="notification-diagnostic">{reminderNotificationStatus.error||(!reminderNotificationStatus.supported?reminderNotificationStatus.reason:`Quyền thông báo: ${reminderNotificationStatus.permission} · Báo thức chính xác: ${reminderNotificationStatus.exact} · Đã lưu: ${reminderNotificationStatus.matched}/${reminderNotificationStatus.expected} lịch · Hàng đợi Android: ${reminderNotificationStatus.pending}`)}</small>}</div>{reminders.filter(r=>r.status==="active").length?<div className="reminder-list">{reminders.filter(r=>r.status==="active").map(r=><div className={"reminder-card "+(new Date(r.due_at)<=new Date()?"due":"")} key={r.id}><div className="reminder-main"><b>{r.title}</b><small>{dateLabel(r.due_at)} · {new Date(r.due_at).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit",hourCycle:"h23"})} {r.recurrence_days?`· Lặp ${r.recurrence_days} ngày/lần`:"· Một lần"}</small>{r.person&&<small>Người liên quan: {r.person}</small>}{r.amount?<strong>{money(r.amount)}</strong>:null}{r.note&&<p>{r.note}</p>}</div><div className="reminder-actions"><button className="text-btn" onClick={()=>editReminder(r)}>Sửa</button><button className="primary-btn" disabled={reminderBusy} onClick={()=>completeReminder(r)}>Xong</button><button className="text-btn danger-text" onClick={()=>deleteReminder(r)}>Xóa</button></div></div>)}</div>:<Empty title="Chưa có lịch hẹn" desc="Thêm lịch góp họ, mua bán, đòi nợ hoặc việc cần nhớ." action={<button className="primary-btn" onClick={openNewReminder}>Thêm lịch hẹn</button>}/>}<div className="section-head"><h2>Đã hoàn thành</h2></div><div className="reminder-list">{reminders.filter(r=>r.status==="completed").slice(0,10).map(r=><div className="reminder-card completed" key={r.id}><div className="reminder-main"><b>{r.title}</b><small>Đã hoàn thành · {dateLabel(r.last_completed_at)}</small></div></div>)}</div></>}
