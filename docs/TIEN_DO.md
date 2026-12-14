@@ -531,3 +531,4 @@ Cập nhật lần cuối: 09/12/2026
 - Cần hoàn tất thủ công trong Supabase Dashboard → Authentication → URL Configuration: thêm com.vieclamhp247.myfinance://auth/callback vào Redirect URLs (allow list). Có thể đặt Site URL thành cùng deep link nếu xác định không còn dùng luồng web làm fallback.
 - Chưa thể kiểm thử thực tế callback email, QR banking hoặc cài APK trên điện thoại trong phiên này. VietQR phải được thử với các app ngân hàng mục tiêu để xác nhận tham số url chấp nhận custom scheme; nếu ngân hàng không trả về custom scheme, có thể cần giữ domain hoặc dùng cơ chế HTTPS App Links.
 - APK build mới cần được chạy thủ công qua Actions → Build MyFinance Android APK → Run workflow sau khi hoàn tất Redirect URLs; không thay đổi trigger tự động (workflow vẫn manual-only).
+- Bổ sung cả luồng xác nhận đổi email trong Tài khoản và bảo mật dùng cùng callback Android, tránh phụ thuộc Site URL web khi người dùng đổi email đăng nhập.
