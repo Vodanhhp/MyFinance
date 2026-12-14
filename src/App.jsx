@@ -673,11 +673,16 @@ function MainApp() {
     const handleAuthDeepLink=async url=>{
       try{
         const incoming=new URL(url);
-        if(incoming.protocol!=="com.vieclamhp247.myfinance:"||incoming.hostname!=="auth"||incoming.pathname!=="/callback")return;
+        if(incoming.protocol!=="com.vieclamhp247.myfinance:")return;
+        if(incoming.hostname==="payment"&&incoming.pathname==="/return"){
+          setTab("payment");
+          return;
+        }
+        if(incoming.hostname!=="auth"||incoming.pathname!=="/callback")return;
         const params=new URLSearchParams(incoming.search);
         const hashParams=new URLSearchParams(incoming.hash.replace(/^#/,""));
         const errorDescription=params.get("error_description")||hashParams.get("error_description");
-        if(errorDescription)throw new Error(decodeURIComponent(errorDescription.replace(/\+/g," ")));
+        if(errorDescription)throw new Error(errorDescription);
         const code=params.get("code");
         if(code){
           const {error}=await supabase.auth.exchangeCodeForSession(code);
