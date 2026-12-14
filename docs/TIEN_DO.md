@@ -549,12 +549,12 @@ Cập nhật lần cuối: 09/12/2026
 ## Tối ưu tốc độ mở ứng dụng và đồng bộ dữ liệu – 14/12/2026
 
 - Kiểm tra mã nguồn phát hiện luồng khởi động cũ chặn giao diện cho đến khi tải xong toàn bộ dữ liệu; truy vấn giao dịch tải tối đa 10.000 bản ghi trong cả lần đăng nhập và mỗi lần đồng bộ nền.
-- Chuyển sang cache-first: đọc dữ liệu giao dịch/ví đã lưu theo UID từ localStorage để hiển thị trước; đồng bộ Supabase chạy nền. Nếu chưa có cache hoặc chưa có mốc đồng bộ, thực hiện đồng bộ đầy đủ lần đầu.
+- Chuyển sang cache-first: đọc dữ liệu giao dịch/ví đã lưu theo UID từ localStorage để hiển thị trước; đồng bộ Supabase chạy nền và không hiện thanh thông báo đồng bộ khi đã có cache. Nếu chưa có cache hoặc chưa có mốc đồng bộ, thực hiện đồng bộ đầy đủ lần đầu.
 - Đồng bộ giao dịch tăng dần dựa trên cột `updated_at`, có phân trang 1.000 bản ghi/lượt và vùng chồng lấn 2 giây để hạn chế bỏ sót thay đổi sát thời điểm đồng bộ. Đồng bộ toàn bộ định kỳ mỗi 24 giờ và khi người dùng bấm nút đồng bộ thủ công để đối soát các thay đổi từ phiên bản APK cũ.
 - Bổ sung `updated_at` khi ứng dụng upsert giao dịch để các lần sửa giao dịch về sau được nhận diện bởi đồng bộ tăng dần.
 - Mỗi lần đồng bộ vẫn làm mới danh sách ví, danh mục và lịch hẹn (các tập dữ liệu nhỏ); nếu danh sách ví đổi tên/thêm/xóa, hoặc nhận sự kiện DELETE từ Realtime, sẽ tải đầy đủ giao dịch để tránh sai lệch.
 - Giữ nguyên Realtime, tự đồng bộ khi có mạng/trở lại ứng dụng và nút đồng bộ thủ công. Sự kiện UPDATE/DELETE từ Realtime kích hoạt đối soát toàn bộ; INSERT dùng đồng bộ tăng dần. QR wallet/ảnh QR không nằm trong luồng tải dữ liệu khởi động này.
 - Không thay đổi schema, RLS, policy, số dư, giao dịch hiện có, tài khoản, QR, hoặc dữ liệu Supabase. Không xóa dữ liệu local hay cloud.
 - Đã tránh đồng bộ lại thông báo Android từ danh sách lịch hẹn rỗng trong lúc cache đang hiển thị nhưng dữ liệu Cloud chưa xác nhận xong.
-- Commit mã: `638bb8311992c46db952d12a9982c1010b9efa64`; tinh chỉnh an toàn khởi tạo/nhắc lịch: `5ce72c8c4639ec148fa40a0a771d270ff27a34e0`; sửa merge cache/offline: `4636ecb2717ac958c3a7ac7c5a7b5f598a95ce57`; bổ sung đối soát định kỳ/Realtime: `929d7e5bd6df51fde67e04678459ca7b47afb86c`; ổn định thứ tự phân trang: `a5870a794ec3f88b0103a953aea919a628044b87`.
+- Commit mã: `638bb8311992c46db952d12a9982c1010b9efa64`; tinh chỉnh an toàn khởi tạo/nhắc lịch: `5ce72c8c4639ec148fa40a0a771d270ff27a34e0`; sửa merge cache/offline: `4636ecb2717ac958c3a7ac7c5a7b5f598a95ce57`; bổ sung đối soát định kỳ/Realtime: `929d7e5bd6df51fde67e04678459ca7b47afb86c`; ổn định thứ tự phân trang: `a5870a794ec3f88b0103a953aea919a628044b87`; giữ đồng bộ nền im lặng: `b2e6475dafc75f860663859c59cb9c35ba0f35b7`.
 - Chưa chạy build Android và chưa kiểm thử trên Oppo Reno5. Cần chạy kiểm tra build, sau đó thử mở app khi online/offline, thêm/sửa giao dịch, cập nhật từ thiết bị thứ hai, xóa giao dịch và kiểm tra lịch nhắc trước khi phát hành APK.
