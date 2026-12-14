@@ -531,9 +531,9 @@ function PinGate({mode,onSubmit,onCancel,error,busy,onBiometric,biometricAvailab
   const setup=mode==="setup", change=mode==="change", unlock=!setup&&!change;
   const submit=async e=>{
     e.preventDefault();
-    if(!setup && !/^\\d{4,6}$/.test(currentPin)){return;}
+    if(!setup && !/^\d{4,6}$/.test(currentPin)){return;}
     if(setup||change){
-      if(!/^\\d{4,6}$/.test(newPin)){return;}
+      if(!/^\d{4,6}$/.test(newPin)){return;}
       if(newPin!==confirmPin){return;}
     }
     await onSubmit({currentPin,newPin});
@@ -545,8 +545,8 @@ function PinGate({mode,onSubmit,onCancel,error,busy,onBiometric,biometricAvailab
     <h1>{setup?"Tạo mã PIN":change?"Đổi mã PIN":"Mở khóa"}</h1>
     {!unlock&&<p className="auth-intro">{setup?"Tạo mã PIN từ 4–6 chữ số. Những lần mở ứng dụng trên thiết bị này sẽ yêu cầu mã PIN.":"Nhập mã PIN hiện tại rồi tạo mã mới."}</p>}
     <form onSubmit={submit}>
-      {!setup&&<label>{change?"Mã PIN hiện tại":"Mã PIN"}<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={currentPin} onChange={e=>setCurrentPin(e.target.value.replace(/\\D/g,""))} placeholder="Nhập mã PIN" required/></div></label>}
-      {(setup||change)&&<><label>{change?"Mã PIN mới":"Tạo mã PIN"}<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={newPin} onChange={e=>setNewPin(e.target.value.replace(/\\D/g,""))} placeholder="4–6 chữ số" required/></div></label><label>Nhập lại mã PIN<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={confirmPin} onChange={e=>setConfirmPin(e.target.value.replace(/\\D/g,""))} placeholder="Nhập lại mã PIN" required/></div></label></>}
+      {!setup&&<label>{change?"Mã PIN hiện tại":"Mã PIN"}<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={currentPin} onChange={e=>setCurrentPin(e.target.value.replace(/\D/g,""))} placeholder="Nhập mã PIN" required/></div></label>}
+      {(setup||change)&&<><label>{change?"Mã PIN mới":"Tạo mã PIN"}<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={newPin} onChange={e=>setNewPin(e.target.value.replace(/\D/g,""))} placeholder="4–6 chữ số" required/></div></label><label>Nhập lại mã PIN<div className="auth-input"><LockKeyhole size={17}/><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={confirmPin} onChange={e=>setConfirmPin(e.target.value.replace(/\D/g,""))} placeholder="Nhập lại mã PIN" required/></div></label></>}
       {error&&<div className="auth-message">{error}</div>}
       <button className="primary-btn full" disabled={busy}>{busy?<LoaderCircle className="spin"/>:null}{setup?"Lưu mã PIN":change?"Đổi mã PIN":"Mở khóa bằng PIN"}</button>
       {!setup&&!change&&biometricAvailable&&<button type="button" className="pin-biometric-button" onClick={onBiometric} disabled={busy}><Fingerprint size={25} strokeWidth={1.8}/><span>Dùng vân tay</span></button>}
