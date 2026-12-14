@@ -1,4 +1,3 @@
-import DemoPreview from "./DemoPreview";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { App as CapacitorApp } from "@capacitor/app";
 import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
@@ -1182,4 +1181,4 @@ function TransactionRow({t}) {
   </>;
 }
 
-export default function App() { const demo = new URLSearchParams(window.location.search).get("demo")==="1"; return demo ? <DemoPreview/> : <MainApp/>; }
+export default MainApp;
