@@ -519,3 +519,15 @@ Cập nhật lần cuối: 09/12/2026
 - Supabase advisors còn cảnh báo: bảo vệ mật khẩu bị lộ đang tắt; RPC `lotolab_increment_page_views()` (chức năng LotoLab dùng chung project) là SECURITY DEFINER có thể gọi công khai/đã đăng nhập; bảng `mf_categories` có hai policy SELECT chồng lặp (tối ưu hiệu năng); một số khóa ngoại chưa có index (tối ưu hiệu năng). Chưa tự thay đổi các thiết lập/policy này.
 - APK mới build thành công: GitHub Actions run `49202092485`, artifact `16713366283`, SHA-256 `4b3855eb575f951759003183c60df11a2667f751a5368520c405eede483e415c`; file APK đã được xác minh là Android package. Chưa kiểm thử cài đặt thực tế trên điện thoại.
 - Lưu ý quyền riêng tư: metadata GitHub tại thời điểm rà soát trả về `private=false` cho repo `Vodanhhp/MyFinance`. Cần người dùng xác nhận/chủ động chuyển repo sang Private; không tự thay đổi quyền repo trong lần kiểm tra này.
+
+## Chuẩn bị APK hoạt động không phụ thuộc domain MyFinance — 14/12/2026
+- Thay luồng xác nhận đăng ký và khôi phục mật khẩu từ URL web myfinance.vieclamhp247.com sang custom deep link Android: com.vieclamhp247.myfinance://auth/callback.
+- Bật Supabase Auth PKCE; ứng dụng nhận appUrlOpen, đổi authorization code bằng exchangeCodeForSession, hỗ trợ cả callback dạng access/refresh token dự phòng.
+- Khi sự kiện PASSWORD_RECOVERY tới, ứng dụng tự mở màn hình Tài khoản và bảo mật để người dùng đặt mật khẩu mới.
+- Thay URL trả về sau luồng VietQR sang com.vieclamhp247.myfinance://payment/return; Android nhận liên kết và đưa người dùng về tab Thanh toán.
+- Workflow tạo APK đăng ký hai Android intent-filter riêng cho host auth và payment, đặt MainActivity singleTask; có bước kiểm tra manifest để build thất bại nếu thiếu cấu hình.
+- Không sửa bảng, dữ liệu tài chính, RLS, tài khoản người dùng hoặc Edge Function Supabase.
+- Các file thay đổi: src/App.jsx, src/AccountSecurity.jsx, src/PaymentPage.jsx, src/lib/supabase.js, .github/workflows/build-apk.yml.
+- Cần hoàn tất thủ công trong Supabase Dashboard → Authentication → URL Configuration: thêm com.vieclamhp247.myfinance://auth/callback vào Redirect URLs (allow list). Có thể đặt Site URL thành cùng deep link nếu xác định không còn dùng luồng web làm fallback.
+- Chưa thể kiểm thử thực tế callback email, QR banking hoặc cài APK trên điện thoại trong phiên này. VietQR phải được thử với các app ngân hàng mục tiêu để xác nhận tham số url chấp nhận custom scheme; nếu ngân hàng không trả về custom scheme, có thể cần giữ domain hoặc dùng cơ chế HTTPS App Links.
+- APK build mới cần được chạy thủ công qua Actions → Build MyFinance Android APK → Run workflow sau khi hoàn tất Redirect URLs; không thay đổi trigger tự động (workflow vẫn manual-only).
