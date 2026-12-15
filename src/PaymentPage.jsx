@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Capacitor } from "@capacitor/core";
 import { App as CapacitorApp } from "@capacitor/app";
-import { Camera, ImagePlus, ScanLine, History, Clock3, X, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
+import { Camera, ImagePlus, ScanLine, History, Clock3, X, CheckCircle2, AlertTriangle, ArrowUpRight, Flashlight, ChevronLeft } from "lucide-react";
 import { BrowserMultiFormatReader } from "@zxing/browser";
 
 
@@ -150,6 +150,7 @@ const normalizeTransferText = value => String(value || "").normalize("NFD").repl
 export default function PaymentPage({ wallets = [], categories = [], onConfirmPayment, userId = "user", supabaseClient }) {
   const [showHistory, setShowHistory] = useState(false);
   const [scanning, setScanning] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
   const [qr, setQr] = useState(null);
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
@@ -300,6 +301,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
 
   async function stopCamera() {
     scanRef.current = false;
+    setTorchOn(false);
     if (nativeScannerRef.current) {
       nativeScannerRef.current = false;
       try { await nativeListenerRef.current?.remove?.(); } catch {}
@@ -317,6 +319,23 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
     browserReaderRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
     setScanning(false);
+  }
+  async function toggleTorch() {
+    if (!scanning) return;
+    try {
+      if (Capacitor.isNativePlatform()) {
+        const { BarcodeScanner } = await import("@capacitor-mlkit/barcode-scanning");
+        if (torchOn) await BarcodeScanner.disableTorch();
+        else await BarcodeScanner.enableTorch();
+      } else {
+        const track = videoRef.current?.srcObject?.getVideoTracks?.()[0];
+        if (!track) throw new Error("Camera hiện tại không hỗ trợ bật đèn pin.");
+        await track.applyConstraints({ advanced: [{ torch: !torchOn }] });
+      }
+      setTorchOn(value => !value);
+    } catch {
+      setError("Thiết bị hoặc camera hiện tại không hỗ trợ điều khiển đèn pin.");
+    }
   }
   function acceptRaw(raw) {
     try {
@@ -511,13 +530,25 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         <div className="payment-scan-benefits"><span><CheckCircle2 size={14}/> Nhận diện tự động</span><span><CheckCircle2 size={14}/> Bạn xác nhận trước khi lưu</span></div>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => readImage(e.target.files?.[0])}/>
       </div>}
-      {scanning && <div className={`payment-camera ${Capacitor.isNativePlatform() ? "barcode-scanner-modal" : ""}`}>
-        
+      {scanning && <div className={`payment-camera payment-camera-live ${Capacitor.isNativePlatform() ? "barcode-scanner-modal" : ""}`}>
+        <div className="payment-camera-toolbar">
+          <button type="button" className="payment-camera-back" onClick={stopCamera} aria-label="Đóng camera"><ChevronLeft size={23}/></button>
+          <strong>QUÉT MÃ QR</strong>
+          <button type="button" className={`payment-camera-tool${torchOn ? " active" : ""}`} onClick={toggleTorch} aria-label="Bật hoặc tắt đèn pin"><Flashlight size={19}/></button>
+        </div>
         {!Capacitor.isNativePlatform() && <video ref={videoRef} autoPlay muted playsInline/>}
-        
-        <div className="payment-scan-frame"><span className="payment-scan-line"/></div>
+        <div className="payment-camera-hint"><ScanLine size={17}/> Tự động nhận diện mã VietQR</div>
+        <div className="payment-camera-stage">
+          <div className="payment-scan-frame"><span className="payment-scan-line"/></div>
+        </div>
         {error && <div className="payment-camera-toast"><AlertTriangle size={19}/><span>{error}</span><button onClick={() => setError("")} aria-label="Đóng thông báo"><X size={17}/></button></div>}
-        <button className="payment-secondary-btn full" onClick={stopCamera}><X size={17}/> Đóng camera</button>
+        <div className="payment-camera-actions">
+          <button type="button" onClick={toggleTorch}><span className={torchOn ? "active" : ""}><Flashlight size={22}/></span><small>{torchOn ? "Tắt đèn pin" : "Bật đèn pin"}</small></button>
+          <button type="button" onClick={() => Capacitor.isNativePlatform() ? readImage() : fileRef.current?.click()}><span><ImagePlus size={22}/></span><small>Chọn từ ảnh</small></button>
+          <button type="button" onClick={() => { void stopCamera(); setShowHistory(true); }}><span><History size={22}/></span><small>Lịch sử</small></button>
+        </div>
+        <div className="payment-camera-caption"><b>Quét để chuyển khoản hoặc thanh toán</b><small><CheckCircle2 size={13}/> Quét nhanh <i/> <CheckCircle2 size={13}/> An toàn <i/> <CheckCircle2 size={13}/> Bảo mật</small></div>
+        <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => readImage(e.target.files?.[0])}/>
       </div>}
       {qr && <div className="payment-confirm-card">
         <div className="payment-card-head"><b>Kiểm tra người nhận</b><button className="icon-btn" onClick={() => setQr(null)}><X/></button></div>
