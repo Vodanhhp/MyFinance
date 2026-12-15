@@ -606,3 +606,16 @@ Cập nhật lần cuối: 09/12/2026
 - Chỉ thay CSS; không thay đổi logic phân loại, dữ liệu giao dịch, số dư, Supabase hoặc cấu hình đồng bộ.
 - Commit CSS: `e42ddf3c52001d9c74cb2d1eb857f7915d9bb299`.
 - Chưa build APK và chưa kiểm tra trực tiếp trên Oppo Reno5.
+
+
+## Hoàn thiện giao diện quét VietQR – 15/12/2026
+
+- Thống nhất màn hình quét theo mẫu giao diện ngân hàng: nền xanh đậm MyFinance 247, thanh tiêu đề, vùng camera lớn, bốn góc khung quét xanh phát sáng, tia quét ngang chuyển động bên trong vùng quét, các nút chức năng phía dưới.
+- Sửa bố trí camera: video camera trên trình duyệt được đặt bên trong vùng quét thay vì nằm ngoài khung. Vùng camera phải hiển thị hình ảnh trực tiếp; phần bên ngoài vùng quét dùng nền xanh tối. Với Android/Capacitor ML Kit, giữ WebView trong suốt để camera native hiển thị xuyên qua vùng quét.
+- Bỏ dòng hướng dẫn dư phía trên khung quét theo yêu cầu; giữ hiệu ứng tia quét.
+- Tinh gọn màn hình trước khi mở camera: bỏ nút “Chọn mã QR từ thư viện ảnh” vì chức năng này đã có trong màn hình quét; chỉ giữ nút mở camera.
+- Trong màn hình đang quét: bỏ nút đèn pin ở góc trên bên phải; giữ nút bật/tắt đèn pin ở hàng chức năng phía dưới, cùng nút chọn ảnh và lịch sử.
+- Giữ nguyên luồng đọc và kiểm tra VietQR/EMVCo, xác thực CRC, chọn ví/danh mục, mở ứng dụng ngân hàng và bước người dùng xác nhận ghi nhận chi. Không thay đổi schema, RLS, dữ liệu giao dịch hoặc cấu hình Supabase.
+- Commits giao diện/quét: `99da030677617a44ae29f133a77cec23349c95bd`, `30065932d1d8e94cf1eec4390977cf2576e7b0de`; bố cục camera: `b1a36468d8441d4581a4322fafb2a61b70bd58f6`, sửa CSS vùng camera: `b9a17ba87c0a485c512ccc8419b9470a747308ba`; bỏ nút chọn ảnh trùng và nút đèn pin trên thanh tiêu đề: `1af4255b92426e67a9aaa9b4732d3028d9f96e93`.
+- Build Android trước thay đổi cuối đã chạy thành công ở workflow `49512459413`; thay đổi cuối cùng đã kích hoạt build mới `49515067274`. Cần chờ build này hoàn tất và cài APK mới để kiểm tra thực tế trên Oppo Reno5: vùng giữa khung phải thấy camera, nền ngoài khung không che camera, tia quét nằm trên hình ảnh, chọn ảnh/đèn pin/lịch sử hoạt động đúng và không bị trùng nút.
+- Trạng thái: mã nguồn đã cập nhật trên nhánh `main`; APK chứa toàn bộ thay đổi cuối cùng và kiểm thử trên điện thoại vẫn đang chờ.
