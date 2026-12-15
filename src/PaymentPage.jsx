@@ -498,11 +498,17 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       {history.length ? history.map(item => <div className="payment-history-row" key={item.id}><div><b>{item.recipient || item.account || "Chuyển khoản QR"}</b><small>{new Date(item.date).toLocaleString("vi-VN")} · {item.wallet}</small><small>{item.note}</small></div><strong>{money(Math.abs(item.amount))}</strong></div>) : <div className="payment-empty"><Clock3 size={30}/><b>Chưa có giao dịch QR</b><p>Các khoản chuyển khoản QR được bạn xác nhận sẽ xuất hiện tại đây.</p></div>}
     </div> : <>
       {!qr && !scanning && <div className="payment-scan-card">
-        <div className="payment-scan-icon"><ScanLine size={42}/></div>
-        <h2>Thanh toán bằng QR</h2>
-        <p>Quét mã VietQR hoặc chọn ảnh mã QR để đọc thông tin chuyển khoản.</p>
-        <button className="primary-btn full" onClick={startCamera}><Camera size={18}/> Quét bằng camera</button>
-        <button className="payment-secondary-btn full" onClick={() => Capacitor.isNativePlatform() ? readImage() : fileRef.current?.click()}><ImagePlus size={18}/> Chọn ảnh QR từ thư viện</button>
+        <div className="payment-scan-topline"><span className="payment-scan-live-dot"/> MYFINANCE SCAN <span>VIETQR</span></div>
+        <div className="payment-scan-visual">
+          <div className="payment-scan-icon"><ScanLine size={39}/></div>
+          <span className="payment-scan-orbit payment-scan-orbit-one"/>
+          <span className="payment-scan-orbit payment-scan-orbit-two"/>
+        </div>
+        <h2>Quét mã QR thanh toán</h2>
+        <p>Đưa camera vào mã VietQR để tự động nhận diện ngân hàng, số tài khoản và nội dung chuyển khoản.</p>
+        <button className="primary-btn full payment-scan-primary" onClick={startCamera}><Camera size={19}/> Mở camera quét QR</button>
+        <button className="payment-secondary-btn full payment-scan-gallery" onClick={() => Capacitor.isNativePlatform() ? readImage() : fileRef.current?.click()}><ImagePlus size={18}/> Chọn mã QR từ thư viện ảnh</button>
+        <div className="payment-scan-benefits"><span><CheckCircle2 size={14}/> Nhận diện tự động</span><span><ShieldCheck size={14}/> Bạn xác nhận trước khi lưu</span></div>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => readImage(e.target.files?.[0])}/>
       </div>}
       {scanning && <div className={`payment-camera ${Capacitor.isNativePlatform() ? "barcode-scanner-modal" : ""}`}>
