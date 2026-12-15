@@ -508,7 +508,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
         <p>Đưa camera vào mã VietQR để tự động nhận diện ngân hàng, số tài khoản và nội dung chuyển khoản.</p>
         <button className="primary-btn full payment-scan-primary" onClick={startCamera}><Camera size={19}/> Mở camera quét QR</button>
         <button className="payment-secondary-btn full payment-scan-gallery" onClick={() => Capacitor.isNativePlatform() ? readImage() : fileRef.current?.click()}><ImagePlus size={18}/> Chọn mã QR từ thư viện ảnh</button>
-        <div className="payment-scan-benefits"><span><CheckCircle2 size={14}/> Nhận diện tự động</span><span><ShieldCheck size={14}/> Bạn xác nhận trước khi lưu</span></div>
+        <div className="payment-scan-benefits"><span><CheckCircle2 size={14}/> Nhận diện tự động</span><span><CheckCircle2 size={14}/> Bạn xác nhận trước khi lưu</span></div>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => readImage(e.target.files?.[0])}/>
       </div>}
       {scanning && <div className={`payment-camera ${Capacitor.isNativePlatform() ? "barcode-scanner-modal" : ""}`}>
