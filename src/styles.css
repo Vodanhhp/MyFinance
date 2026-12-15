@@ -1733,3 +1733,59 @@ body.barcode-scanner-active .barcode-scanner-modal .payment-camera-caption{flex:
  .payment-camera-actions{gap:3px;padding:10px 4px}
  .payment-camera-actions small{font-size:10px}
 }
+
+
+/* QR scanner correction: show the live camera ONLY through the scan window. */
+.payment-camera-live{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.payment-camera-live .payment-camera-toolbar,
+.payment-camera-live .payment-camera-hint,
+.payment-camera-live .payment-camera-actions,
+.payment-camera-live .payment-camera-caption{
+  position:relative;
+  z-index:3;
+  background-color:#052c1e;
+}
+.payment-camera-live .payment-camera-toolbar{
+  background:linear-gradient(90deg,#064a30,#052c1e)!important;
+}
+.payment-camera-live .payment-camera-hint{
+  background:#073923!important;
+}
+.payment-camera-live .payment-camera-actions{
+  background:linear-gradient(110deg,#073923,#052c1e)!important;
+}
+.payment-camera-live .payment-camera-caption{
+  background:linear-gradient(110deg,#073923,#052c1e)!important;
+}
+.payment-camera-live .payment-camera-stage{
+  z-index:1;
+  background:transparent!important;
+  box-shadow:0 0 0 100vmax #052c1e;
+  border-color:#ffffff20;
+}
+.payment-camera-live .payment-camera-stage video{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:0;
+  max-height:none;
+  object-fit:cover;
+  border:0;
+  border-radius:0;
+  z-index:0;
+}
+.payment-camera-live .payment-scan-frame{
+  z-index:2;
+}
+body.barcode-scanner-active .barcode-scanner-modal{
+  background:transparent!important;
+}
+body.barcode-scanner-active .barcode-scanner-modal .payment-camera-stage{
+  background:transparent!important;
+  box-shadow:0 0 0 100vmax #052c1e;
+}
