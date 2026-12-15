@@ -1684,3 +1684,52 @@ html[data-theme="light"] .payment-camera{background:#07100b}
  .payment-scan-live-dot{animation:payment-scan-pulse 2s ease-in-out infinite}
  @keyframes payment-scan-pulse{50%{box-shadow:0 0 0 7px #53e69a10,0 0 16px #53e69a}}
 }
+
+
+/* MyFinance 247 — full-screen QR scanner inspired by the approved banking reference */
+.payment-camera-live{display:flex;flex-direction:column;gap:0;min-height:min(780px,calc(100dvh - 112px));padding:0 16px 18px;border:0;border-radius:0;background:linear-gradient(160deg,#064a30 0%,#052c1e 58%,#031b13 100%);color:#f2fff6;box-shadow:0 16px 38px #00170d45}
+.payment-camera-toolbar{height:62px;flex:0 0 62px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;border-bottom:1px solid #ffffff18;margin:0 -16px;padding:0 16px}
+.payment-camera-toolbar>strong{text-align:center;font-size:17px;letter-spacing:.2px;color:#f3fff6}
+.payment-camera-back,.payment-camera-tool{width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff27;border-radius:14px;background:#ffffff16;color:#effff4}
+.payment-camera-tool.active{background:#42d98730;border-color:#63f0a0;color:#83ffb7}
+.payment-camera-hint{align-self:center;display:flex;align-items:center;gap:9px;margin:17px 0 15px;padding:10px 15px;border:1px solid #ffffff22;border-radius:28px;background:#ffffff13;color:#cde8d6;font-size:12px}
+.payment-camera-hint svg{color:#5be69a}
+.payment-camera-stage{position:relative;flex:1 1 auto;min-height:270px;height:clamp(270px,43vh,470px);max-height:470px;margin:0 8px;border:1px solid #ffffff22;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at center,#0c3a25 0%,#041d13 72%)}
+.payment-camera-live video{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;object-fit:cover;border:0;border-radius:0}
+.payment-camera-live .payment-scan-frame{left:0;right:0;top:0;bottom:0;border:0;border-radius:0;box-shadow:none;filter:none;overflow:visible}
+.payment-camera-live .payment-scan-frame:before,.payment-camera-live .payment-scan-frame:after{content:"";position:absolute;inset:12px;border:3px solid transparent;border-radius:19px;pointer-events:none}
+.payment-camera-live .payment-scan-frame:before{border-top-color:#55e99a;border-left-color:#55e99a;clip-path:polygon(0 0,30% 0,30% 5%,5% 5%,5% 30%,0 30%,0 0,100% 0,100% 30%,95% 30%,95% 5%,70% 5%,70% 0)}
+.payment-camera-live .payment-scan-frame:after{border-right-color:#55e99a;border-bottom-color:#55e99a;clip-path:polygon(100% 100%,70% 100%,70% 95%,95% 95%,95% 70%,100% 70%)}
+.payment-camera-live .payment-scan-line{left:0;right:0;height:3px;top:8%;background:linear-gradient(90deg,transparent,#43ef9b 12%,#d5ffe8 50%,#43ef9b 88%,transparent);box-shadow:0 0 8px #43ef9b,0 0 19px #43ef9b,0 0 32px #43ef9b80;animation:payment-qr-scan 2.2s ease-in-out infinite alternate}
+.payment-camera-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 13px;padding:12px 8px;border:1px solid #b2e77b70;border-radius:17px;background:#ffffff0d;box-shadow:inset 0 0 18px #b7f47a0b}
+.payment-camera-actions button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;min-width:0;padding:4px 2px;border:0;background:transparent;color:#effbf3}
+.payment-camera-actions button>span{width:48px;height:48px;display:grid;place-items:center;border:1px solid #ffffff26;border-radius:50%;background:#ffffff17;color:#f3fff6}
+.payment-camera-actions button>span.active{color:#6bffa8;border-color:#6bffa877;background:#2bd87922}
+.payment-camera-actions small{font-size:11px;white-space:nowrap;color:#e4f3e9}
+.payment-camera-caption{padding:13px 14px;border:1px solid #7cd97c55;border-radius:16px;background:linear-gradient(110deg,#ffffff10,#ffffff06);display:grid;gap:7px}
+.payment-camera-caption b{font-size:13px;line-height:1.45;color:#f1fff5}
+.payment-camera-caption small{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#b6d7c1;font-size:10px}
+.payment-camera-caption small svg{color:#53e69a}
+.payment-camera-caption small i{width:3px;height:3px;border-radius:50%;background:#7acb94}
+.payment-camera-live .payment-camera-toast{z-index:8}
+body.barcode-scanner-active .barcode-scanner-modal{min-height:100dvh!important;height:100dvh!important;justify-content:flex-start!important;gap:0!important;padding:calc(env(safe-area-inset-top) + 5px) 16px calc(env(safe-area-inset-bottom) + 12px)!important}
+body.barcode-scanner-active .barcode-scanner-modal .payment-camera-toolbar{flex:0 0 58px}
+body.barcode-scanner-active .barcode-scanner-modal .payment-camera-stage{flex:1 1 auto;min-height:180px;height:auto;max-height:none}
+body.barcode-scanner-active .barcode-scanner-modal .payment-camera-hint{margin:12px 0}
+body.barcode-scanner-active .barcode-scanner-modal .payment-camera-actions{margin:12px 0}
+body.barcode-scanner-active .barcode-scanner-modal .payment-camera-caption{flex:0 0 auto}
+@media(max-height:700px){
+ .payment-camera-live{min-height:calc(100dvh - 92px);padding-bottom:10px}
+ .payment-camera-hint{margin:9px 0}
+ .payment-camera-stage{min-height:190px;height:36vh}
+ .payment-camera-actions{margin:10px 0;padding:8px}
+ .payment-camera-actions button>span{width:42px;height:42px}
+ .payment-camera-caption{padding:10px 12px}
+}
+@media(max-width:380px){
+ .payment-camera-live{padding-left:12px;padding-right:12px}
+ .payment-camera-toolbar{margin-left:-12px;margin-right:-12px;padding:0 12px}
+ .payment-camera-stage{margin:0 2px}
+ .payment-camera-actions{gap:3px;padding:10px 4px}
+ .payment-camera-actions small{font-size:10px}
+}
