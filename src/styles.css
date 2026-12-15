@@ -266,7 +266,7 @@ body{font-size:16px}
 .payment-camera-toast button{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border:0;border-radius:50%;background:#ffffff18;color:#fff}
 
 .payment-camera video{display:block;width:100%;max-height:55vh;object-fit:cover;border-radius:10px}
-.payment-scan-frame{position:absolute;left:15%;right:15%;top:14%;bottom:28%;border:2px solid #4ce29b;border-radius:18px;box-shadow:0 0 0 999px #0003;pointer-events:none}
+.payment-scan-frame{position:absolute;left:15%;right:15%;top:14%;bottom:28%;border:2px solid #4ce29b;border-radius:18px;box-shadow:0 0 0 999px #0003;pointer-events:none;overflow:hidden}.payment-scan-line{position:absolute;left:7%;right:7%;top:8%;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,#70ffc0 18%,#d7ffeb 50%,#70ffc0 82%,transparent);box-shadow:0 0 8px #48f5a4,0 0 18px #48f5a4;animation:payment-qr-scan 2.1s ease-in-out infinite alternate}@keyframes payment-qr-scan{from{top:7%}to{top:91%}}@media(prefers-reduced-motion:reduce){.payment-scan-line{animation-duration:4s}}
 .payment-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
 .payment-card-head b{font-size:18px;color:#f0f7f2}
 .payment-recipient{display:grid;gap:6px;padding:15px;background:#1b3025;border-radius:13px;margin-bottom:12px}
@@ -331,8 +331,6 @@ html.barcode-scanner-active{
 /* Native ML Kit scanner camera preview is rendered behind the WebView. */
 body.barcode-scanner-active{visibility:hidden!important;background:transparent!important}
 body.barcode-scanner-active .barcode-scanner-modal{visibility:visible!important;position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:16px!important;padding:calc(env(safe-area-inset-top) + 24px) 18px calc(env(safe-area-inset-bottom) + 24px)!important;background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;pointer-events:auto!important}
-body.barcode-scanner-active .barcode-scanner-modal .payment-camera-heading{padding:14px;background:rgba(5,15,10,.78);border:1px solid #4ce29b;border-radius:14px}
-body.barcode-scanner-active .barcode-scanner-modal .native-scanner-hint{margin:auto 0;padding:14px 16px;text-align:center;color:#f0fff6;background:rgba(5,15,10,.78);border:1px solid #4ce29b;border-radius:14px;font-size:14px;line-height:1.5}
 body.barcode-scanner-active .barcode-scanner-modal .payment-secondary-btn{background:rgba(8,24,15,.92);border-color:#4ce29b}
 
 
