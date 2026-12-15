@@ -1623,3 +1623,66 @@ html[data-theme="dark"] .payment-picker-trigger{background:#19251f;border-color:
 .about-contact-link:active{opacity:.72}
 html[data-theme="dark"] .about-contact-brand b,html[data-theme="dark"] .about-contact-link{color:#e8f2eb}
 html[data-theme="dark"] .about-contact-icon,html[data-theme="dark"] .about-contact-action{background:#203b2d;color:#73e5a8}
+
+
+/* MyFinance QR scanner refresh — polished entry card and clearer live scan state. */
+.payment-scan-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:22px 18px 18px;
+  text-align:left;
+  background:radial-gradient(ellipse at 50% 18%,#1b5a3b 0%,#14291e 48%,#101a15 100%);
+  border:1px solid #315c43;border-radius:24px;
+  box-shadow:0 16px 38px #0003,inset 0 1px #ffffff12;
+}
+.payment-scan-card:before{
+  content:"";position:absolute;z-index:-1;width:230px;height:230px;top:30px;left:50%;
+  transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(circle,#43d98a20 0%,#43d98a08 48%,transparent 70%);
+}
+.payment-scan-topline{display:flex;align-items:center;gap:8px;color:#9edbb7;font-size:10px;font-weight:900;letter-spacing:1.35px}
+.payment-scan-topline>span:last-child{margin-left:auto;padding:5px 9px;border:1px solid #5bc88a55;border-radius:20px;background:#2a87502b;color:#b8f4cd;font-size:9px;letter-spacing:1px}
+.payment-scan-live-dot{width:7px;height:7px;border-radius:50%;background:#53e69a;box-shadow:0 0 0 4px #53e69a20,0 0 12px #53e69a}
+.payment-scan-visual{position:relative;width:146px;height:136px;margin:20px auto 15px;display:grid;place-items:center}
+.payment-scan-icon{position:relative;z-index:2;width:82px;height:82px;margin:0;display:grid;place-items:center;border:1px solid #75e5a777;border-radius:25px;background:linear-gradient(145deg,#2b8753,#164a31);color:#c2ffda;box-shadow:0 12px 28px #0004,inset 0 1px #ffffff30}
+.payment-scan-orbit{position:absolute;border:1px solid #61dc9a30;border-radius:50%;pointer-events:none}
+.payment-scan-orbit-one{inset:8px}.payment-scan-orbit-two{inset:0;border-style:dashed;opacity:.7}
+.payment-scan-card h2{margin:0 0 9px;text-align:center;font-size:22px;letter-spacing:-.45px;color:#f2fff6}
+.payment-scan-card>p{max-width:330px;margin:0 auto 20px;text-align:center;color:#b5cbbd;font-size:13px;line-height:1.65}
+.payment-scan-primary{min-height:52px;border-radius:15px!important;font-size:15px!important;font-weight:850!important;box-shadow:0 8px 22px #21a45a35}
+.payment-scan-gallery{min-height:48px;margin-top:10px!important;border-radius:14px!important;background:#ffffff0b!important;border-color:#ffffff24!important;color:#e2f4e8!important}
+.payment-scan-benefits{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 16px;margin-top:17px;color:#a8cbb5;font-size:10px;font-weight:650}
+.payment-scan-benefits span{display:inline-flex;align-items:center;gap:5px}
+.payment-scan-benefits svg{color:#67e5a0}
+.payment-camera{padding:12px;border-radius:22px;border-color:#3b7852;background:radial-gradient(ellipse at 50% 35%,#10271a,#030805 75%);box-shadow:0 16px 35px #0005}
+.payment-camera-heading{padding:8px 4px 14px}
+.payment-camera-heading b{font-size:16px;letter-spacing:-.2px}
+.payment-camera-heading small{font-size:12px;color:#a8c9b4}
+.payment-camera video{min-height:230px;max-height:58vh;border:1px solid #6bce8d55;border-radius:16px;object-fit:cover}
+.payment-scan-frame{left:17%;right:17%;top:24%;bottom:29%;border:0;border-radius:20px;box-shadow:0 0 0 999px #0007;filter:drop-shadow(0 0 7px #39d77c55)}
+.payment-scan-frame:before,.payment-scan-frame:after{content:"";position:absolute;inset:0;border:3px solid transparent;border-radius:20px;pointer-events:none}
+.payment-scan-frame:before{border-top-color:#64f0a0;border-left-color:#64f0a0;clip-path:polygon(0 0,28% 0,28% 5%,5% 5%,5% 28%,0 28%,0 0,100% 0,100% 28%,95% 28%,95% 5%,72% 5%,72% 0)}
+.payment-scan-frame:after{border-right-color:#64f0a0;border-bottom-color:#64f0a0;clip-path:polygon(100% 100%,72% 100%,72% 95%,95% 95%,95% 72%,100% 72%)}
+.payment-camera .payment-secondary-btn.full{min-height:46px;border-radius:13px}
+body.barcode-scanner-active .barcode-scanner-modal .payment-camera-heading{background:#07180eeb;border-color:#4ce29b;border-radius:15px}
+html[data-theme="light"] .payment-scan-card{background:radial-gradient(ellipse at 50% 18%,#e3f8eb 0%,#fff 60%,#f0f8f2 100%);border-color:#c5e7d0;box-shadow:0 14px 30px #1d603015}
+html[data-theme="light"] .payment-scan-card:before{background:radial-gradient(circle,#42b97820 0%,#42b97808 48%,transparent 70%)}
+html[data-theme="light"] .payment-scan-topline{color:#218451}
+html[data-theme="light"] .payment-scan-topline>span:last-child{background:#e3f7ea;border-color:#c2e9d0;color:#247c4a}
+html[data-theme="light"] .payment-scan-icon{background:linear-gradient(145deg,#d7f4e1,#b8e9ca);border-color:#a8dfbb;color:#087f4e;box-shadow:0 10px 22px #147a3b18}
+html[data-theme="light"] .payment-scan-orbit{border-color:#38a86a35}
+html[data-theme="light"] .payment-scan-card h2{color:#173d2c}
+html[data-theme="light"] .payment-scan-card>p{color:#647d6e}
+html[data-theme="light"] .payment-scan-gallery{background:#f0f7f2!important;border-color:#d4e8da!important;color:#26764a!important}
+html[data-theme="light"] .payment-scan-benefits{color:#648372}
+html[data-theme="light"] .payment-camera{background:#07100b}
+@media(max-width:380px){
+ .payment-scan-card{padding:18px 14px 16px;border-radius:20px}
+ .payment-scan-visual{width:130px;height:122px;margin:16px auto 13px}
+ .payment-scan-icon{width:74px;height:74px;border-radius:22px}
+ .payment-scan-card h2{font-size:20px}
+ .payment-scan-benefits{gap:7px 10px;font-size:9px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .payment-scan-live-dot{animation:payment-scan-pulse 2s ease-in-out infinite}
+ @keyframes payment-scan-pulse{50%{box-shadow:0 0 0 7px #53e69a10,0 0 16px #53e69a}}
+}
