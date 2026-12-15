@@ -536,9 +536,9 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
           <strong>QUÉT MÃ QR</strong>
           <button type="button" className={`payment-camera-tool${torchOn ? " active" : ""}`} onClick={toggleTorch} aria-label="Bật hoặc tắt đèn pin"><Flashlight size={19}/></button>
         </div>
-        {!Capacitor.isNativePlatform() && <video ref={videoRef} autoPlay muted playsInline/>}
         <div className="payment-camera-hint"><ScanLine size={17}/> Tự động nhận diện mã VietQR</div>
         <div className="payment-camera-stage">
+          {!Capacitor.isNativePlatform() && <video ref={videoRef} autoPlay muted playsInline/>}
           <div className="payment-scan-frame"><span className="payment-scan-line"/></div>
         </div>
         {error && <div className="payment-camera-toast"><AlertTriangle size={19}/><span>{error}</span><button onClick={() => setError("")} aria-label="Đóng thông báo"><X size={17}/></button></div>}
