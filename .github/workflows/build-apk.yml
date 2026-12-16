@@ -53,7 +53,8 @@ jobs:
               }
             },
             "server": {
-              "androidScheme": "https"
+              "androidScheme": "https",
+              "hostname": "app.myfinance247.local"
             }
           }
           EOF
