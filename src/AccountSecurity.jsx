@@ -174,30 +174,7 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onA
     {quickPinError&&<div className="auth-message">{quickPinError}</div>}{quickPinMessage&&<div className="auth-message">{quickPinMessage}</div>}</div>
     <div className="profile-security-heading"><ShieldCheck size={18}/><b>Bảo mật tài khoản</b></div>
     <div className="notice-card"><Mail size={20}/><div><b>{user.email}</b></div></div>
-    {recoveryMode && <div className="category-editor">
-      <h3>Đặt mật khẩu mới</h3>
-      <form onSubmit={changePassword}>
-        <label>Mật khẩu mới<input type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="Tối thiểu 8 ký tự"/></label>
-        <label>Nhập lại mật khẩu<input type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Nhập lại mật khẩu mới"/></label>
-        <button className="primary-btn full" disabled={busy}>{busy?<LoaderCircle className="spin"/>:"Lưu mật khẩu mới"}</button>
-      </form>
-    </div>}
-    {!recoveryMode && <>
-      <button className="setting-row" onClick={()=>{reset();setMode("password");}}><KeyRound/><span><b>Đổi mật khẩu</b></span></button>
-      <button className="setting-row" onClick={()=>{reset();setMode("email");}}><Mail/><span><b>Đổi email đăng nhập</b></span></button>
-      <button className="setting-row" onClick={sendRecovery} disabled={busy}><RefreshCw/><span><b>Khôi phục mật khẩu qua email</b></span></button>
-    </>}
-    {mode==="password" && <div className="category-editor"><h3>Đổi mật khẩu</h3><form onSubmit={changePassword}>
-      <label>Mật khẩu hiện tại<input type="password" autoComplete="current-password" required value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)}/></label>
-      <label>Mật khẩu mới<input type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="Tối thiểu 8 ký tự"/></label>
-      <label>Nhập lại mật khẩu mới<input type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/></label>
-      <div className="category-actions"><button className="primary-btn" disabled={busy}>{busy?<LoaderCircle className="spin"/>:"Cập nhật mật khẩu"}</button><button type="button" className="text-btn" onClick={reset}>Hủy</button></div>
-    </form></div>}
-    {mode==="email" && <div className="category-editor"><h3>Đổi email đăng nhập</h3><form onSubmit={changeEmail}>
-      <label>Email mới<input type="email" autoComplete="email" required value={newEmail} onChange={e=>setNewEmail(e.target.value)} placeholder="email-moi@example.com"/></label>
-      <label>Mật khẩu hiện tại<input type="password" autoComplete="current-password" required value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)}/></label>
-      <div className="category-actions"><button className="primary-btn" disabled={busy}>{busy?<LoaderCircle className="spin"/>:"Gửi yêu cầu đổi email"}</button><button type="button" className="text-btn" onClick={reset}>Hủy</button></div>
-    </form></div>}
+    <div className="notice-card"><ShieldCheck size={20}/><div><b>Đăng nhập bằng Google</b><p>Tài khoản MyFinance được xác thực qua Google. Hãy quản lý mật khẩu và bảo mật trực tiếp trong tài khoản Google của bạn.</p></div></div>
     {error&&<div className="auth-message">{error}</div>}
     {message&&<div className="auth-message">{message}</div>}
     <button className="danger-row" onClick={onSignOut}><LogOut/><span><b>Đăng xuất</b></span></button>
@@ -207,16 +184,15 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onA
       <form onSubmit={async event=>{
         event.preventDefault();setDeleteBusy(true);setDeleteError("");
         try{
-          if(!deletePassword)throw new Error("Nhập mật khẩu hiện tại để xác thực.");
           if(deletePhrase!=="XOA TAI KHOAN")throw new Error("Hãy nhập chính xác cụm từ XOA TAI KHOAN.");
-          const {data:result,error:invokeError}=await supabase.functions.invoke("mf-delete-account",{body:{password:deletePassword}});
+          const {data:result,error:invokeError}=await supabase.functions.invoke("mf-delete-account",{body:{}});
           if(invokeError)throw invokeError;
           if(result?.error)throw new Error(result.error);
           await onAccountDeleted?.();
         }catch(e){setDeleteError(e.message||"Không xóa được tài khoản. Vui lòng thử lại.");}
         finally{setDeleteBusy(false);}
       }}>
-        <label>Mật khẩu hiện tại<input type="password" autoComplete="current-password" required value={deletePassword} onChange={e=>setDeletePassword(e.target.value)} placeholder="Nhập mật khẩu tài khoản"/></label>
+        <p className="auth-intro">Để bảo vệ tài khoản, yêu cầu xóa chỉ được chấp nhận trong vòng 10 phút sau lần đăng nhập Google gần nhất. Nếu phiên đã cũ, hãy đăng xuất và đăng nhập lại bằng Google trước khi thử tiếp.</p>
         <label>Nhập chính xác cụm từ xác nhận<input value={deletePhrase} onChange={e=>setDeletePhrase(e.target.value)} autoCapitalize="characters" placeholder="XOA TAI KHOAN" required/></label>
         {deleteError&&<div className="auth-message">{deleteError}</div>}
         <button type="submit" className="danger-row" disabled={deleteBusy||deletePhrase!=="XOA TAI KHOAN"}><Trash2/><span><b>{deleteBusy?"Đang xác thực và xóa...":"Xác nhận xóa vĩnh viễn"}</b></span></button>
