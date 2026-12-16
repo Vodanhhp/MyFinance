@@ -1789,3 +1789,11 @@ body.barcode-scanner-active .barcode-scanner-modal .payment-camera-stage{
   background:transparent!important;
   box-shadow:0 0 0 100vmax #052c1e;
 }
+
+/* Google-only authentication */
+.google-auth-btn{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #d9e3dc;border-radius:13px;background:#fff;color:#263b30;font-size:13px;font-weight:750;box-shadow:0 3px 10px #153b1d08;transition:background .18s,border-color .18s,transform .18s;position:relative}
+.google-auth-btn:hover{background:#f8fbf9;border-color:#b9d4c3}
+.google-auth-btn:active{transform:scale(.99)}
+.google-auth-btn:disabled{opacity:.65;cursor:wait}
+.google-auth-mark{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;font-family:Arial,sans-serif;font-size:20px;font-weight:800;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75% 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.google-auth-btn .spin{position:absolute;right:14px}
