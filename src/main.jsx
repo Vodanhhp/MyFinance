@@ -4,6 +4,7 @@ import App from "./App.jsx";
 import { Capacitor } from "@capacitor/core";
 import "./styles.css";
 import "./design-system.css";
+import "./dark-luxury.css";
 document.documentElement.classList.toggle("myfinance-android", Capacitor.getPlatform() === "android");
 class RootErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null }; }
