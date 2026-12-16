@@ -12,6 +12,13 @@ import { supabase, isSupabaseConfigured } from "./lib/supabase";
 import { ensureReminderNotificationPermission, syncReminderNotifications, getReminderOffset, saveReminderOffset, clearReminderNotifications, getReminderNotificationStatus } from "./lib/reminder-notifications";
 
 const money = n => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(Math.abs(Number(n)||0)) + " ₫";
+const moneyCompact = n => {
+  const v = Math.abs(Number(n)||0);
+  if (v >= 1e9) return (v/1e9).toFixed(v >= 1e10 ? 0 : 1).replace(/\.0$/, "") + " tỷ";
+  if (v >= 1e6) return (v/1e6).toFixed(v >= 1e8 ? 0 : 1).replace(/\.0$/, "") + " tr";
+  if (v >= 1e3) return Math.round(v/1e3).toLocaleString("vi-VN") + "K";
+  return money(v);
+};
 const cacheKey = userId => `myfinance247.v2.${userId}`;
 const dateLabel = value => {
   if (!value) return "Chưa có ngày";
@@ -699,6 +706,10 @@ function MainApp() {
   const [period,setPeriod] = useState("all");
   const [dateFrom,setDateFrom] = useState("");
   const [dateTo,setDateTo] = useState("");
+  const [txReviewOnly,setTxReviewOnly] = useState(false);
+  const [reportPeriod,setReportPeriod] = useState("month");
+  const [showAllCategories,setShowAllCategories] = useState(false);
+  const [reportOpen,setReportOpen] = useState({movements:false,review:false});
   const [showForm,setShowForm] = useState(false);
   const [showImport,setShowImport] = useState(false);
   const [showWalletForm,setShowWalletForm] = useState(false);
@@ -1112,9 +1123,9 @@ function MainApp() {
       const inPeriod=period==="all"||(period==="month"&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear())||(period==="year"&&d.getFullYear()===now.getFullYear())||(period==="previousMonth"&&d>=previousMonthStart&&d<=previousMonthEnd);
       const inDateRange=(!from||d>=from)&&(!to||d<=to);
       const searchable=[t.note,t.category,t.originalCategory,t.canonicalGroup,t.wallet,t.counterparty,t.recipient,t.bank,t.bankName,t.accountNumber,t.transactionId,t.reference,t.id,t.sourceName,t.reviewFlag,t.duplicateFlag,String(t.amount),money(t.amount),t.raw?JSON.stringify(t.raw):""].filter(Boolean).join(" ").toLocaleLowerCase("vi");
-      return !["wallet_transfer","adjustment"].includes(classify(t))&&inPeriod&&inDateRange&&(!q||searchable.includes(q));
+      return !["wallet_transfer","adjustment"].includes(classify(t))&&(!txReviewOnly||t.reviewFlag||t.duplicateFlag||classify(t)==="review")&&inPeriod&&inDateRange&&(!q||searchable.includes(q));
     }).sort(sortNewestFirst);
-  },[transactions,query,period,dateFrom,dateTo]);
+  },[transactions,query,period,dateFrom,dateTo,txReviewOnly]);
   const totals=useMemo(()=>transactions.reduce((a,t)=>{const kind=classify(t),amount=Number(t.amount)||0;if(kind==="income")a.income+=Math.abs(amount);else if(kind==="expense")a.expense+=Math.abs(amount);else if(kind==="adjustment"&&!t.excludedFromReports){if(amount>0)a.income+=amount;else if(amount<0)a.expense+=Math.abs(amount);}if(kind==="wallet_transfer"||kind==="transfer")a.transfer+=Math.abs(amount);return a;},{income:0,expense:0,transfer:0}),[transactions]);
    const dashboardMonthTotals=useMemo(()=>{
     const now=new Date();
@@ -1150,8 +1161,45 @@ function MainApp() {
     const max=Math.max(1,...buckets.flatMap(x=>[x.income,x.expense]));
     return buckets.map(x=>({...x,incomeHeight:Math.max(3,x.income/max*100),expenseHeight:Math.max(3,x.expense/max*100)}));
   },[transactions,dashboardRange]);
-   const reportMovementTransactions=useMemo(()=>transactions.filter(t=>["wallet_transfer","adjustment"].includes(classify(t))).sort(sortNewestFirst),[transactions]);
-  const reviewCount=transactions.filter(t=>t.reviewFlag||t.duplicateFlag||classify(t)==="review").length;
+  const reportPeriodLabel=reportPeriod==="month"?"Tháng này":reportPeriod==="previousMonth"?"Tháng trước":reportPeriod==="year"?"Năm nay":"Tất cả";
+  const reportTransactions=useMemo(()=>{
+    const now=new Date();
+    const from=reportPeriod==="month"?new Date(now.getFullYear(),now.getMonth(),1):reportPeriod==="previousMonth"?new Date(now.getFullYear(),now.getMonth()-1,1):reportPeriod==="year"?new Date(now.getFullYear(),0,1):null;
+    const to=reportPeriod==="month"?new Date(now.getFullYear(),now.getMonth()+1,0,23,59,59,999):reportPeriod==="previousMonth"?new Date(now.getFullYear(),now.getMonth(),0,23,59,59,999):reportPeriod==="year"?new Date(now.getFullYear(),11,31,23,59,59,999):null;
+    return transactions.filter(t=>{const d=new Date(t.date);return (!from||d>=from)&&(!to||d<=to);});
+  },[transactions,reportPeriod]);
+  const reportTotals=useMemo(()=>reportTransactions.reduce((a,t)=>{
+    const kind=classify(t),amount=Number(t.amount)||0;
+    if(kind==="income")a.income+=Math.abs(amount);
+    else if(kind==="expense")a.expense+=Math.abs(amount);
+    else if(kind==="adjustment"&&!t.excludedFromReports){if(amount>0)a.income+=amount;else if(amount<0)a.expense+=Math.abs(amount);}
+    return a;
+  },{income:0,expense:0}),[reportTransactions]);
+  const reportMovementTransactions=useMemo(()=>reportTransactions.filter(t=>["wallet_transfer","adjustment"].includes(classify(t))).sort(sortNewestFirst),[reportTransactions]);
+  const reviewTransactions=useMemo(()=>transactions.filter(t=>t.reviewFlag||t.duplicateFlag||classify(t)==="review").sort(sortNewestFirst),[transactions]);
+  const reviewCount=reviewTransactions.length;
+  const reportTrend=useMemo(()=>{
+    const now=new Date();
+    const buckets=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return {key:d.getFullYear()+"-"+d.getMonth(),label:"T"+(d.getMonth()+1),current:i===5,income:0,expense:0};});
+    for(const t of transactions){
+      const kind=classify(t),amount=Number(t.amount)||0,d=new Date(t.date);
+      if(Number.isNaN(d.getTime()))continue;
+      const bucket=buckets.find(b=>b.key===d.getFullYear()+"-"+d.getMonth());
+      if(!bucket)continue;
+      if(kind==="income")bucket.income+=Math.abs(amount);
+      else if(kind==="expense")bucket.expense+=Math.abs(amount);
+      else if(kind==="adjustment"&&!t.excludedFromReports){if(amount>0)bucket.income+=amount;else if(amount<0)bucket.expense+=Math.abs(amount);}
+    }
+    const max=Math.max(1,...buckets.flatMap(b=>[b.income,b.expense]));
+    return buckets.map(b=>({...b,incomeHeight:b.income?Math.max(4,b.income/max*100):0,expenseHeight:b.expense?Math.max(4,b.expense/max*100):0}));
+  },[transactions]);
+  const categoryBreakdown=useMemo(()=>{
+    const map={};
+    for(const t of reportTransactions){if(classify(t)==="expense")map[t.category]=(map[t.category]||0)+Math.abs(Number(t.amount)||0);}
+    const rows=Object.entries(map).sort((a,b)=>b[1]-a[1]);
+    const categoryTotal=rows.reduce((s,[,v])=>s+v,0),max=Math.max(1,...rows.map(([,v])=>v));
+    return rows.map(([name,val])=>({name,val,pct:categoryTotal?val/categoryTotal*100:0,width:Math.max(3,val/max*100)}));
+  },[reportTransactions]);
   const byWallet=useMemo(()=>(data.accounts||[]).map(name=>({name,net:(Number(accountOpeningBalances[name])||0)+transactions.filter(t=>t.wallet===name).reduce((s,t)=>s+(Number(t.amount)||0),0),opening:Number(accountOpeningBalances[name])||0,count:transactions.filter(t=>t.wallet===name).length})),[data,transactions,accountOpeningBalances]);
   const orderedWallets=useMemo(()=>{const rank=new Map(walletOrder.map((name,i)=>[name,i]));return [...byWallet].sort((a,b)=>(rank.get(a.name)??9999)-(rank.get(b.name)??9999)||a.name.localeCompare(b.name,"vi"));},[byWallet,walletOrder]);
   const activeWallet=orderedWallets.find(w=>w.name===activeWalletName)||null;
@@ -1389,8 +1437,78 @@ function MainApp() {
       </>}
       {tab==="qrwallet"&&<div className="qr-wallet-page"><div className="page-title"><div><span className="eyebrow">MÃ THANH TOÁN CỦA BẠN</span><h1>Ví QR</h1></div><button className="icon-btn qr-wallet-back" onClick={()=>setTab("home")} aria-label="Quay lại Tổng quan"><X/></button></div><QrWalletManager qrCodes={qrCodes} setQrCodes={setQrCodes} userId={session.user.id} setToast={setToast} setActiveQrCode={setActiveQrCode} qrCodeName={qrCodeName} setQrCodeName={setQrCodeName} qrCodeBusy={qrCodeBusy} setQrCodeBusy={setQrCodeBusy}/></div>}
       {tab==="reminders"&&<><div className="page-title"><div><span className="eyebrow">NHẮC VIỆC CÁ NHÂN</span><h1>Lịch hẹn</h1></div><button className="round-primary" onClick={openNewReminder}><Plus/></button></div><div className="notice-card"><Bell size={20}/><div><b>Nhắc lịch tự động</b><p>Chọn nhắc đúng giờ, trước 5 phút hoặc trước 1 ngày cho từng lịch. MyFinance sẽ hiện thông báo khi đến thời điểm đã chọn.</p></div></div><div className="info-card"><b>Trạng thái thông báo Android</b><p>Kiểm tra xem Android đã lưu lịch nhắc hay chưa. Nếu đã lưu đủ mà vuốt đóng vẫn không báo, cần xử lý quyền chạy nền/tối ưu pin của ColorOS.</p><button className="text-btn" disabled={checkingReminderNotifications} onClick={checkReminderNotifications}>{checkingReminderNotifications?"Đang kiểm tra…":"Kiểm tra lịch nhắc trên điện thoại"}</button>{reminderNotificationStatus&&<small className="notification-diagnostic">{reminderNotificationStatus.error||(!reminderNotificationStatus.supported?reminderNotificationStatus.reason:`Quyền thông báo: ${reminderNotificationStatus.permission} · Báo thức chính xác: ${reminderNotificationStatus.exact} · Đã lưu: ${reminderNotificationStatus.matched}/${reminderNotificationStatus.expected} lịch · Hàng đợi Android: ${reminderNotificationStatus.pending}`)}</small>}</div>{reminders.filter(r=>r.status==="active").length?<div className="reminder-list">{reminders.filter(r=>r.status==="active").map(r=><div className={"reminder-card "+(new Date(r.due_at)<=new Date()?"due":"")} key={r.id}><div className="reminder-main"><b>{r.title}</b><small>{dateLabel(r.due_at)} · {new Date(r.due_at).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit",hourCycle:"h23"})} {r.recurrence_days?`· Lặp ${r.recurrence_days} ngày/lần`:"· Một lần"}</small>{r.person&&<small>Người liên quan: {r.person}</small>}{r.amount?<strong>{money(r.amount)}</strong>:null}{r.note&&<p>{r.note}</p>}</div><div className="reminder-actions"><button className="text-btn" onClick={()=>editReminder(r)}>Sửa</button><button className="primary-btn" disabled={reminderBusy} onClick={()=>completeReminder(r)}>Xong</button><button className="text-btn danger-text" onClick={()=>deleteReminder(r)}>Xóa</button></div></div>)}</div>:<Empty title="Chưa có lịch hẹn" desc="Thêm lịch góp họ, mua bán, đòi nợ hoặc việc cần nhớ." action={<button className="primary-btn" onClick={openNewReminder}>Thêm lịch hẹn</button>}/>}<div className="section-head"><h2>Đã hoàn thành</h2></div><div className="reminder-list">{reminders.filter(r=>r.status==="completed").slice(0,10).map(r=><div className="reminder-card completed" key={r.id}><div className="reminder-main"><b>{r.title}</b><small>Đã hoàn thành · {dateLabel(r.last_completed_at)}</small></div></div>)}</div></>}
-      {tab==="transactions"&&<><div className="page-title"><div><span className="eyebrow">SỔ GIAO DỊCH</span><h1>Giao dịch</h1></div><button className="round-primary" onClick={()=>setShowForm(true)}><Plus/></button></div><div className="searchbar"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Tìm nội dung, số tiền, ngân hàng, mã giao dịch..."/><Filter size={17}/></div><div className="tx-date-filter"><label><span>Từ ngày</span><input type="date" value={dateFrom} onChange={e=>{setDateFrom(e.target.value);setPeriod("all");}}/></label><label><span>Đến ngày</span><input type="date" value={dateTo} onChange={e=>{setDateTo(e.target.value);setPeriod("all");}}/></label><button type="button" onClick={()=>{setQuery("");setPeriod("all");setDateFrom("");setDateTo("");}}>Xóa lọc</button></div><div className="chips">{[["all","Tất cả"],["month","Tháng này"],["previousMonth","Tháng trước"],["year","Năm nay"]].map(([v,l])=><button key={v} className={period===v?"active":""} onClick={()=>{setPeriod(v);setDateFrom("");setDateTo("");}}>{l}</button>)}</div><div className="list-summary"><span>{visible.length.toLocaleString("vi-VN")} giao dịch</span><span>Tổng cộng: {money(visible.reduce((s,t)=>s+(Number(t.amount)||0),0))}</span></div>{visible.length?<div className="tx-list">{visible.map(t=><TransactionRow key={t.id} t={t}/>)}</div>:<Empty title="Không tìm thấy giao dịch" desc="Thử thay đổi bộ lọc hoặc nhập dữ liệu từ Excel."/>}</>}
-      {tab==="reports"&&<><div className="page-title"><div><span className="eyebrow">PHÂN TÍCH DÒNG TIỀN</span><h1>Báo cáo</h1></div><button className="text-btn" onClick={()=>setTab("settings")}>← Cài đặt</button></div><div className="report-card"><h3>Dòng tiền đã ghi nhận</h3><div className="report-total">{money(totals.income-totals.expense)}</div><div className="bar-row"><span>Thu nhập</span><div className="bar"><i style={{width:(totals.income+totals.expense?totals.income/(totals.income+totals.expense)*100:0)+"%"}}/></div><b>{money(totals.income)}</b></div><div className="bar-row"><span>Chi tiêu</span><div className="bar expense"><i style={{width:(totals.income+totals.expense?totals.expense/(totals.income+totals.expense)*100:0)+"%"}}/></div><b>{money(totals.expense)}</b></div><p className="muted-note">Chuyển ví luôn được loại khỏi Thu/Chi. Điều chỉnh được loại khỏi Thu/Chi theo lựa chọn khi ghi sổ.</p></div><div className="section-head"><h2>Chuyển ví và điều chỉnh</h2><span className="count-pill">{reportMovementTransactions.length} mục</span></div>{reportMovementTransactions.length?<div className="tx-list report-movement-list">{reportMovementTransactions.map(t=><TransactionRow key={t.id} t={t}/>)}</div>:<Empty title="Chưa có chuyển ví hoặc điều chỉnh" desc="Các giao dịch này sẽ xuất hiện tại đây và trong lịch sử từng ví."/>}<div className="section-head"><h2>Danh mục cần rà soát</h2><span className="count-pill">{reviewCount}</span></div><div className="notice-card"><CircleHelp size={19}/><div><b>Kiểm tra trước khi chốt báo cáo</b><p>Các khoản chuyển tiền, nạp/rút, góp họ, lãi nhập vốn và giao dịch chưa phân loại cần được xác minh.</p></div></div><div className="section-head"><h2>Phân bổ theo danh mục</h2></div><div className="category-list">{Object.entries(transactions.reduce((a,t)=>{if(classify(t)==="expense")a[t.category]=(a[t.category]||0)+Math.abs(t.amount);return a;},{})).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([name,val])=><div className="category-row" key={name}><span>{name}</span><b>{money(val)}</b></div>)}</div></>}
+      {tab==="transactions"&&<><div className="page-title"><div><span className="eyebrow">SỔ GIAO DỊCH</span><h1>Giao dịch</h1></div><button className="round-primary" onClick={()=>setShowForm(true)}><Plus/></button></div><div className="searchbar"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Tìm nội dung, số tiền, ngân hàng, mã giao dịch..."/><Filter size={17}/></div>{txReviewOnly&&<div className="report-active-filter"><span><CircleHelp size={15}/> Đang lọc: Danh mục cần rà soát</span><button type="button" onClick={()=>setTxReviewOnly(false)}>Bỏ lọc</button></div>}<div className="tx-date-filter"><label><span>Từ ngày</span><input type="date" value={dateFrom} onChange={e=>{setDateFrom(e.target.value);setPeriod("all");}}/></label><label><span>Đến ngày</span><input type="date" value={dateTo} onChange={e=>{setDateTo(e.target.value);setPeriod("all");}}/></label><button type="button" onClick={()=>{setQuery("");setPeriod("all");setDateFrom("");setDateTo("");setTxReviewOnly(false);}}>Xóa lọc</button></div><div className="chips">{[["all","Tất cả"],["month","Tháng này"],["previousMonth","Tháng trước"],["year","Năm nay"]].map(([v,l])=><button key={v} className={period===v?"active":""} onClick={()=>{setPeriod(v);setDateFrom("");setDateTo("");}}>{l}</button>)}</div><div className="list-summary"><span>{visible.length.toLocaleString("vi-VN")} giao dịch</span><span>Tổng cộng: {money(visible.reduce((s,t)=>s+(Number(t.amount)||0),0))}</span></div>{visible.length?<div className="tx-list">{visible.map(t=><TransactionRow key={t.id} t={t}/>)}</div>:<Empty title="Không tìm thấy giao dịch" desc="Thử thay đổi bộ lọc hoặc nhập dữ liệu từ Excel."/>}</>}
+      {tab==="reports"&&<>
+        <div className="page-title"><div><span className="eyebrow">PHÂN TÍCH DÒNG TIỀN</span><h1>Báo cáo</h1></div><button className="text-btn" onClick={()=>setTab("settings")}>← Cài đặt</button></div>
+        <div className="chips report-chips">{[['month','Tháng này'],['previousMonth','Tháng trước'],['year','Năm nay'],['all','Tất cả']].map(([v,l])=><button key={v} type="button" className={reportPeriod===v?"active":""} onClick={()=>{setReportPeriod(v);setShowAllCategories(false);}}>{l}</button>)}</div>
+
+        <div className="report-card report-hero">
+          <div className="report-hero-head">
+            <div><span className="report-kicker">DÒNG TIỀN RÒNG</span><h3>Thu nhập trừ chi tiêu</h3></div>
+            <span className="report-period-badge">{reportPeriodLabel}</span>
+          </div>
+          <div className={"report-total"+(reportTotals.income-reportTotals.expense<0?" is-down":"")}>{(reportTotals.income-reportTotals.expense<0?"−":"+")} {money(reportTotals.income-reportTotals.expense)}</div>
+          <div className="report-total-caption">Thu nhập − Chi tiêu · {reportPeriodLabel}</div>
+          <div className="report-split" aria-hidden="true">
+            <i className="income" style={{width:(reportTotals.income+reportTotals.expense?reportTotals.income/(reportTotals.income+reportTotals.expense)*100:0)+"%"}}/>
+            <i className="expense" style={{width:(reportTotals.income+reportTotals.expense?reportTotals.expense/(reportTotals.income+reportTotals.expense)*100:0)+"%"}}/>
+          </div>
+          <div className="report-kpi-grid">
+            <div className="report-kpi income"><span><ArrowDownLeft size={15}/> Thu nhập</span><b title={money(reportTotals.income)}>{moneyCompact(reportTotals.income)}</b><small>{reportTotals.income+reportTotals.expense?Math.round(reportTotals.income/(reportTotals.income+reportTotals.expense)*100):0}% tổng dòng tiền</small></div>
+            <div className="report-kpi expense"><span><ArrowUpRight size={15}/> Chi tiêu</span><b title={money(reportTotals.expense)}>{moneyCompact(reportTotals.expense)}</b><small>{reportTotals.income+reportTotals.expense?Math.round(reportTotals.expense/(reportTotals.income+reportTotals.expense)*100):0}% tổng dòng tiền</small></div>
+          </div>
+          <div className="report-savings">
+            <PiggyBank size={17}/>
+            <span>Tỷ lệ tiết kiệm</span>
+            <b className={reportTotals.income&&reportTotals.income-reportTotals.expense<0?"is-neg":""}>{reportTotals.income?Math.round((reportTotals.income-reportTotals.expense)/reportTotals.income*100)+"%":"—"}</b>
+          </div>
+          <p className="muted-note">Chuyển ví luôn được loại khỏi Thu/Chi. Điều chỉnh được loại khỏi Thu/Chi theo lựa chọn khi ghi sổ.</p>
+        </div>
+
+        <div className="section-head"><h2>Phân bổ theo danh mục</h2>{categoryBreakdown.length>0&&<span className="count-pill">{categoryBreakdown.length} mục</span>}</div>
+        {categoryBreakdown.length?<div className="category-list report-category-list">
+          {categoryBreakdown.slice(0,showAllCategories?categoryBreakdown.length:8).map((c,i)=><div className="category-row report-cat-row" key={c.name}>
+            <div className="report-cat-head">
+              <span className="report-cat-name"><i className={"report-cat-dot report-tone-"+(i%6)}/>{c.name}</span>
+              <span className="report-cat-val"><b>{money(c.val)}</b><small>{c.pct.toFixed(0)}%</small></span>
+            </div>
+            <div className="report-cat-bar"><i className={"report-tone-"+(i%6)} style={{width:c.width+"%"}}/></div>
+          </div>)}
+          {categoryBreakdown.length>8&&<button type="button" className="text-btn report-show-all" onClick={()=>setShowAllCategories(v=>!v)}>{showAllCategories?"Thu gọn":"Xem tất cả "+categoryBreakdown.length+" danh mục"}</button>}
+        </div>:<Empty title="Chưa có khoản chi nào" desc="Chọn kỳ khác hoặc thêm giao dịch chi tiêu để xem phân bổ theo danh mục."/>}
+
+        <div className="section-head"><h2><BarChart3 size={16}/> Xu hướng 6 tháng</h2><span className="count-pill">Thu · Chi</span></div>
+        <section className="report-trend">
+          <div className="report-trend-legend"><span><i className="income-dot"/> Thu nhập</span><span><i className="expense-dot"/> Chi tiêu</span></div>
+          <div className="report-trend-bars">
+            {reportTrend.map(m=><div className={"report-trend-col"+(m.current?" is-current":"")} key={m.key}>
+              <div className="report-trend-pair"><i className="income" title={"Thu "+money(m.income)} style={{height:m.incomeHeight+"%"}}/><i className="expense" title={"Chi "+money(m.expense)} style={{height:m.expenseHeight+"%"}}/></div>
+              <small>{m.label}</small>
+            </div>)}
+          </div>
+        </section>
+
+        <div className="section-head"><h2>Danh mục cần rà soát</h2><button type="button" className="count-pill report-review-pill" title="Mở danh sách trong Giao dịch" onClick={()=>{setTab("transactions");setQuery("");setPeriod("all");setDateFrom("");setDateTo("");setTxReviewOnly(true);}}>{reviewCount} mục</button></div>
+        <div className="report-accordion">
+          <button type="button" className="report-accordion-head" aria-expanded={reportOpen.review} onClick={()=>setReportOpen(o=>({...o,review:!o.review}))}>
+            <span className="report-accordion-title"><CircleHelp size={18}/><span><b>Kiểm tra trước khi chốt báo cáo</b><small>{reviewCount?reviewCount+" giao dịch cần được xác minh":"Không có giao dịch cần xác minh"}</small></span></span>
+            <ChevronDown size={18} className={"report-chevron"+(reportOpen.review?" open":"")}/>
+          </button>
+          {reportOpen.review&&<div className="report-accordion-body">
+            <p>Các khoản chuyển tiền, nạp/rút, góp họ, lãi nhập vốn và giao dịch chưa phân loại cần được xác minh.</p>
+            {reviewCount>0&&<button type="button" className="text-btn" onClick={()=>{setTab("transactions");setQuery("");setPeriod("all");setDateFrom("");setDateTo("");setTxReviewOnly(true);}}>Mở {reviewCount} giao dịch trong Giao dịch →</button>}
+          </div>}
+        </div>
+
+        <div className="section-head"><h2>Chuyển ví và điều chỉnh</h2><span className="count-pill">{reportMovementTransactions.length} mục</span></div>
+        <div className="report-accordion">
+          <button type="button" className="report-accordion-head" aria-expanded={reportOpen.movements} onClick={()=>setReportOpen(o=>({...o,movements:!o.movements}))}>
+            <span className="report-accordion-title"><ArrowLeftRight size={18}/><span><b>Giao dịch không tính vào Thu/Chi</b><small>{reportMovementTransactions.length} khoản · {reportPeriodLabel.toLowerCase()}</small></span></span>
+            <ChevronDown size={18} className={"report-chevron"+(reportOpen.movements?" open":"")}/>
+          </button>
+          {reportOpen.movements&&(reportMovementTransactions.length?<div className="tx-list report-movement-list">{reportMovementTransactions.map(t=><TransactionRow key={t.id} t={t}/>)}</div>:<Empty title="Chưa có chuyển ví hoặc điều chỉnh" desc="Các giao dịch này sẽ xuất hiện tại đây và trong lịch sử từng ví."/>)} 
+        </div>
+      </>}
       {tab==="wallets"&&<><div className="page-title"><div><span className="eyebrow">TÀI KHOẢN CỦA BẠN</span><h1>Ví tiền</h1></div><button className="round-primary" onClick={()=>setShowWalletForm(true)}><Plus/></button></div>{orderedWallets.length===0?<Empty title="Bạn chưa có ví nào" desc="Hãy thêm ví ngân hàng, tiền mặt hoặc tiết kiệm. Số dư ban đầu có thể để 0 đồng." action={<button className="primary-btn" onClick={()=>setShowWalletForm(true)}>Thêm ví đầu tiên</button>}/>:orderedWallets.map((w,i)=><div className={`wallet-card ${selectedWallet===w.name?"wallet-card-selected":""}`} key={w.name} onPointerDown={()=>startWalletHold(w.name)} onPointerUp={endWalletHold} onPointerLeave={endWalletHold} onPointerCancel={endWalletHold} onContextMenu={e=>{e.preventDefault();walletHoldTriggered.current=true;setSelectedWallet(w.name);}} onClick={e=>{if(e.target.closest(".wallet-order-controls"))return;if(walletHoldTriggered.current){walletHoldTriggered.current=false;return;}setActiveWalletName(w.name);setWalletHistoryFilter("all");}} onKeyDown={e=>{if((e.key==="Enter"||e.key===" ")&&e.target===e.currentTarget){e.preventDefault();setActiveWalletName(w.name);setWalletHistoryFilter("all");}}} role="button" tabIndex={0} aria-label={"Mở chi tiết ví "+w.name}><div className="wallet-logo"><WalletVisual name={w.name} type={w.type} bankBrands={bankBrands}/></div><div className="wallet-info"><b>{w.name}</b><small>Số dư gốc {money(w.opening)} · {w.count} giao dịch mới</small></div><strong className={w.net<0?"negative":""}>{money(w.net)}</strong>{selectedWallet===w.name&&<div className="wallet-order-controls"><button type="button" aria-label="Đưa ví lên" disabled={i===0} onPointerDown={e=>e.stopPropagation()} onClick={()=>moveWallet(w.name,-1)}>↑</button><button type="button" aria-label="Đưa ví xuống" disabled={i===orderedWallets.length-1} onPointerDown={e=>e.stopPropagation()} onClick={()=>moveWallet(w.name,1)}>↓</button><button type="button" aria-label="Bỏ chọn ví" onPointerDown={e=>e.stopPropagation()} onClick={()=>setSelectedWallet("")}>×</button></div>}</div>)}</>}
 {activeWalletName&&activeWallet&&<div className="wallet-detail-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget){setActiveWalletName("");setWalletHistoryFilter("all");}}}>
         <section className="wallet-detail-modal" role="dialog" aria-modal="true" aria-label={"Chi tiết ví "+activeWallet.name}>
@@ -1427,7 +1545,7 @@ function MainApp() {
 <div className="section-head"><h2>Ví QR</h2></div><QrWalletManager qrCodes={qrCodes} setQrCodes={setQrCodes} userId={session.user.id} setToast={setToast} setActiveQrCode={setActiveQrCode} qrCodeName={qrCodeName} setQrCodeName={setQrCodeName} qrCodeBusy={qrCodeBusy} setQrCodeBusy={setQrCodeBusy}/>
 <button className="setting-row" onClick={()=>setShowCategoryPanel(true)}><FileSpreadsheet/><span><b>Quản lý danh mục</b><small>Thêm, sửa và ẩn danh mục Thu / Chi</small></span><ChevronDown className="chevron"/></button><div className="about-contact-section"><div className="section-head"><h2>Giới thiệu / Liên hệ</h2></div><div className="about-contact-card"><div className="about-contact-brand"><div className="about-contact-mark">247</div><div><b>MyFinance</b><small>Ứng dụng quản lý tài chính cá nhân</small></div></div><a className="about-contact-link" href="tel:0912500396"><span className="about-contact-icon"><Phone size={18}/></span><span><small>Điện thoại</small><b>0912500396</b></span><span className="about-contact-action">Gọi điện</span></a><a className="about-contact-link" href="mailto:tuanluongpham@gmail.com"><span className="about-contact-icon"><Mail size={18}/></span><span><small>Email</small><b>tuanluongpham@gmail.com</b></span><span className="about-contact-action">Gửi thư</span></a></div></div></div>}
     </main></AppRenderBoundary>
-    <nav className="bottom-nav">{nav.map(([id,label,Icon])=><button key={id} className={tab===id||(id==="settings"&&tab==="reports")?"selected":""} onClick={()=>{setTab(id);setQuery("");}}><Icon size={21}/><span>{label}</span></button>)}</nav>
+    <nav className="bottom-nav">{nav.map(([id,label,Icon])=><button key={id} className={tab===id||(id==="settings"&&tab==="reports")?"selected":""} onClick={()=>{setTab(id);setQuery("");setTxReviewOnly(false);}}><Icon size={21}/><span>{label}</span></button>)}</nav>
 
     {showFirstLoginGuide&&<div className="modal-backdrop first-login-guide-backdrop"><section className="modal-sheet first-login-guide" role="dialog" aria-modal="true" aria-labelledby="first-login-guide-title"><div className="modal-head"><div><span className="eyebrow">BẮT ĐẦU SỬ DỤNG</span><h2 id="first-login-guide-title">Chào mừng bạn đến với MyFinance</h2></div></div><p className="guide-intro">Tài khoản mới bắt đầu với số dư 0. Bạn chủ động tạo ví và nhập dữ liệu của mình.</p><div className="guide-step"><b>1. Thêm ví</b><p>Vào Ví tiền hoặc Cài đặt → Quản lý ví → Thêm ví. Có thể để số dư ban đầu là 0 đồng.</p></div><div className="guide-step"><b>2. Ghi giao dịch</b><p>Chọn Thêm giao dịch, chọn ví, ngày, số tiền và danh mục Thu/Chi.</p></div><div className="guide-step"><b>3. Tạo lịch nhắc</b><p>Ở Tổng quan, chọn Lịch hẹn để thêm việc cần nhớ, ngày giờ và thời điểm thông báo.</p></div><div className="guide-step"><b>4. Đổi tài khoản</b><p>Vào Cài đặt → Tài khoản và bảo mật → Đăng xuất. Mỗi email có dữ liệu riêng.</p></div>{guideError&&<div className="auth-message">{guideError}</div>}<button className="primary-btn full" disabled={guideBusy} onClick={dismissFirstLoginGuide}>{guideBusy?"Đang lưu...":"Tôi đã hiểu — bắt đầu sử dụng"}</button></section></div>}
     {activeQrCode&&<div className="qr-fullscreen" role="dialog" aria-modal="true" aria-label={"Mã QR "+activeQrCode.name} onClick={()=>setActiveQrCode(null)}><div className="qr-fullscreen-head"><b>{activeQrCode.name}</b><button type="button" className="icon-btn" onClick={()=>setActiveQrCode(null)} aria-label="Đóng"><X/></button></div><img src={activeQrCode.image} alt={activeQrCode.name} onClick={e=>e.stopPropagation()}/><span>Chạm ra ngoài ảnh để đóng</span></div>}
