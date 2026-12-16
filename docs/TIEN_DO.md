@@ -619,3 +619,12 @@ Cập nhật lần cuối: 09/12/2026
 - Commits giao diện/quét: `99da030677617a44ae29f133a77cec23349c95bd`, `30065932d1d8e94cf1eec4390977cf2576e7b0de`; bố cục camera: `b1a36468d8441d4581a4322fafb2a61b70bd58f6`, sửa CSS vùng camera: `b9a17ba87c0a485c512ccc8419b9470a747308ba`; bỏ nút chọn ảnh trùng và nút đèn pin trên thanh tiêu đề: `1af4255b92426e67a9aaa9b4732d3028d9f96e93`.
 - Build Android trước thay đổi cuối đã chạy thành công ở workflow `49512459413`; thay đổi cuối cùng đã kích hoạt build mới `49515067274`. Cần chờ build này hoàn tất và cài APK mới để kiểm tra thực tế trên Oppo Reno5: vùng giữa khung phải thấy camera, nền ngoài khung không che camera, tia quét nằm trên hình ảnh, chọn ảnh/đèn pin/lịch sử hoạt động đúng và không bị trùng nút.
 - Trạng thái: mã nguồn đã cập nhật trên nhánh `main`; APK chứa toàn bộ thay đổi cuối cùng và kiểm thử trên điện thoại vẫn đang chờ.
+
+
+## Chuẩn giao diện Dark Luxury – cập nhật 16/12/2026
+
+- Người dùng đã đổi màu chủ đạo toàn ứng dụng từ xanh 247 sang Dark Luxury: nền đen xanh, thẻ tối, viền và điểm nhấn Gold.
+- Đã tạo tài liệu chuẩn tại `docs/DESIGN_SYSTEM.md`, ghi đầy đủ bảng màu, typography, spacing, kích thước control, modal/picker, quy tắc nút/thẻ và màn hình quét VietQR.
+- File CSS nguồn: `src/design-system.css`, `src/dark-luxury.css`, `src/reports-luxury.css`, `src/qr-scanner-luxury.css`.
+- Quy định cho các lần phát triển tiếp theo: ưu tiên biến `--mf-*`; không tự ý đưa xanh lá cũ trở lại làm màu chủ đạo; giữ Thu xanh, Chi đỏ cam, Vay/Nợ xanh tím; không thay đổi chức năng khi chỉ yêu cầu chỉnh giao diện.
+- Đây là chuẩn giao diện chính thức hiện tại của MyFinance cho Android/WebView và web.
