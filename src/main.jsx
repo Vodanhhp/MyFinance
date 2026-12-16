@@ -18,4 +18,11 @@ class RootErrorBoundary extends React.Component {
 }
 
 createRoot(document.getElementById("root")).render(<React.StrictMode><RootErrorBoundary><App /></RootErrorBoundary></React.StrictMode>);
-if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register(import.meta.env.BASE_URL + "sw.js").catch(() => {}));
+if ("serviceWorker" in navigator) {
+  if (Capacitor.isNativePlatform()) {
+    navigator.serviceWorker.getRegistrations().then(list => list.forEach(reg => reg.unregister())).catch(() => {});
+    if ("caches" in window) caches.keys().then(keys => keys.forEach(key => caches.delete(key))).catch(() => {});
+  } else {
+    window.addEventListener("load", () => navigator.serviceWorker.register(import.meta.env.BASE_URL + "sw.js", { updateViaCache: "none" }).then(reg => reg.update()).catch(() => {}));
+  }
+}
