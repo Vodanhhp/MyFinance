@@ -6,6 +6,7 @@ import "./styles.css";
 import "./design-system.css";
 import "./dark-luxury.css";
 import "./reports-luxury.css";
+import "./qr-scanner-luxury.css";
 document.documentElement.classList.toggle("myfinance-android", Capacitor.getPlatform() === "android");
 class RootErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null }; }
