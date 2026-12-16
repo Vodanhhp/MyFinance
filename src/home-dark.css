@@ -1,0 +1,284 @@
+/* ============================================================
+   TRANG TỔNG QUAN — DARK LUXURY (chỉ áp dụng khi tab home)
+   Phạm vi: html .app-shell:has(.home-redesign) + .home-redesign
+   Không ảnh hưởng các tab khác.
+   ============================================================ */
+html:has(.home-redesign),body:has(.home-redesign){background:#0b1210}
+html[data-theme] .app-shell:has(.home-redesign){
+  background:
+    radial-gradient(ellipse at 50% -8%,rgba(212,175,106,.10),transparent 42%),
+    radial-gradient(ellipse at 100% 30%,rgba(40,120,85,.08),transparent 45%),
+    linear-gradient(180deg,#0b1210 0%,#0d1613 45%,#0f1a15 100%);
+  color:#f1ede1;
+}
+html[data-theme] .app-shell:has(.home-redesign) .topbar{
+  background:rgba(11,18,16,.94);
+  border-bottom:1px solid rgba(212,175,106,.20);
+  box-shadow:0 8px 26px rgba(0,0,0,.35);
+  backdrop-filter:blur(16px);
+}
+html[data-theme] .app-shell:has(.home-redesign) .brand b{color:#f4f0e4}
+html[data-theme] .app-shell:has(.home-redesign) .brand small{color:#9aa79f}
+html[data-theme] .app-shell:has(.home-redesign) .brand-mark{
+  background:linear-gradient(145deg,#0d3a2a,#071c15);
+  border:1px solid rgba(212,175,106,.45);
+  color:#e8c987;
+  box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(232,201,135,.18);
+}
+html[data-theme] .app-shell:has(.home-redesign) .topbar-sync-button{
+  background:rgba(212,175,106,.08);
+  border:1px solid rgba(212,175,106,.32);
+  color:#e8c987;
+  min-height:40px;
+  box-shadow:0 4px 12px rgba(0,0,0,.25);
+}
+html[data-theme] .app-shell:has(.home-redesign) .topbar-sync-button.is-error{
+  background:rgba(230,120,95,.12);
+  border-color:rgba(230,120,95,.4);
+  color:#f0a08a;
+}
+html[data-theme] .app-shell:has(.home-redesign) .topbar-sync-button.is-syncing{
+  background:rgba(212,175,106,.14);
+  border-color:rgba(212,175,106,.42);
+  color:#f0d9a3;
+}
+
+/* Thông báo / đồng bộ trong trang Tổng quan */
+html[data-theme] .app-shell:has(.home-redesign) .notice-card{
+  background:linear-gradient(145deg,#1b1810,#14130f);
+  border:1px solid rgba(212,175,106,.28);
+  color:#e8c987;
+}
+html[data-theme] .app-shell:has(.home-redesign) .notice-card b{color:#f3dfae}
+html[data-theme] .app-shell:has(.home-redesign) .notice-card p{color:#c9b98f}
+html[data-theme] .app-shell:has(.home-redesign) .sync-strip{
+  background:rgba(212,175,106,.08);
+  border:1px solid rgba(212,175,106,.22);
+  color:#e8c987;
+}
+
+/* Nội dung trang Tổng quan */
+html[data-theme] .app-shell:has(.home-redesign) .home-redesign>.mf-demo-content{
+  color:#e9e5d9;
+  background:transparent;
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-heading h1{color:#f7f3e7}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-kicker{color:#c9a86a;letter-spacing:1.5px}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-heading p{color:#98a69e}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-avatar{
+  background:linear-gradient(145deg,#1c2a23,#111a16);
+  border:1px solid rgba(212,175,106,.45);
+  color:#e8c987;
+  box-shadow:0 4px 14px rgba(0,0,0,.4);
+}
+
+/* Thẻ tổng tài sản */
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-balance{
+  background:
+    radial-gradient(ellipse at 85% -10%,rgba(212,175,106,.18),transparent 55%),
+    linear-gradient(135deg,#0a100d 0%,#12211a 55%,#1b2c22 100%);
+  border:1px solid rgba(212,175,106,.34);
+  border-radius:24px;
+  box-shadow:0 20px 42px rgba(0,0,0,.5),inset 0 1px 0 rgba(232,201,135,.18);
+  color:#f6f2e6;
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-balance:before{
+  content:"";
+  position:absolute;
+  left:18px;right:18px;top:0;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(232,201,135,.65),transparent);
+  pointer-events:none;
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-balance-glow{
+  background:radial-gradient(circle,rgba(232,201,135,.14) 0%,rgba(232,201,135,.04) 45%,transparent 70%);
+  border:1px solid rgba(232,201,135,.14);
+  box-shadow:0 0 0 25px rgba(232,201,135,.04),0 0 0 55px rgba(232,201,135,.02);
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-balance-top{color:#c8b284}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-live-dot{
+  background:#e8c987;
+  box-shadow:0 0 0 4px rgba(232,201,135,.16),0 0 10px rgba(232,201,135,.6);
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-private{
+  color:#cfd8d1;
+  padding:3px 8px;
+  border-radius:999px;
+  background:rgba(212,175,106,.10);
+  border:1px solid rgba(212,175,106,.22);
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-total strong{
+  font-size:clamp(30px,8vw,38px);
+  background:linear-gradient(135deg,#f6e4b6 0%,#e8c987 45%,#c99b4e 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  font-variant-numeric:tabular-nums;
+  filter:drop-shadow(0 2px 10px rgba(212,175,106,.18));
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-total button{
+  height:40px;width:40px;
+  border:1px solid rgba(212,175,106,.45);
+  border-radius:12px;
+  background:rgba(212,175,106,.10);
+  color:#e8c987;
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-total button:focus-visible{outline:2px solid #e8c987;outline-offset:2px}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-balance-bottom{
+  border-top:1px solid rgba(212,175,106,.20);
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-balance-bottom span{color:#9eaca4}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-balance-bottom>div:first-child b{color:#7fd9a8}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-balance-bottom>div:last-child b{color:#ee9c85}
+
+/* Thẻ thống kê thu/chi */
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-stat{
+  background:linear-gradient(150deg,#18231d 0%,#121a16 100%);
+  border:1px solid rgba(212,175,106,.16);
+  border-radius:20px;
+  box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.04);
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-stat-icon.income{
+  background:rgba(88,200,140,.14);color:#72d7a2;
+  border:1px solid rgba(88,200,140,.22);
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-stat-icon.expense{
+  background:rgba(230,120,95,.14);color:#ee947c;
+  border:1px solid rgba(230,120,95,.22);
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-stat>span{color:#a3b0a8}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-stat>b{color:#f4f0e4}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-stat:first-child>b{color:#8fe0b4}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-stat:last-child>b{color:#f0a58e}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-stat small{color:#84938b}
+
+/* Tiêu đề khối */
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-section-title h2{color:#f5f1e5}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-section-title p{color:#93a198}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-section-title select{
+  min-height:40px;
+  padding:0 12px;
+  background:#141d18;
+  border:1px solid rgba(212,175,106,.24);
+  border-radius:11px;
+  color:#e8c987;
+  font-size:11px;
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-link{
+  color:#e8c987;
+  min-height:40px;
+  padding:0 4px;
+  font-size:12px;
+}
+
+/* Biểu đồ dòng tiền */
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-chart{
+  background:linear-gradient(150deg,#18231d 0%,#121a16 100%);
+  border:1px solid rgba(212,175,106,.16);
+  border-radius:20px;
+  padding:16px 14px 12px;
+  box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.04);
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-chart-legend{color:#a3b0a8}
+html[data-theme] .app-shell:has(.home-redesign) .income-dot{background:#62d59a}
+html[data-theme] .app-shell:has(.home-redesign) .expense-dot{background:#e58f72}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-chart-legend b{color:#e8c987}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-bar-pair{border-bottom-color:rgba(212,175,106,.16)}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-bar-pair i{
+  background:linear-gradient(180deg,#7fe0ac,#2f9e6c);
+  box-shadow:0 0 8px rgba(98,213,154,.18);
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-bar-pair i+i{
+  background:linear-gradient(180deg,#f0a58c,#c9664f);
+  box-shadow:0 0 8px rgba(229,143,114,.16);
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-bar-day small{color:#8b9a91}
+
+/* Thao tác nhanh */
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-actions button{
+  background:linear-gradient(150deg,#18231d 0%,#121a16 100%);
+  border:1px solid rgba(212,175,106,.16);
+  border-radius:18px;
+  min-height:84px;
+  box-shadow:0 10px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.04);
+  transition:transform .16s ease,border-color .16s ease;
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-actions button:active{
+  transform:translateY(1px) scale(.975);
+  border-color:rgba(212,175,106,.4);
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-actions button b{color:#e9e3d4;font-size:10px}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-actions button>span{
+  height:40px;width:40px;border-radius:13px;
+  border:1px solid rgba(255,255,255,.06);
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-actions svg{width:20px;height:20px}
+html[data-theme] .app-shell:has(.home-redesign) .action-green{background:rgba(70,190,130,.14);color:#69d6a0}
+html[data-theme] .app-shell:has(.home-redesign) .action-violet{background:rgba(160,130,220,.14);color:#c1a3f0}
+html[data-theme] .app-shell:has(.home-redesign) .action-amber{background:rgba(212,175,106,.16);color:#e8c987}
+html[data-theme] .app-shell:has(.home-redesign) .action-blue{background:rgba(110,160,220,.14);color:#8fb8e8}
+
+/* Lịch hẹn đến hạn (trong trang Tổng quan) */
+html[data-theme] .app-shell:has(.home-redesign) .reminder-card.due{
+  background:linear-gradient(150deg,#1c1811 0%,#14130f 100%);
+  border:1px solid rgba(212,175,106,.30);
+  border-radius:18px;
+  box-shadow:0 8px 22px rgba(0,0,0,.3);
+}
+html[data-theme] .app-shell:has(.home-redesign) .reminder-card.due .reminder-main b{color:#f4e8cb}
+html[data-theme] .app-shell:has(.home-redesign) .reminder-card.due .reminder-main small{color:#b7ab90}
+html[data-theme] .app-shell:has(.home-redesign) .reminder-card.due .reminder-main strong{color:#e8c987}
+html[data-theme] .app-shell:has(.home-redesign) .reminder-card .text-btn{color:#e8c987;min-height:40px}
+html[data-theme] .app-shell:has(.home-redesign) .reminder-card .primary-btn{
+  background:linear-gradient(135deg,#e8c987,#c99b4e);
+  color:#1a1408;
+  min-height:40px;
+  font-weight:700;
+}
+
+/* Giao dịch gần đây */
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-transactions{
+  background:linear-gradient(150deg,#18231d 0%,#121a16 100%);
+  border:1px solid rgba(212,175,106,.16);
+  border-radius:20px;
+  padding:0 14px;
+  box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.04);
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-tx{
+  min-height:64px;
+  border-bottom:1px solid rgba(212,175,106,.10);
+}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-tx:last-child{border-bottom:0}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-tx b{color:#f4f0e4;font-size:12px}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-tx small{color:#8f9c94;font-size:10px}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-tx-icon.in{background:rgba(70,190,130,.14);color:#6fd6a1}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-tx-icon.out{background:rgba(230,120,95,.14);color:#ee947c}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-tx-icon.move{background:rgba(120,150,220,.14);color:#9db4ea}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-tx>strong{color:#e8e0cc;font-size:12px}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-tx .positive{color:#7fd9a8}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-tx .negative{color:#ee9680}
+html[data-theme] .app-shell:has(.home-redesign) .mf-demo-tx-empty{color:#93a198}
+
+/* Thanh điều hướng dưới cùng — chỉ khi đang ở tab Tổng quan */
+html[data-theme] .app-shell:has(.home-redesign) .bottom-nav{
+  background:rgba(11,18,16,.96);
+  border-top:1px solid rgba(212,175,106,.22);
+  box-shadow:0 -10px 30px rgba(0,0,0,.5);
+  backdrop-filter:blur(18px);
+}
+html[data-theme] .app-shell:has(.home-redesign) .bottom-nav button{
+  color:#87958d;
+  min-height:56px;
+}
+html[data-theme] .app-shell:has(.home-redesign) .bottom-nav button.selected{
+  color:#e8c987;
+  font-weight:700;
+}
+html[data-theme] .app-shell:has(.home-redesign) .bottom-nav button.selected:before{
+  background:linear-gradient(90deg,#c99b4e,#e8c987);
+  box-shadow:0 0 12px rgba(232,201,135,.55);
+}
+html[data-theme] .app-shell:has(.home-redesign) .bottom-nav button.selected svg{
+  filter:drop-shadow(0 0 6px rgba(232,201,135,.35));
+}
