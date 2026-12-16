@@ -1,6 +1,8 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { App as CapacitorApp } from "@capacitor/app";
+import { Browser } from "@capacitor/browser";
+import { Capacitor } from "@capacitor/core";
 
 const MYFINANCE_AUTH_REDIRECT = "com.vieclamhp247.myfinance://auth/callback";
 import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
@@ -574,61 +576,40 @@ const checkPin = async (pin, record) => {
 };
 
 function AuthScreen() {
-  const [mode, setMode] = useState("login");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const submit = async e => {
-    e.preventDefault();
-    setBusy(true); setMessage(""); setError("");
+  const signInWithGoogle = async () => {
+    if (busy) return;
+    setBusy(true); setError("");
     try {
-      if (mode === "signup") {
-        const {data,error} = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: {
-            emailRedirectTo: MYFINANCE_AUTH_REDIRECT,
-            data: {myfinance_onboarding_pending: true}
-          }
-        });
-        if (error) throw error;
-        setMessage(data.session
-          ? "Tạo tài khoản thành công."
-          : "Đã gửi email xác nhận. Hãy mở email để kích hoạt tài khoản rồi đăng nhập.");
-      } else if (mode === "recovery") {
-        const {error} = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: MYFINANCE_AUTH_REDIRECT
-        });
-        if (error) throw error;
-        setMessage("Đã gửi liên kết khôi phục mật khẩu. Hãy kiểm tra hộp thư và thư mục Spam.");
-      } else {
-        const {error} = await supabase.auth.signInWithPassword({email: email.trim(), password});
-        if (error) throw error;
+      const native = Capacitor.isNativePlatform();
+      const redirectTo = native ? MYFINANCE_AUTH_REDIRECT : window.location.origin + window.location.pathname;
+      const { data, error: authError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo, skipBrowserRedirect: native, queryParams: { prompt: "select_account" } }
+      });
+      if (authError) throw authError;
+      if (native) {
+        if (!data?.url) throw new Error("Không nhận được địa chỉ đăng nhập Google.");
+        await Browser.open({ url: data.url });
       }
     } catch (err) {
-      setError(err.message || "Không thể xác thực. Vui lòng thử lại.");
-    } finally {
+      setError(err?.message || "Không thể đăng nhập bằng Google. Vui lòng thử lại.");
       setBusy(false);
     }
   };
-  const title = mode === "login" ? "Đăng nhập" : mode === "signup" ? "Tạo tài khoản" : "Khôi phục mật khẩu";
   return <div className="auth-shell"><div className="auth-card">
     <div className="brand auth-brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div>
     <div className="auth-symbol"><LockKeyhole size={25}/></div>
-    <h1>{title}</h1>
-    <p className="auth-intro">Dữ liệu tài chính được lưu trong tài khoản riêng của bạn.</p>
-    <form onSubmit={submit}>
-      <label>Email<div className="auth-input"><Mail size={17}/><input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="email@example.com"/></div></label>
-      {mode !== "recovery" && <label>Mật khẩu<div className="auth-input"><LockKeyhole size={17}/><input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Tối thiểu 8 ký tự"/></div></label>}
-      <button className="primary-btn full" disabled={busy}>{busy ? <LoaderCircle className="spin"/> : null}{mode === "login" ? "Đăng nhập" : mode === "signup" ? "Tạo tài khoản" : "Gửi liên kết khôi phục"}</button>
-    </form>
-    {error && <div className="auth-message">{error}</div>}
-    {message && <div className="auth-message">{message}</div>}
-    {mode === "login" && <button className="auth-switch" onClick={()=>{setMode("recovery");setMessage("");setError("");}}>Quên mật khẩu?</button>}
-    <button className="auth-switch" onClick={()=>{setMode(mode === "login" ? "signup" : "login");setMessage("");setError("");setPassword("");}}>{mode === "login" ? "Chưa có tài khoản? Đăng ký" : mode === "signup" ? "Đã có tài khoản? Đăng nhập" : "Quay lại đăng nhập"}</button>
-    <small className="auth-foot">Kết nối riêng · Mã hóa khi truyền tải · Phân quyền theo tài khoản</small>
+    <h1>Đăng nhập MyFinance</h1>
+    <p className="auth-intro">Sử dụng tài khoản Google để đăng nhập hoặc tạo tài khoản mới. Dữ liệu tài chính được lưu riêng theo từng tài khoản.</p>
+    <button type="button" className="google-auth-btn" onClick={signInWithGoogle} disabled={busy}>
+      <span className="google-auth-mark" aria-hidden="true">G</span>
+      <span>{busy ? "Đang kết nối Google..." : "Tiếp tục với Google"}</span>
+      {busy && <LoaderCircle className="spin" size={17}/>} 
+    </button>
+    {error && <div className="auth-message" role="alert">{error}</div>}
+    <small className="auth-foot">Đăng nhập an toàn · Không cần tạo mật khẩu MyFinance · Mỗi tài khoản có dữ liệu riêng</small>
   </div></div>;
 }
 
@@ -790,6 +771,7 @@ function MainApp() {
         if(code){
           const {error}=await supabase.auth.exchangeCodeForSession(code);
           if(error)throw error;
+          await Browser.close().catch(()=>{});
         }else{
           const access_token=hashParams.get("access_token")||params.get("access_token");
           const refresh_token=hashParams.get("refresh_token")||params.get("refresh_token");
