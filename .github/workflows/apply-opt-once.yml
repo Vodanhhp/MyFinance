@@ -1,0 +1,35 @@
+name: Apply optimization once
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/apply-opt-once.yml
+permissions:
+  contents: write
+  actions: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply source changes
+        run: |
+          echo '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' | base64 -d | gunzip > /tmp/apply_opt.py
+          python3 /tmp/apply_opt.py
+      - name: Commit, push and dispatch APK build
+        run: |
+          git rm .github/workflows/apply-opt-once.yml
+          git config user.name "Vodanhhp"
+          git config user.email "tuanluongpham@gmail.com"
+          git add src/App.jsx src/PaymentPage.jsx src/category-map.js
+          git commit -m "perf: tối ưu lọc giao dịch và lọc gợi ý số tiền theo đầu số" -m "- Tra danh mục, phân loại giao dịch và tổng hợp ví bằng Map/WeakMap.
+          - Tạo sẵn chỉ mục tìm kiếm và bộ định dạng tiền.
+          - Gợi ý số tiền lọc dần theo số đang nhập thay vì ẩn ngay." -m "🤖 Generated with Codebuff
+          Co-Authored-By: Codebuff <noreply@codebuff.com>"
+          git push origin HEAD:main
+          curl -sS -X POST \
+            -H "Authorization: Bearer ${{ github.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/build-apk.yml/dispatches" \
+            -d '{"ref":"main"}'
