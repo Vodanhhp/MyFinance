@@ -13,13 +13,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Apply wallet UI patch and push
+      - name: Apply patch
         run: |
           python3 - <<'PY'
           from pathlib import Path
-
-          src_path = Path("src/App.jsx")
-          src_lines = src_path.read_text(encoding="utf-8").splitlines(keepends=True)
+          src_lines = Path("src/App.jsx").read_text(encoding="utf-8").splitlines(keepends=True)
           old = next(l for l in src_lines if l.startswith('      {tab=="wallets"&&<>'))
           parts = [Path(f"wallet-ui.patch.{i}").read_text(encoding="utf-8") for i in range(1, 8)]
           patch = "".join(parts)
@@ -28,12 +26,17 @@ jobs:
           Path("wallet-ui.patch").write_text(patch, encoding="utf-8", newline="")
           PY
           git apply --verbose wallet-ui.patch
+
+      - name: Verify hashes
+        run: |
           echo "17fb1fc8cd0057a5cb13fb934016679f78218b38ee43cb0e12a4f4e1f2f6735c  src/App.jsx" | sha256sum -c -
           echo "99c353a084520279026d124b5e0f40599f2945a42ce3540d29c07b8a5ad69651  src/dark-luxury.css" | sha256sum -c -
+
+      - name: Commit and push
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -f wallet-ui.patch wallet-ui.patch.[1-7] .github/workflows/apply-wallet-ui.yml
           git add -A
-          git reset --soft a8a0ca9a8e1e10ea8fd6b928c24d8666289cb6fa
           git commit -m "feat(wallets): modernize wallet tab UI with Dark Luxury style"
-          git push --force origin HEAD:main
+          git push origin HEAD:main
