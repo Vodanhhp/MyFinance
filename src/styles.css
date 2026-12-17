@@ -1797,3 +1797,33 @@ body.barcode-scanner-active .barcode-scanner-modal .payment-camera-stage{
 .google-auth-btn:disabled{opacity:.65;cursor:wait}
 .google-auth-mark{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;font-family:Arial,sans-serif;font-size:20px;font-weight:800;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75% 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .google-auth-btn .spin{position:absolute;right:14px}
+
+/* Hiệu ứng cuộn mở cho bảng chọn ví / danh mục */
+@keyframes mf-picker-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes mf-picker-panel-unroll{
+  0%{opacity:0;transform:translateY(26px) scale(.92);clip-path:inset(0 0 100% 0 round 18px)}
+  55%{opacity:1}
+  100%{opacity:1;transform:translateY(0) scale(1);clip-path:inset(0 0 0 0 round 18px)}
+}
+@keyframes mf-picker-heading-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes mf-picker-option-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes mf-picker-option-selected{0%{transform:scale(.97)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+.compact-picker-backdrop{animation:mf-picker-backdrop-in .2s ease-out both;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.compact-picker-panel{animation:mf-picker-panel-unroll .34s cubic-bezier(.22,1,.36,1) both;transform-origin:50% 0;will-change:transform,clip-path,opacity;overflow:auto}
+.compact-picker-heading{animation:mf-picker-heading-in .26s ease-out .06s both}
+.compact-picker-option{animation:mf-picker-option-in .3s cubic-bezier(.22,1,.36,1) both}
+.compact-picker-option:nth-child(1){animation-delay:.05s}
+.compact-picker-option:nth-child(2){animation-delay:.075s}
+.compact-picker-option:nth-child(3){animation-delay:.1s}
+.compact-picker-option:nth-child(4){animation-delay:.125s}
+.compact-picker-option:nth-child(5){animation-delay:.15s}
+.compact-picker-option:nth-child(6){animation-delay:.175s}
+.compact-picker-option:nth-child(7){animation-delay:.2s}
+.compact-picker-option:nth-child(n+8){animation-delay:.22s}
+.compact-picker-option.selected{animation:mf-picker-option-in .3s cubic-bezier(.22,1,.36,1) both,mf-picker-option-selected .32s ease-out .18s 1}
+.compact-picker-trigger{transition:transform .15s ease,border-color .2s ease,box-shadow .2s ease}
+.compact-picker-trigger:active,.payment-picker-trigger:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){
+  .compact-picker-backdrop,.compact-picker-panel,.compact-picker-heading,.compact-picker-option,.compact-picker-option.selected{animation:none;transition:none}
+  .compact-picker-trigger,.payment-picker-trigger{transition:none}
+}
