@@ -1552,17 +1552,6 @@ function MainApp() {
           <button type="button" className="round-primary wallet-add-btn" onClick={()=>setShowWalletForm(true)} aria-label="Thêm ví mới"><Plus size={21}/></button>
         </div>
         {orderedWallets.length===0?<Empty title="Bạn chưa có ví nào" desc="Hãy thêm ví ngân hàng, tiền mặt hoặc tiết kiệm. Số dư ban đầu có thể để 0 đồng." action={<button className="primary-btn" onClick={()=>setShowWalletForm(true)}>Thêm ví đầu tiên</button>}/>:<>
-          <section className="wallet-overview" aria-label="Tổng quan ví">
-            <div className="wallet-overview-top">
-              <span className="wallet-overview-kicker"><span className="wallet-overview-icon"><Wallet size={14}/></span>TỔNG SỐ DƯ VÍ</span>
-              <span className="wallet-overview-pill">{orderedWallets.length} ví</span>
-            </div>
-            <strong className={"wallet-overview-total"+(walletTotalNet<0?" is-negative":"")}>{money(walletTotalNet)}</strong>
-            <div className="wallet-overview-foot">
-              <div><small>Số dư gốc</small><b>{money(walletTotalOpening)}</b></div>
-              <div><small>Giao dịch</small><b>{walletTotalCount} giao dịch</b></div>
-            </div>
-          </section>
           <div className="wallet-list-head">
             <div><span className="eyebrow">DANH SÁCH VÍ</span><h2>{orderedWallets.length} ví đang quản lý</h2></div>
             <span className="wallet-list-hint">Giữ ví để sắp xếp</span>
