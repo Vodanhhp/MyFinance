@@ -1022,3 +1022,139 @@ html[data-theme] .mf-demo-tx-empty{color:#93a198}
 @media(prefers-reduced-motion:reduce){
   html[data-theme] *{scroll-behavior:auto}
 }
+
+/* ============================================================
+   VÍ TIỀN — GIAO DIỆN HIỆN ĐẠI (DARK LUXURY)
+   Tổng quan số dư, thẻ ví có điểm nhấn theo ngân hàng/loại ví,
+   cửa sổ chi tiết ví và lịch sử giao dịch.
+   ============================================================ */
+
+/* ---------- Tiêu đề trang ---------- */
+html[data-theme] .wallet-page-title{align-items:flex-start;margin-bottom:15px}
+html[data-theme] .wallet-page-sub{margin:6px 0 0;color:var(--mf-text-secondary);font-size:12px;line-height:1.5}
+html[data-theme] .wallet-add-btn{flex:0 0 44px;width:44px;height:44px;border:1px solid rgba(255,255,255,.28);border-radius:14px;background:linear-gradient(145deg,#f0d79d,#d4af6a 52%,#b88a42);color:#1d170b;box-shadow:0 10px 24px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .16s ease,filter .16s ease}
+html[data-theme] .wallet-add-btn:hover{filter:brightness(1.06)}
+html[data-theme] .wallet-add-btn:active{transform:scale(.95)}
+
+/* ---------- Thẻ tổng quan số dư ---------- */
+html[data-theme] .wallet-overview{position:relative;isolation:isolate;overflow:hidden;padding:18px 18px 16px;border:1px solid rgba(232,201,135,.3);border-radius:24px;background:radial-gradient(ellipse at 90% -18%,rgba(232,201,135,.32),transparent 52%),linear-gradient(145deg,#0e2019 0%,#133526 48%,#1b4a35 100%);box-shadow:0 18px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12);color:#f7f3e7}
+html[data-theme] .wallet-overview::before{content:"";position:absolute;z-index:-1;right:-74px;top:-108px;width:226px;height:226px;border:1px solid rgba(255,255,255,.09);border-radius:50%;box-shadow:0 0 0 24px rgba(255,255,255,.035),0 0 0 52px rgba(255,255,255,.02);pointer-events:none}
+html[data-theme] .wallet-overview::after{content:"";position:absolute;z-index:-1;left:-46px;bottom:-98px;width:176px;height:176px;border-radius:50%;background:radial-gradient(circle,rgba(88,201,142,.24),transparent 68%);pointer-events:none}
+html[data-theme] .wallet-overview-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+html[data-theme] .wallet-overview-kicker{display:inline-flex;align-items:center;gap:8px;color:#dcebe2;font-size:10px;font-weight:800;letter-spacing:1.1px}
+html[data-theme] .wallet-overview-icon{display:grid;place-items:center;width:27px;height:27px;border:1px solid rgba(255,255,255,.16);border-radius:9px;background:rgba(255,255,255,.1);color:#f1d99f}
+html[data-theme] .wallet-overview-pill{flex:0 0 auto;padding:5px 10px;border:1px solid rgba(255,255,255,.15);border-radius:999px;background:rgba(9,17,14,.34);color:#ecf4ee;font-size:10px;font-weight:700;backdrop-filter:blur(6px)}
+html[data-theme] .wallet-overview-total{display:block;margin:14px 0 17px;color:#fcf8ec;font-size:clamp(27px,7.4vw,36px);font-weight:800;line-height:1.12;letter-spacing:-1.2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-shadow:0 2px 12px rgba(0,0,0,.2)}
+html[data-theme] .wallet-overview-total.is-negative{color:#ffb3a4}
+html[data-theme] .wallet-overview-foot{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:13px;border-top:1px solid rgba(255,255,255,.14)}
+html[data-theme] .wallet-overview-foot>div{min-width:0}
+html[data-theme] .wallet-overview-foot small{display:block;margin-bottom:4px;color:#b9d2c3;font-size:10px;font-weight:600;letter-spacing:.2px}
+html[data-theme] .wallet-overview-foot b{display:block;color:#f2f8f4;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+/* ---------- Tiêu đề danh sách ---------- */
+html[data-theme] .wallet-list-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:22px 2px 10px}
+html[data-theme] .wallet-list-head h2{margin:4px 0 0;color:#f5f1e5;font-size:17px;letter-spacing:-.3px}
+html[data-theme] .wallet-list-hint{flex:0 0 auto;padding:5px 9px;border:1px solid rgba(212,175,106,.16);border-radius:999px;background:rgba(212,175,106,.07);color:#9ba9a0;font-size:10px;font-weight:600}
+html[data-theme] .wallet-list{display:grid;gap:10px}
+
+/* ---------- Thẻ ví ---------- */
+html[data-theme] .wallets-page .wallet-card{position:relative;isolation:isolate;display:block;overflow:hidden;margin:0;padding:14px;border:1px solid rgba(212,175,106,.16);border-radius:20px;background:linear-gradient(155deg,#18241e 0%,#111915 62%);color:#f4f0e4;box-shadow:0 10px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.04);touch-action:pan-y;outline:none;-webkit-tap-highlight-color:transparent;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease}
+html[data-theme] .wallets-page .wallet-card::before{content:"";position:absolute;z-index:-1;left:-58px;top:-70px;width:176px;height:176px;border-radius:50%;background:radial-gradient(circle,var(--wallet-accent,#d4af6a) 0%,transparent 68%);opacity:.16;pointer-events:none}
+html[data-theme] .wallets-page .wallet-card::after{content:"";position:absolute;z-index:-1;left:0;top:18px;bottom:18px;width:3px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,var(--wallet-accent,#d4af6a),rgba(212,175,106,0));opacity:.85;pointer-events:none}
+html[data-theme] .wallets-page .wallet-card[role="button"]:hover,
+html[data-theme] .wallets-page .wallet-card[role="button"]:focus-visible{border-color:rgba(232,201,135,.42);background:linear-gradient(155deg,#1c2a22 0%,#131d17 62%);box-shadow:0 14px 32px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.06)}
+html[data-theme] .wallets-page .wallet-card[role="button"]:active{transform:scale(.992)}
+html[data-theme] .wallets-page .wallet-card-selected{border-color:rgba(232,201,135,.62);background:linear-gradient(155deg,#223327 0%,#16221b 62%);padding:14px;box-shadow:0 0 0 1px rgba(232,201,135,.14),0 14px 32px rgba(0,0,0,.36)}
+html[data-theme] .wallet-card-main{display:flex;align-items:center;gap:12px;min-width:0}
+html[data-theme] .wallets-page .wallet-logo{flex:0 0 48px;width:48px;height:48px;padding:6px;overflow:hidden;border:1px solid rgba(212,175,106,.22);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025));color:#e8c987;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 14px rgba(0,0,0,.22)}
+html[data-theme] .wallets-page .wallet-brand-mark,
+html[data-theme] .wallets-page .wallet-kind-mark{overflow:hidden;border-radius:10px}
+html[data-theme] .wallets-page .wallet-kind-mark svg{width:24px;height:24px}
+html[data-theme] .wallets-page .wallet-info{flex:1;min-width:0}
+html[data-theme] .wallets-page .wallet-info b{display:block;overflow:hidden;color:#f5f1e5;font-size:14px;font-weight:700;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme] .wallet-kind-chip{display:inline-flex;align-items:center;max-width:100%;margin-top:5px;padding:3px 8px;overflow:hidden;border:1px solid rgba(212,175,106,.2);border-radius:999px;background:rgba(212,175,106,.1);color:#dcc594;font-size:9px;font-weight:700;line-height:1.35;letter-spacing:.2px;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme] .wallet-kind-chip.tone-cash{border-color:rgba(88,200,140,.24);background:rgba(88,200,140,.12);color:#8fe0b4}
+html[data-theme] .wallet-kind-chip.tone-stock{border-color:rgba(120,150,220,.24);background:rgba(120,150,220,.14);color:#b7c8f5}
+html[data-theme] .wallet-kind-chip.tone-savings{border-color:rgba(232,201,135,.26);background:rgba(232,201,135,.13);color:#efd79e}
+html[data-theme] .wallet-kind-chip.tone-bank{border-color:rgba(127,182,207,.24);background:rgba(127,182,207,.12);color:#a9d0e2}
+html[data-theme] .wallet-kind-chip.tone-other{border-color:rgba(201,168,106,.22);background:rgba(201,168,106,.1);color:#d8c18f}
+html[data-theme] .wallets-page .wallet-info small{display:block;margin-top:6px;overflow:hidden;color:#98a79e;font-size:10px;line-height:1.45;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme] .wallet-balance{display:grid;flex:0 0 auto;justify-items:end;gap:4px;max-width:42%;min-width:0;text-align:right}
+html[data-theme] .wallet-balance small{color:#98a79e;font-size:9px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
+html[data-theme] .wallets-page .wallet-balance strong{display:block;color:#f7f2e5;font-size:14px;font-weight:800;line-height:1.25;letter-spacing:-.2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+html[data-theme] .wallets-page .wallet-balance strong.negative{color:#f0a58e}
+html[data-theme] .wallet-card-chevron{display:grid;place-items:center;flex:0 0 auto;width:22px;height:22px;color:rgba(232,201,135,.52);transition:transform .16s ease,color .16s ease}
+html[data-theme] .wallets-page .wallet-card:hover .wallet-card-chevron{transform:translateX(2px);color:#e8c987}
+
+/* Sắp xếp ví sau khi giữ thẻ */
+html[data-theme] .wallets-page .wallet-order-controls{display:flex;align-items:center;gap:6px;margin:12px 0 0;padding-top:11px;border-top:1px dashed rgba(212,175,106,.18)}
+html[data-theme] .wallet-order-note{margin-right:auto;color:#98a79e;font-size:10px;font-weight:600}
+html[data-theme] .wallets-page .wallet-order-controls button{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(212,175,106,.3);border-radius:11px;background:rgba(212,175,106,.1);color:#e8c987;font-size:17px;font-weight:700;line-height:1;transition:background .15s ease,transform .15s ease}
+html[data-theme] .wallets-page .wallet-order-controls button:hover{background:rgba(212,175,106,.18)}
+html[data-theme] .wallets-page .wallet-order-controls button:active{transform:scale(.94)}
+html[data-theme] .wallets-page .wallet-order-controls button:disabled{opacity:.32}
+html[data-theme] .wallets-page .wallet-order-controls button:last-child{border-color:rgba(212,175,106,.16);background:rgba(255,255,255,.035);color:#b9c6be;font-size:16px}
+
+/* ---------- Cửa sổ chi tiết ví ---------- */
+html[data-theme] .wallet-detail-backdrop{z-index:2500}
+html[data-theme] .wallet-detail-modal{border-radius:26px;background:linear-gradient(160deg,#15211b 0%,#101813 62%,#0d1511 100%);border-color:rgba(212,175,106,.28)}
+html[data-theme] .wallet-detail-modal-head{padding-top:16px;padding-bottom:13px}
+html[data-theme] .wallet-detail-close{border-radius:14px;transition:background .15s ease,transform .15s ease}
+html[data-theme] .wallet-detail-close:hover{background:rgba(212,175,106,.18)}
+html[data-theme] .wallet-detail-close:active{transform:scale(.94)}
+html[data-theme] .wallet-detail-hero{position:relative;isolation:isolate;overflow:hidden;margin:8px 0 12px;padding:24px 16px 20px;border:1px solid rgba(232,201,135,.28);border-radius:22px;background:radial-gradient(ellipse at 86% -14%,rgba(232,201,135,.24),transparent 55%),linear-gradient(155deg,#0b1511 0%,#12241b 58%,#1b2f24 100%);box-shadow:0 16px 36px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.1)}
+html[data-theme] .wallet-detail-hero::before{content:"";position:absolute;z-index:-1;right:-62px;top:-92px;width:184px;height:184px;border:1px solid rgba(255,255,255,.08);border-radius:50%;box-shadow:0 0 0 20px rgba(255,255,255,.03),0 0 0 44px rgba(255,255,255,.018);pointer-events:none}
+html[data-theme] .wallet-detail-hero::after{content:"";position:absolute;z-index:-1;left:-50px;bottom:-88px;width:156px;height:156px;border-radius:50%;background:radial-gradient(circle,var(--wallet-accent,#d4af6a),transparent 68%);opacity:.14;pointer-events:none}
+html[data-theme] .wallet-detail-brand{width:64px;height:64px;padding:8px;border:1px solid rgba(212,175,106,.26);border-radius:20px;background:rgba(9,16,13,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 20px rgba(0,0,0,.28)}
+html[data-theme] .wallet-detail-brand .wallet-brand-mark,
+html[data-theme] .wallet-detail-brand .wallet-kind-mark{width:48px;height:48px;border-radius:13px;overflow:hidden}
+html[data-theme] .wallet-detail-name{color:#f8f4e8;font-size:18px;font-weight:700;letter-spacing:-.2px}
+html[data-theme] .wallet-detail-hero .wallet-kind-chip{margin-top:8px;padding:4px 10px;font-size:10px}
+html[data-theme] .wallet-detail-hero>small{margin-top:15px;color:#9ba9a0;font-size:11px;font-weight:600}
+html[data-theme] .wallet-detail-hero>strong{margin-top:5px;color:#f1d99f;font-size:clamp(29px,7.6vw,38px);font-weight:800;line-height:1.15;letter-spacing:-1.1px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+html[data-theme] .wallet-detail-hero>strong.negative{color:#ffb3a4}
+html[data-theme] .wallet-detail-opening{margin-top:11px;padding:6px 11px;border:1px solid rgba(212,175,106,.14);border-radius:999px;background:rgba(9,16,13,.4);color:#a8b6ad;font-size:10px;font-weight:600}
+html[data-theme] .wallet-detail-stats{gap:10px;margin:12px 0 22px}
+html[data-theme] .wallet-detail-stat{padding:14px;border:1px solid rgba(212,175,106,.16);border-radius:17px;background:linear-gradient(150deg,#18231d 0%,#111915 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+html[data-theme] .wallet-detail-stat span{color:#a3b0a8;font-size:11px;font-weight:600}
+html[data-theme] .wallet-detail-stat b{margin-top:9px;font-size:clamp(15px,4vw,19px);font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+html[data-theme] .wallet-detail-stat.income span,
+html[data-theme] .wallet-detail-stat.income b{color:#8fe0b4}
+html[data-theme] .wallet-detail-stat.expense span,
+html[data-theme] .wallet-detail-stat.expense b{color:#f0a58e}
+html[data-theme] .wallet-history-heading{margin-bottom:11px}
+html[data-theme] .wallet-history-heading h2{color:#f5f1e5;font-size:17px;letter-spacing:-.3px}
+html[data-theme] .wallet-history-heading>span{padding:4px 9px;border:1px solid rgba(212,175,106,.14);border-radius:999px;background:rgba(212,175,106,.06);color:#9ba9a0;font-size:10px;font-weight:600}
+html[data-theme] .wallet-history-filters{gap:7px;padding:1px 0 13px}
+html[data-theme] .wallet-history-filters button{padding:8px 15px;border:1px solid rgba(212,175,106,.18);border-radius:999px;background:#141d18;color:#b9c6be;font-size:11px;font-weight:700;transition:background .15s ease,border-color .15s ease,color .15s ease}
+html[data-theme] .wallet-history-filters button:hover{border-color:rgba(212,175,106,.34);color:#e8c987}
+html[data-theme] .wallet-history-filters button.active{border-color:rgba(232,201,135,.5);background:rgba(212,175,106,.15);color:#f1d99f}
+html[data-theme] .wallet-history-list{border:1px solid rgba(212,175,106,.16);border-radius:18px;background:linear-gradient(155deg,#18231d 0%,#111915 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+html[data-theme] .wallet-history-row{gap:11px;padding:13px 12px;border-bottom-color:rgba(212,175,106,.1)}
+html[data-theme] .wallet-history-icon{width:38px;height:38px;flex-basis:38px;border-radius:13px}
+html[data-theme] .wallet-history-main b{color:#f4f0e4;font-size:13px;font-weight:600}
+html[data-theme] .wallet-history-main small{margin-top:3px;color:#98a79e;font-size:10px}
+html[data-theme] .wallet-history-main small+small{color:#84938b}
+html[data-theme] .wallet-history-row>strong{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+html[data-theme] .wallet-history-row>strong.positive{color:#8fe0b4}
+html[data-theme] .wallet-history-row>strong.negative{color:#f0a58e}
+html[data-theme] .wallet-history-row>strong.transferred{color:#9db4ea}
+
+@media(max-width:380px){
+  html[data-theme] .wallet-overview{padding:16px 15px 14px;border-radius:21px}
+  html[data-theme] .wallet-list-head{flex-wrap:wrap;margin-top:19px}
+  html[data-theme] .wallets-page .wallet-card{padding:12px}
+  html[data-theme] .wallets-page .wallet-card-main{gap:10px}
+  html[data-theme] .wallets-page .wallet-logo{flex-basis:44px;width:44px;height:44px;padding:5px;border-radius:14px}
+  html[data-theme] .wallet-card-chevron{display:none}
+  html[data-theme] .wallets-page .wallet-balance strong{font-size:13px}
+  html[data-theme] .wallets-page .wallet-info b{font-size:13px}
+  html[data-theme] .wallet-detail-hero{padding:21px 13px 18px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html[data-theme] .wallets-page .wallet-card,
+  html[data-theme] .wallet-add-btn,
+  html[data-theme] .wallet-card-chevron,
+  html[data-theme] .wallets-page .wallet-order-controls button{transition:none}
+}

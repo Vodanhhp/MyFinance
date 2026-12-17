@@ -6,7 +6,7 @@ import { Capacitor } from "@capacitor/core";
 
 const MYFINANCE_AUTH_REDIRECT = "com.vieclamhp247.myfinance://auth/callback";
 import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
-import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, BarChart3, Check, ChevronDown, CircleHelp, Cloud, Download, Eye, EyeOff, FileSpreadsheet, Filter, Fingerprint, Home, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X, LogOut, LockKeyhole, Mail, Phone, LoaderCircle, PiggyBank, Banknote, Landmark, UserRound, Pencil, QrCode, CalendarDays } from "lucide-react";
+import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, BarChart3, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Download, Eye, EyeOff, FileSpreadsheet, Filter, Fingerprint, Home, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X, LogOut, LockKeyhole, Mail, Phone, LoaderCircle, PiggyBank, Banknote, Landmark, UserRound, Pencil, QrCode, CalendarDays } from "lucide-react";
 import { CATEGORY_MAP, TRANSFER_GROUPS, categoryFor } from "./category-map";
 import PaymentPage from "./PaymentPage";
 import AccountSecurity from "./AccountSecurity";
@@ -464,6 +464,16 @@ function findBankBrand(value,bankBrands=BANK_BRANDS) {
     return (" "+n+" ").includes(" "+a+" ");
   }))||null;
 }
+const walletProfile = (name,bankBrands=BANK_BRANDS) => {
+  const n=normalizeBankName(name);
+  const bank=findBankBrand(name,bankBrands);
+  if(bank) return {tone:"bank",label:bank.name,accent:bank.color||"#d4af6a"};
+  if(/tiet kiem|savings/.test(n)) return {tone:"savings",label:"Tiết kiệm",accent:"#d4af6a"};
+  if(/chung khoan|dau tu|investment|stock/.test(n)) return {tone:"stock",label:"Đầu tư",accent:"#8fa8e8"};
+  if(/tien mat|cash/.test(n)) return {tone:"cash",label:"Tiền mặt",accent:"#58c98e"};
+  if(/bank|ngan hang/.test(n)) return {tone:"bank",label:"Ngân hàng",accent:"#7fb6cf"};
+  return {tone:"other",label:"Ví khác",accent:"#c9a86a"};
+};
 const BANK_LOGO_URLS = {
   acb:"https://cdn.vietqr.io/img/ACB.svg", mb:"https://cdn.vietqr.io/img/MB.svg",
   vietinbank:"https://cdn.vietqr.io/img/ICB.svg", techcombank:"https://cdn.vietqr.io/img/TCB.svg",
@@ -1184,7 +1194,11 @@ function MainApp() {
   },[reportTransactions]);
   const byWallet=useMemo(()=>(data.accounts||[]).map(name=>({name,net:(Number(accountOpeningBalances[name])||0)+transactions.filter(t=>t.wallet===name).reduce((s,t)=>s+(Number(t.amount)||0),0),opening:Number(accountOpeningBalances[name])||0,count:transactions.filter(t=>t.wallet===name).length})),[data,transactions,accountOpeningBalances]);
   const orderedWallets=useMemo(()=>{const rank=new Map(walletOrder.map((name,i)=>[name,i]));return [...byWallet].sort((a,b)=>(rank.get(a.name)??9999)-(rank.get(b.name)??9999)||a.name.localeCompare(b.name,"vi"));},[byWallet,walletOrder]);
+  const walletTotalNet=useMemo(()=>orderedWallets.reduce((sum,w)=>sum+w.net,0),[orderedWallets]);
+  const walletTotalOpening=useMemo(()=>orderedWallets.reduce((sum,w)=>sum+w.opening,0),[orderedWallets]);
+  const walletTotalCount=useMemo(()=>orderedWallets.reduce((sum,w)=>sum+w.count,0),[orderedWallets]);
   const activeWallet=orderedWallets.find(w=>w.name===activeWalletName)||null;
+  const activeWalletProfile=activeWallet?walletProfile(activeWallet.name,bankBrands):null;
   const activeWalletTransactions=useMemo(()=>transactions.filter(t=>t.wallet===activeWalletName).sort(sortNewestFirst),[transactions,activeWalletName]);
   const activeWalletTotals=useMemo(()=>activeWalletTransactions.reduce((sum,t)=>{const kind=classify(t),signed=Number(t.amount)||0,amount=Math.abs(signed);if(kind==="income")sum.income+=amount;else if(kind==="expense")sum.expense+=amount;else if(kind==="adjustment"&&!t.excludedFromReports){if(signed>0)sum.income+=amount;else sum.expense+=amount;}else sum.other+=amount;return sum;},{income:0,expense:0,other:0}),[activeWalletTransactions]);
   const visibleWalletTransactions=useMemo(()=>activeWalletTransactions.filter(t=>{const kind=classify(t);return walletHistoryFilter==="all"||(walletHistoryFilter==="income"&&kind==="income")||(walletHistoryFilter==="expense"&&kind==="expense")||(walletHistoryFilter==="other"&&kind!=="income"&&kind!=="expense");}),[activeWalletTransactions,walletHistoryFilter]);
@@ -1491,13 +1505,55 @@ function MainApp() {
           {reportOpen.movements&&(reportMovementTransactions.length?<div className="tx-list report-movement-list">{reportMovementTransactions.map(t=><TransactionRow key={t.id} t={t}/>)}</div>:<Empty title="Chưa có chuyển ví hoặc điều chỉnh" desc="Các giao dịch này sẽ xuất hiện tại đây và trong lịch sử từng ví."/>)} 
         </div>
       </>}
-      {tab==="wallets"&&<><div className="page-title"><div><span className="eyebrow">TÀI KHOẢN CỦA BẠN</span><h1>Ví tiền</h1></div><button className="round-primary" onClick={()=>setShowWalletForm(true)}><Plus/></button></div>{orderedWallets.length===0?<Empty title="Bạn chưa có ví nào" desc="Hãy thêm ví ngân hàng, tiền mặt hoặc tiết kiệm. Số dư ban đầu có thể để 0 đồng." action={<button className="primary-btn" onClick={()=>setShowWalletForm(true)}>Thêm ví đầu tiên</button>}/>:orderedWallets.map((w,i)=><div className={`wallet-card ${selectedWallet===w.name?"wallet-card-selected":""}`} key={w.name} onPointerDown={()=>startWalletHold(w.name)} onPointerUp={endWalletHold} onPointerLeave={endWalletHold} onPointerCancel={endWalletHold} onContextMenu={e=>{e.preventDefault();walletHoldTriggered.current=true;setSelectedWallet(w.name);}} onClick={e=>{if(e.target.closest(".wallet-order-controls"))return;if(walletHoldTriggered.current){walletHoldTriggered.current=false;return;}setActiveWalletName(w.name);setWalletHistoryFilter("all");}} onKeyDown={e=>{if((e.key==="Enter"||e.key===" ")&&e.target===e.currentTarget){e.preventDefault();setActiveWalletName(w.name);setWalletHistoryFilter("all");}}} role="button" tabIndex={0} aria-label={"Mở chi tiết ví "+w.name}><div className="wallet-logo"><WalletVisual name={w.name} type={w.type} bankBrands={bankBrands}/></div><div className="wallet-info"><b>{w.name}</b><small>Số dư gốc {money(w.opening)} · {w.count} giao dịch mới</small></div><strong className={w.net<0?"negative":""}>{money(w.net)}</strong>{selectedWallet===w.name&&<div className="wallet-order-controls"><button type="button" aria-label="Đưa ví lên" disabled={i===0} onPointerDown={e=>e.stopPropagation()} onClick={()=>moveWallet(w.name,-1)}>↑</button><button type="button" aria-label="Đưa ví xuống" disabled={i===orderedWallets.length-1} onPointerDown={e=>e.stopPropagation()} onClick={()=>moveWallet(w.name,1)}>↓</button><button type="button" aria-label="Bỏ chọn ví" onPointerDown={e=>e.stopPropagation()} onClick={()=>setSelectedWallet("")}>×</button></div>}</div>)}</>}
+      {tab==="wallets"&&<div className="wallets-page">
+        <div className="page-title wallet-page-title">
+          <div>
+            <span className="eyebrow">TÀI KHOẢN CỦA BẠN</span>
+            <h1>Ví tiền</h1>
+            <p className="wallet-page-sub">Theo dõi số dư và dòng tiền của từng ví.</p>
+          </div>
+          <button type="button" className="round-primary wallet-add-btn" onClick={()=>setShowWalletForm(true)} aria-label="Thêm ví mới"><Plus size={21}/></button>
+        </div>
+        {orderedWallets.length===0?<Empty title="Bạn chưa có ví nào" desc="Hãy thêm ví ngân hàng, tiền mặt hoặc tiết kiệm. Số dư ban đầu có thể để 0 đồng." action={<button className="primary-btn" onClick={()=>setShowWalletForm(true)}>Thêm ví đầu tiên</button>}/>:<>
+          <section className="wallet-overview" aria-label="Tổng quan ví">
+            <div className="wallet-overview-top">
+              <span className="wallet-overview-kicker"><span className="wallet-overview-icon"><Wallet size={14}/></span>TỔNG SỐ DƯ VÍ</span>
+              <span className="wallet-overview-pill">{orderedWallets.length} ví</span>
+            </div>
+            <strong className={"wallet-overview-total"+(walletTotalNet<0?" is-negative":"")}>{money(walletTotalNet)}</strong>
+            <div className="wallet-overview-foot">
+              <div><small>Số dư gốc</small><b>{money(walletTotalOpening)}</b></div>
+              <div><small>Giao dịch</small><b>{walletTotalCount} giao dịch</b></div>
+            </div>
+          </section>
+          <div className="wallet-list-head">
+            <div><span className="eyebrow">DANH SÁCH VÍ</span><h2>{orderedWallets.length} ví đang quản lý</h2></div>
+            <span className="wallet-list-hint">Giữ ví để sắp xếp</span>
+          </div>
+          <div className="wallet-list">
+            {orderedWallets.map((w,i)=>{const profile=walletProfile(w.name,bankBrands);return <div className={"wallet-card"+(selectedWallet===w.name?" wallet-card-selected":"")} style={{"--wallet-accent":profile.accent}} key={w.name} onPointerDown={()=>startWalletHold(w.name)} onPointerUp={endWalletHold} onPointerLeave={endWalletHold} onPointerCancel={endWalletHold} onContextMenu={e=>{e.preventDefault();walletHoldTriggered.current=true;setSelectedWallet(w.name);}} onClick={e=>{if(e.target.closest(".wallet-order-controls"))return;if(walletHoldTriggered.current){walletHoldTriggered.current=false;return;}setActiveWalletName(w.name);setWalletHistoryFilter("all");}} onKeyDown={e=>{if((e.key==="Enter"||e.key===" ")&&e.target===e.currentTarget){e.preventDefault();setActiveWalletName(w.name);setWalletHistoryFilter("all");}}} role="button" tabIndex={0} aria-label={"Mở chi tiết ví "+w.name}>
+              <div className="wallet-card-main">
+                <div className="wallet-logo"><WalletVisual name={w.name} type={w.type} bankBrands={bankBrands}/></div>
+                <div className="wallet-info">
+                  <b>{w.name}</b>
+                  <span className={"wallet-kind-chip tone-"+profile.tone}>{profile.label}</span>
+                  <small>Số dư gốc {money(w.opening)} · {w.count} giao dịch</small>
+                </div>
+                <div className="wallet-balance"><small>Số dư hiện tại</small><strong className={w.net<0?"negative":""}>{money(w.net)}</strong></div>
+                <span className="wallet-card-chevron" aria-hidden="true"><ChevronRight size={18}/></span>
+              </div>
+              {selectedWallet===w.name&&<div className="wallet-order-controls"><span className="wallet-order-note">Sắp xếp ví</span><button type="button" aria-label="Đưa ví lên" disabled={i===0} onPointerDown={e=>e.stopPropagation()} onClick={()=>moveWallet(w.name,-1)}>↑</button><button type="button" aria-label="Đưa ví xuống" disabled={i===orderedWallets.length-1} onPointerDown={e=>e.stopPropagation()} onClick={()=>moveWallet(w.name,1)}>↓</button><button type="button" aria-label="Bỏ chọn ví" onPointerDown={e=>e.stopPropagation()} onClick={()=>setSelectedWallet("")}>×</button></div>}
+            </div>;})}
+          </div>
+        </>}
+      </div>}
 {activeWalletName&&activeWallet&&<div className="wallet-detail-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget){setActiveWalletName("");setWalletHistoryFilter("all");}}}>
         <section className="wallet-detail-modal" role="dialog" aria-modal="true" aria-label={"Chi tiết ví "+activeWallet.name}>
           <div className="wallet-detail-modal-head"><div><span className="eyebrow">CHI TIẾT TÀI KHOẢN</span><h2>{activeWallet.name}</h2></div><button type="button" className="wallet-detail-close" aria-label="Đóng cửa sổ chi tiết ví" onClick={()=>{setActiveWalletName("");setWalletHistoryFilter("all");}}><X size={21}/></button></div>
-          <section className="wallet-detail-hero">
+          <section className="wallet-detail-hero" style={{"--wallet-accent":activeWalletProfile?.accent||"#d4af6a"}}>
             <div className="wallet-detail-brand"><WalletVisual name={activeWallet.name} bankBrands={bankBrands}/></div>
             <span className="wallet-detail-name">{activeWallet.name}</span>
+            <span className={"wallet-kind-chip tone-"+(activeWalletProfile?.tone||"other")}>{activeWalletProfile?.label||"Ví khác"}</span>
             <small>Số dư hiện tại</small>
             <strong className={activeWallet.net<0?"negative":""}>{money(activeWallet.net)}</strong>
             <div className="wallet-detail-opening">Số dư gốc: {money(activeWallet.opening)} · {activeWallet.count} giao dịch</div>
