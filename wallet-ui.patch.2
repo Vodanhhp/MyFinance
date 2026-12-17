@@ -1,0 +1,50 @@
++                <span className="wallet-card-chevron" aria-hidden="true"><ChevronRight size={18}/></span>
++              </div>
++              {selectedWallet===w.name&&<div className="wallet-order-controls"><span className="wallet-order-note">Sắp xếp ví</span><button type="button" aria-label="Đưa ví lên" disabled={i===0} onPointerDown={e=>e.stopPropagation()} onClick={()=>moveWallet(w.name,-1)}>↑</button><button type="button" aria-label="Đưa ví xuống" disabled={i===orderedWallets.length-1} onPointerDown={e=>e.stopPropagation()} onClick={()=>moveWallet(w.name,1)}>↓</button><button type="button" aria-label="Bỏ chọn ví" onPointerDown={e=>e.stopPropagation()} onClick={()=>setSelectedWallet("")}>×</button></div>}
++            </div>;})}
++          </div>
++        </>}
++      </div>}
+ {activeWalletName&&activeWallet&&<div className="wallet-detail-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget){setActiveWalletName("");setWalletHistoryFilter("all");}}}>
+         <section className="wallet-detail-modal" role="dialog" aria-modal="true" aria-label={"Chi tiết ví "+activeWallet.name}>
+           <div className="wallet-detail-modal-head"><div><span className="eyebrow">CHI TIẾT TÀI KHOẢN</span><h2>{activeWallet.name}</h2></div><button type="button" className="wallet-detail-close" aria-label="Đóng cửa sổ chi tiết ví" onClick={()=>{setActiveWalletName("");setWalletHistoryFilter("all");}}><X size={21}/></button></div>
+-          <section className="wallet-detail-hero">
++          <section className="wallet-detail-hero" style={{"--wallet-accent":activeWalletProfile?.accent||"#d4af6a"}}>
+             <div className="wallet-detail-brand"><WalletVisual name={activeWallet.name} bankBrands={bankBrands}/></div>
+             <span className="wallet-detail-name">{activeWallet.name}</span>
++            <span className={"wallet-kind-chip tone-"+(activeWalletProfile?.tone||"other")}>{activeWalletProfile?.label||"Ví khác"}</span>
+             <small>Số dư hiện tại</small>
+             <strong className={activeWallet.net<0?"negative":""}>{money(activeWallet.net)}</strong>
+             <div className="wallet-detail-opening">Số dư gốc: {money(activeWallet.opening)} · {activeWallet.count} giao dịch</div>
+--- a/src/dark-luxury.css
++++ b/src/dark-luxury.css
+@@ -1022,3 +1022,139 @@
+ @media(prefers-reduced-motion:reduce){
+   html[data-theme] *{scroll-behavior:auto}
+ }
++
++/* ============================================================
++   VÍ TIỀN — GIAO DIỆN HIỆN ĐẠI (DARK LUXURY)
++   Tổng quan số dư, thẻ ví có điểm nhấn theo ngân hàng/loại ví,
++   cửa sổ chi tiết ví và lịch sử giao dịch.
++   ============================================================ */
++
++/* ---------- Tiêu đề trang ---------- */
++html[data-theme] .wallet-page-title{align-items:flex-start;margin-bottom:15px}
++html[data-theme] .wallet-page-sub{margin:6px 0 0;color:var(--mf-text-secondary);font-size:12px;line-height:1.5}
++html[data-theme] .wallet-add-btn{flex:0 0 44px;width:44px;height:44px;border:1px solid rgba(255,255,255,.28);border-radius:14px;background:linear-gradient(145deg,#f0d79d,#d4af6a 52%,#b88a42);color:#1d170b;box-shadow:0 10px 24px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .16s ease,filter .16s ease}
++html[data-theme] .wallet-add-btn:hover{filter:brightness(1.06)}
++html[data-theme] .wallet-add-btn:active{transform:scale(.95)}
++
++/* ---------- Thẻ tổng quan số dư ---------- */
++html[data-theme] .wallet-overview{position:relative;isolation:isolate;overflow:hidden;padding:18px 18px 16px;border:1px solid rgba(232,201,135,.3);border-radius:24px;background:radial-gradient(ellipse at 90% -18%,rgba(232,201,135,.32),transparent 52%),linear-gradient(145deg,#0e2019 0%,#133526 48%,#1b4a35 100%);box-shadow:0 18px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12);color:#f7f3e7}
++html[data-theme] .wallet-overview::before{content:"";position:absolute;z-index:-1;right:-74px;top:-108px;width:226px;height:226px;border:1px solid rgba(255,255,255,.09);border-radius:50%;box-shadow:0 0 0 24px rgba(255,255,255,.035),0 0 0 52px rgba(255,255,255,.02);pointer-events:none}
++html[data-theme] .wallet-overview::after{content:"";position:absolute;z-index:-1;left:-46px;bottom:-98px;width:176px;height:176px;border-radius:50%;background:radial-gradient(circle,rgba(88,201,142,.24),transparent 68%);pointer-events:none}
++html[data-theme] .wallet-overview-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
++html[data-theme] .wallet-overview-kicker{display:inline-flex;align-items:center;gap:8px;color:#dcebe2;font-size:10px;font-weight:800;letter-spacing:1.1px}
++html[data-theme] .wallet-overview-icon{display:grid;place-items:center;width:27px;height:27px;border:1px solid rgba(255,255,255,.16);border-radius:9px;background:rgba(255,255,255,.1);color:#f1d99f}
++html[data-theme] .wallet-overview-pill{flex:0 0 auto;padding:5px 10px;border:1px solid rgba(255,255,255,.15);border-radius:999px;background:rgba(9,17,14,.34);color:#ecf4ee;font-size:10px;font-weight:700;backdrop-filter:blur(6px)}
++html[data-theme] .wallet-overview-total{display:block;margin:14px 0 17px;color:#fcf8ec;font-size:clamp(27px,7.4vw,36px);font-weight:800;line-height:1.12;letter-spacing:-1.2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-shadow:0 2px 12px rgba(0,0,0,.2)}
++html[data-theme] .wallet-overview-total.is-negative{color:#ffb3a4}
++html[data-theme] .wallet-overview-foot{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:13px;border-top:1px solid rgba(255,255,255,.14)}
++html[data-theme] .wallet-overview-foot>div{min-width:0}
