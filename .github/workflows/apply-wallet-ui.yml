@@ -18,7 +18,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           src_lines = Path('src/App.jsx').read_text(encoding='utf-8').splitlines(keepends=True)
-          old = next(l for l in src_lines if l.startswith('      {tab=="wallets"&&<>'))
+          old = next(l for l in src_lines if l.startswith('      {tab==="wallets"&&<>'))
           parts = [Path('wallet-ui.patch.%d' % i).read_text(encoding='utf-8') for i in range(1, 8)]
           patch = ''.join(parts)
           assert patch.count('#OLD_WALLETS_LINE#') == 1, 'placeholder count'
