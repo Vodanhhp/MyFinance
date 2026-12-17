@@ -1,7 +1,6 @@
 name: Deploy MyFinance to GitHub Pages
 on:
-  push:
-    branches: [main]
+  # Keep Pages deployment manual; MyFinance is distributed as an Android APK.
   workflow_dispatch:
 permissions:
   contents: read
