@@ -142,7 +142,8 @@ function parseVietQr(raw) {
     currency: data["53"], country: data["58"], crcValid: true, raw: payload
   };
 }
-const money = n => new Intl.NumberFormat("vi-VN").format(Number(n) || 0) + " ₫";
+const VND_FORMAT = new Intl.NumberFormat("vi-VN");
+const money = n => VND_FORMAT.format(Number(n) || 0) + " ₫";
 const FALLBACK_BANK_APPS = [{ appId: "icb", appName: "VietinBank iPay", deeplink: "https://dl.vietqr.io/pay?app=icb", autofill: 1 }, { appId: "acb", appName: "ACB ONE", deeplink: "https://dl.vietqr.io/pay?app=acb", autofill: 1 }, { appId: "mb", appName: "MB Bank", deeplink: "https://dl.vietqr.io/pay?app=mb", autofill: 1 }];
 const PAYMENT_RETURN_URL = "com.vieclamhp247.myfinance://payment/return";
 const normalizeTransferText = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^\x20-\x7E]/g, " ").replace(/\s+/g, " ").trim();

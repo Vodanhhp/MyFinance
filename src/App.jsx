@@ -13,7 +13,8 @@ import AccountSecurity from "./AccountSecurity";
 import { supabase, isSupabaseConfigured } from "./lib/supabase";
 import { ensureReminderNotificationPermission, syncReminderNotifications, getReminderOffset, saveReminderOffset, clearReminderNotifications, getReminderNotificationStatus } from "./lib/reminder-notifications";
 
-const money = n => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(Math.abs(Number(n)||0)) + " ₫";
+const VND_FORMAT = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 });
+const money = n => VND_FORMAT.format(Math.abs(Number(n)||0)) + " ₫";
 const moneyCompact = n => {
   const v = Math.abs(Number(n)||0);
   if (v >= 1e9) return (v/1e9).toFixed(v >= 1e10 ? 0 : 1).replace(/\.0$/, "") + " tỷ";
@@ -76,16 +77,17 @@ function VndInput({ value, onChange, suggestions = [], ...props }) {
     const digits = raw.replace(/\D/g, "");
     pendingDigitCaret.current = digitsBeforeCaret;
     setDisplay(formatVndInput(digits));
-    if (digits && !suggestions.some(amount => String(amount) === digits)) setDismissed(true);
-    else if (!digits) setDismissed(false);
+    setDismissed(false);
     onChange?.(digits);
   };
-  const showSuggestions = focused && !dismissed && !display && suggestions.length > 0;
+  const typedDigits = display.replace(/\D/g, "");
+  const matchedSuggestions = typedDigits ? suggestions.filter(amount => String(amount).startsWith(typedDigits)) : suggestions;
+  const showSuggestions = focused && !dismissed && matchedSuggestions.length > 0;
   return <div className="vnd-input-wrap">
     <input {...props} ref={inputRef} type="text" inputMode="numeric" value={display} onFocus={event=>{setFocused(true);setDismissed(!!display);props.onFocus?.(event);}} onBlur={event=>{setFocused(false);props.onBlur?.(event);}} onChange={handleChange}/>
     {showSuggestions&&<div className="amount-suggestions" role="group" aria-label="Gợi ý số tiền">
       <span className="amount-suggestions-label">Gợi ý từ lịch sử</span>
-      <div className="amount-suggestions-list">{suggestions.slice(0,5).map(amount=><button type="button" key={amount} onMouseDown={event=>event.preventDefault()} onClick={()=>chooseSuggestion(amount)}>{formatVndInput(amount)} đ</button>)}</div>
+      <div className="amount-suggestions-list">{matchedSuggestions.slice(0,5).map(amount=><button type="button" key={amount} onMouseDown={event=>event.preventDefault()} onClick={()=>chooseSuggestion(amount)}>{formatVndInput(amount)} đ</button>)}</div>
     </div>}
   </div>;
 }
@@ -511,19 +513,29 @@ function WalletVisual({name,type,bankBrands=BANK_BRANDS}) {
   return <span className="wallet-kind-mark other"><Wallet size={21}/></span>;
 }
 function groupForTransaction(tx) { return tx.canonicalGroup || categoryFor(tx.originalCategory || tx.category).group; }
+const classifyCache = new WeakMap();
 function classify(tx) {
-  if (tx.transferPairId || tx.raw?.walletTransfer) return "wallet_transfer";
-  if (String(tx.flowType||"")==="adjustment" || groupForTransaction(tx)==="Điều chỉnh – không tính thu chi" || tx.category==="Điều chỉnh số dư") return "adjustment";
-  if (String(tx.flowType||"").startsWith("loan_")) return "transfer";
-  const group = tx.canonicalGroup || categoryFor(tx.originalCategory || tx.category).group;
-  const raw = String(tx.originalCategory || "").trim();
-  const amount = Number(tx.amount)||0;
-  if (["Nạp Tiền","Rút Tiền","Chuyển Tiền","Nạp Ví","Gửi Tiết Kiệm","Rút Tiết Kiệm","Nạp Tiền CK","Nap Tiền CK","Rút Tiền CK","Đáo Hạn TK","Tất Toán TK","Chứng Khoán","Góp Họ","Cho Vay","Thu Nợ","Đi Vay"].includes(raw)) return "transfer";
-  if (TRANSFER_GROUPS.includes(group) || group.includes("điều chuyển") || group.includes("Cho vay") || group.includes("Vay và trả nợ") || tx.category === "Giao dịch chứng khoán") return "transfer";
-  if (raw === "Bán Hàng Shopee" || raw === "Bán Hàng Chotot" || raw === "Chợ Tốt") return "income";
-  if (group === "Cần rà soát" || group === "Đầu tư và tài chính – cần đối chiếu" || tx.category === "Lãi / lợi nhuận đầu tư") return "review";
-  if (group === "Thu nhập" || group === "Kinh doanh và bán hàng") return amount < 0 ? "expense" : "income";
-  return amount < 0 ? "expense" : amount > 0 ? "income" : "review";
+  if (tx && typeof tx === "object") {
+    const cached = classifyCache.get(tx);
+    if (cached) return cached;
+  }
+  let result;
+  if (tx.transferPairId || tx.raw?.walletTransfer) result = "wallet_transfer";
+  else if (String(tx.flowType||"")==="adjustment" || groupForTransaction(tx)==="Điều chỉnh – không tính thu chi" || tx.category==="Điều chỉnh số dư") result = "adjustment";
+  else if (String(tx.flowType||"").startsWith("loan_")) result = "transfer";
+  else {
+    const group = tx.canonicalGroup || categoryFor(tx.originalCategory || tx.category).group;
+    const raw = String(tx.originalCategory || "").trim();
+    const amount = Number(tx.amount)||0;
+    if (["Nạp Tiền","Rút Tiền","Chuyển Tiền","Nạp Ví","Gửi Tiết Kiệm","Rút Tiết Kiệm","Nạp Tiền CK","Nap Tiền CK","Rút Tiền CK","Đáo Hạn TK","Tất Toán TK","Chứng Khoán","Góp Họ","Cho Vay","Thu Nợ","Đi Vay"].includes(raw)) result = "transfer";
+    else if (TRANSFER_GROUPS.includes(group) || group.includes("điều chuyển") || group.includes("Cho vay") || group.includes("Vay và trả nợ") || tx.category === "Giao dịch chứng khoán") result = "transfer";
+    else if (raw === "Bán Hàng Shopee" || raw === "Bán Hàng Chotot" || raw === "Chợ Tốt") result = "income";
+    else if (group === "Cần rà soát" || group === "Đầu tư và tài chính – cần đối chiếu" || tx.category === "Lãi / lợi nhuận đầu tư") result = "review";
+    else if (group === "Thu nhập" || group === "Kinh doanh và bán hàng") result = amount < 0 ? "expense" : "income";
+    else result = amount < 0 ? "expense" : amount > 0 ? "income" : "review";
+  }
+  if (tx && typeof tx === "object") classifyCache.set(tx, result);
+  return result;
 }
 function parseDate(value) {
   if (value instanceof Date) return value;
@@ -757,7 +769,7 @@ function MainApp() {
       current.recent = Math.max(current.recent, new Date(tx.createdAt || tx.date || 0).getTime() || 0);
       stats.set(amount, current);
     }
-    return [...stats.entries()].sort((a,b)=>b[1].count-a[1].count||b[1].recent-a[1].recent).slice(0,5).map(([amount])=>amount);
+    return [...stats.entries()].sort((a,b)=>b[1].count-a[1].count||b[1].recent-a[1].recent).slice(0,60).map(([amount])=>amount);
   }, [transactions, form.kind]);
 
   useEffect(()=>{
@@ -950,9 +962,10 @@ function MainApp() {
         transactionRows.push(...(page||[]));
         if(!page||page.length<pageSize)break;
       }
+      const accountNameById=new Map(accounts.map(account=>[account.id,account.name]));
       const tx=transactionRows.map(x=>{
         const savedFlowType=x.original_data?.flowType||x.flow_type;
-        return {id:x.id,date:x.occurred_at,createdAt:x.created_at,amount:Number(x.amount),currency:x.currency,wallet:accounts.find(account=>account.id===x.account_id)?.name||"Chưa xác định",category:x.canonical_category||"Chưa phân loại",originalCategory:x.original_category||"",canonicalGroup:x.canonical_group||"Cần rà soát",note:x.note||"",duplicateFlag:x.duplicate_flag||"",reviewFlag:x.review_flag||"",flowType:savedFlowType,transferPairId:x.transfer_pair_id||null,excludedFromReports:!!x.excluded_from_reports,raw:{...(x.original_data||{}),flowType:savedFlowType,walletTransfer:!!x.transfer_pair_id}};
+        return {id:x.id,date:x.occurred_at,createdAt:x.created_at,amount:Number(x.amount),currency:x.currency,wallet:accountNameById.get(x.account_id)||"Chưa xác định",category:x.canonical_category||"Chưa phân loại",originalCategory:x.original_category||"",canonicalGroup:x.canonical_group||"Cần rà soát",note:x.note||"",duplicateFlag:x.duplicate_flag||"",reviewFlag:x.review_flag||"",flowType:savedFlowType,transferPairId:x.transfer_pair_id||null,excludedFromReports:!!x.excluded_from_reports,raw:{...(x.original_data||{}),flowType:savedFlowType,walletTransfer:!!x.transfer_pair_id}};
       });
       const loadedCategories=Array.isArray(c.data)?c.data.filter(x=>x&&typeof x==="object"):[];
       // Bảo đảm mỗi tài khoản có danh mục Chi "Góp họ"; chỉ bổ sung nếu chưa tồn tại,
@@ -1103,6 +1116,14 @@ function MainApp() {
   useEffect(()=>{if(session?.user?.id&&walletOrder.length)localStorage.setItem(`myfinance247.wallet-order.${session.user.id}`,JSON.stringify(walletOrder));},[walletOrder,session?.user?.id]);
   useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(""),3000);return()=>clearTimeout(t);},[toast]);
 
+  const searchIndex=useMemo(()=>{
+    const map=new Map();
+    for(const t of transactions){
+      map.set(t,[t.note,t.category,t.originalCategory,t.canonicalGroup,t.wallet,t.counterparty,t.recipient,t.bank,t.bankName,t.accountNumber,t.transactionId,t.reference,t.id,t.sourceName,t.reviewFlag,t.duplicateFlag,String(t.amount),money(t.amount),t.raw?JSON.stringify(t.raw):""].filter(Boolean).join(" ").toLocaleLowerCase("vi"));
+    }
+    return map;
+  },[transactions]);
+  const recentTransactions=useMemo(()=>transactions.slice().sort(sortNewestFirst).slice(0,5),[transactions]);
   const visible=useMemo(()=>{
     const q=query.trim().toLocaleLowerCase("vi");
     const now=new Date();
@@ -1114,10 +1135,11 @@ function MainApp() {
       const d=new Date(t.date);
       const inPeriod=period==="all"||(period==="month"&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear())||(period==="year"&&d.getFullYear()===now.getFullYear())||(period==="previousMonth"&&d>=previousMonthStart&&d<=previousMonthEnd);
       const inDateRange=(!from||d>=from)&&(!to||d<=to);
-      const searchable=[t.note,t.category,t.originalCategory,t.canonicalGroup,t.wallet,t.counterparty,t.recipient,t.bank,t.bankName,t.accountNumber,t.transactionId,t.reference,t.id,t.sourceName,t.reviewFlag,t.duplicateFlag,String(t.amount),money(t.amount),t.raw?JSON.stringify(t.raw):""].filter(Boolean).join(" ").toLocaleLowerCase("vi");
-      return !["wallet_transfer","adjustment"].includes(classify(t))&&(!txReviewOnly||t.reviewFlag||t.duplicateFlag||classify(t)==="review")&&inPeriod&&inDateRange&&(!q||searchable.includes(q));
+      const searchable=searchIndex.get(t)||"";
+      const kind=classify(t);
+      return !["wallet_transfer","adjustment"].includes(kind)&&(!txReviewOnly||t.reviewFlag||t.duplicateFlag||kind==="review")&&inPeriod&&inDateRange&&(!q||searchable.includes(q));
     }).sort(sortNewestFirst);
-  },[transactions,query,period,dateFrom,dateTo,txReviewOnly]);
+  },[transactions,searchIndex,query,period,dateFrom,dateTo,txReviewOnly]);
   const totals=useMemo(()=>transactions.reduce((a,t)=>{const kind=classify(t),amount=Number(t.amount)||0;if(kind==="income")a.income+=Math.abs(amount);else if(kind==="expense")a.expense+=Math.abs(amount);else if(kind==="adjustment"&&!t.excludedFromReports){if(amount>0)a.income+=amount;else if(amount<0)a.expense+=Math.abs(amount);}if(kind==="wallet_transfer"||kind==="transfer")a.transfer+=Math.abs(amount);return a;},{income:0,expense:0,transfer:0}),[transactions]);
    const dashboardMonthTotals=useMemo(()=>{
     const now=new Date();
@@ -1135,6 +1157,7 @@ function MainApp() {
     const buckets=dashboardRange==="month"
       ? Array.from({length:Math.min(5,Math.ceil(now.getDate()/7))},(_,i)=>({label:"T"+(i+1),income:0,expense:0}))
       : Array.from({length:7},(_,i)=>{const d=new Date(now);d.setDate(now.getDate()-6+i);return {label:["CN","T2","T3","T4","T5","T6","T7"][d.getDay()],date:d.toLocaleDateString("en-CA"),income:0,expense:0};});
+    const bucketsByDate=dashboardRange==="month"?null:new Map(buckets.map(b=>[b.date,b]));
     for(const t of transactions){
       const kind=classify(t);
       if(kind!=="income"&&kind!=="expense")continue;
@@ -1145,8 +1168,7 @@ function MainApp() {
         const index=Math.floor((d.getDate()-1)/7);
         if(buckets[index])buckets[index][kind]+=Math.abs(Number(t.amount)||0);
       }else{
-        const key=d.toLocaleDateString("en-CA");
-        const bucket=buckets.find(x=>x.date===key);
+        const bucket=bucketsByDate.get(d.toLocaleDateString("en-CA"));
         if(bucket)bucket[kind]+=Math.abs(Number(t.amount)||0);
       }
     }
@@ -1173,10 +1195,11 @@ function MainApp() {
   const reportTrend=useMemo(()=>{
     const now=new Date();
     const buckets=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return {key:d.getFullYear()+"-"+d.getMonth(),label:"T"+(d.getMonth()+1),current:i===5,income:0,expense:0};});
+    const bucketByKey=new Map(buckets.map(b=>[b.key,b]));
     for(const t of transactions){
       const kind=classify(t),amount=Number(t.amount)||0,d=new Date(t.date);
       if(Number.isNaN(d.getTime()))continue;
-      const bucket=buckets.find(b=>b.key===d.getFullYear()+"-"+d.getMonth());
+      const bucket=bucketByKey.get(d.getFullYear()+"-"+d.getMonth());
       if(!bucket)continue;
       if(kind==="income")bucket.income+=Math.abs(amount);
       else if(kind==="expense")bucket.expense+=Math.abs(amount);
@@ -1192,7 +1215,20 @@ function MainApp() {
     const categoryTotal=rows.reduce((s,[,v])=>s+v,0),max=Math.max(1,...rows.map(([,v])=>v));
     return rows.map(([name,val])=>({name,val,pct:categoryTotal?val/categoryTotal*100:0,width:Math.max(3,val/max*100)}));
   },[reportTransactions]);
-  const byWallet=useMemo(()=>(data.accounts||[]).map(name=>({name,net:(Number(accountOpeningBalances[name])||0)+transactions.filter(t=>t.wallet===name).reduce((s,t)=>s+(Number(t.amount)||0),0),opening:Number(accountOpeningBalances[name])||0,count:transactions.filter(t=>t.wallet===name).length})),[data,transactions,accountOpeningBalances]);
+  const byWallet=useMemo(()=>{
+    const sums=new Map();
+    for(const t of transactions){
+      const current=sums.get(t.wallet)||{net:0,count:0};
+      current.net+=Number(t.amount)||0;
+      current.count+=1;
+      sums.set(t.wallet,current);
+    }
+    return (data.accounts||[]).map(name=>{
+      const sum=sums.get(name)||{net:0,count:0};
+      const opening=Number(accountOpeningBalances[name])||0;
+      return {name,net:opening+sum.net,opening,count:sum.count};
+    });
+  },[data,transactions,accountOpeningBalances]);
   const orderedWallets=useMemo(()=>{const rank=new Map(walletOrder.map((name,i)=>[name,i]));return [...byWallet].sort((a,b)=>(rank.get(a.name)??9999)-(rank.get(b.name)??9999)||a.name.localeCompare(b.name,"vi"));},[byWallet,walletOrder]);
   const walletTotalNet=useMemo(()=>orderedWallets.reduce((sum,w)=>sum+w.net,0),[orderedWallets]);
   const walletTotalOpening=useMemo(()=>orderedWallets.reduce((sum,w)=>sum+w.opening,0),[orderedWallets]);
@@ -1219,8 +1255,9 @@ function MainApp() {
     const {data:cats,error:catError}=await supabase.from("mf_categories").select("id,original_name,canonical_name,group_name,flow_type").or("user_id.is.null,user_id.eq."+userId);
     if(catError)throw catError;
     const catByOriginal=new Map((cats||[]).filter(c=>c.original_name).map(c=>[c.original_name,c]));
+    const catByCanonical=new Map((cats||[]).filter(c=>c.canonical_name).map(c=>[c.canonical_name,c]));
     const payload=rows.map(t=>{
-      const c=catByOriginal.get(t.originalCategory)|| (cats||[]).find(x=>x.canonical_name===t.category);
+      const c=catByOriginal.get(t.originalCategory)||catByCanonical.get(t.category);
       return {id:t.id,user_id:userId,updated_at:new Date().toISOString(),account_id:accountByName.get(t.wallet||"Chưa xác định")||null,occurred_at:parseDate(t.date).toISOString(),amount:Number(t.amount)||0,currency:t.currency||"VND",flow_type:(String(t.flowType||"").startsWith("loan_")||classify(t)==="wallet_transfer")?"transfer":(t.flowType||classify(t)),category_id:c?.id||null,original_category:t.originalCategory||null,canonical_category:t.category||c?.canonical_name||"Chưa phân loại",canonical_group:t.canonicalGroup||c?.group_name||"Cần rà soát",note:t.note||"",excluded_from_reports:classify(t)==="adjustment"?!!t.excludedFromReports:!["income","expense"].includes(classify(t)),transfer_pair_id:t.transferPairId||null,created_at:t.createdAt||new Date().toISOString(),duplicate_flag:t.duplicateFlag||null,review_flag:t.reviewFlag||null,source_name:t.sourceName||null,source_row_number:t.sourceIndex??null,original_data:{...(t.raw||{}),...(String(t.flowType||"").startsWith("loan_")?{flowType:t.flowType}: {})},import_batch_id:batchId};
     });
     for(let i=0;i<payload.length;i+=250){
@@ -1418,7 +1455,7 @@ function MainApp() {
 
           <div className="mf-demo-section-title"><div><h2>Giao dịch gần đây</h2><p>Các khoản phát sinh mới nhất</p></div><button className="mf-demo-link" onClick={()=>setTab("transactions")}>Xem tất cả <span>›</span></button></div>
           <section className="mf-demo-transactions">
-            {transactions.length===0?<div className="mf-demo-tx-empty">Chưa có giao dịch. Hãy thêm giao dịch đầu tiên.</div>:transactions.slice().sort(sortNewestFirst).slice(0,5).map(t=>{
+            {transactions.length===0?<div className="mf-demo-tx-empty">Chưa có giao dịch. Hãy thêm giao dịch đầu tiên.</div>:recentTransactions.map(t=>{
               const kind=classify(t),income=kind==="income",move=["transfer","wallet_transfer","adjustment"].includes(kind);
               const Icon=income?ArrowDownLeft:move?ArrowLeftRight:ArrowUpRight;
               const type=income?"in":move?"move":"out";

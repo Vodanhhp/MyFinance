@@ -4,4 +4,5 @@ export const CATEGORY_MAP = [
 
 export const TRANSFER_GROUPS = ["Điều chuyển tiền – cần đối chiếu","Tiết kiệm và đầu tư – điều chuyển","Đầu tư và tài chính – điều chuyển","Điều chỉnh – không tính thu chi"];
 export const ACCOUNT_NAMES = ["ACB","Tiền Mặt","VietinBank","Chứng Khoán","Tiết kiệm"];
-export const categoryFor = (raw) => CATEGORY_MAP.find(x => x.original === raw) || { original: raw || "", canonical: "Chưa phân loại", group: "Cần rà soát", count: 0 };
+const CATEGORY_BY_ORIGINAL = new Map(CATEGORY_MAP.map(item => [item.original, item]));
+export const categoryFor = (raw) => CATEGORY_BY_ORIGINAL.get(raw) || { original: raw || "", canonical: "Chưa phân loại", group: "Cần rà soát", count: 0 };
