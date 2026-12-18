@@ -1444,7 +1444,7 @@ function MainApp() {
           <div className="mf-demo-actions">
             <button onClick={()=>setShowForm(true)}><span className="action-green"><Plus/></span><b>Thêm giao dịch</b></button>
             <button onClick={()=>setTab("payment")}><span className="action-violet"><QrCode/></span><b>Quét mã QR</b></button>
-            <button onClick={openNewReminder}><span className="action-amber"><CalendarDays/></span><b>Lịch hẹn</b></button>
+            <button onClick={()=>setTab("reminders")}><span className="action-amber"><CalendarDays/></span><b>Lịch hẹn</b></button>
             <button onClick={()=>setTab("wallets")}><span className="action-blue"><Wallet/></span><b>Quản lý ví</b></button>
           </div>
 
