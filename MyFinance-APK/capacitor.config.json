@@ -1,0 +1,24 @@
+{
+  "appId": "com.vieclamhp247.myfinance",
+  "appName": "MyFinance",
+  "webDir": "dist",
+  "backgroundColor": "#0b1210",
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "backgroundColor": "#063b2b",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false,
+      "splashImmersive": true
+    },
+    "Keyboard": {
+      "resize": "body",
+      "resizeOnFullScreen": true,
+      "style": "DARK"
+    }
+  },
+  "server": {
+    "androidScheme": "https",
+    "hostname": "app.myfinance247.local"
+  }
+}

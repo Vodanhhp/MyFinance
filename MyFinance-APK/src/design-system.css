@@ -1,0 +1,57 @@
+/*
+ * MYFINANCE 247 — DESIGN SYSTEM (DARK LUXURY)
+ * Quy chuẩn giao diện dùng chung cho WebView Android và màn hình nhỏ.
+ * Khi tạo/sửa component mới, ưu tiên dùng các biến --mf-* bên dưới.
+ *
+ * MÀU SẮC: nền tối sâu ánh lục/đen, thẻ tối viền vàng mảnh,
+ * điểm nhấn vàng gold #d4af6a/#e8c987; thu xanh lục dịu, chi đỏ/cam dịu.
+ *
+ * FONT: Be Vietnam Pro, system-ui, sans-serif.
+ * Nội dung 14px; nhãn 12px; phụ chú 10px; tiêu đề trang 24px.
+ * Vùng chạm tối thiểu 40px; ô nhập và nút chọn cao 44px.
+ *
+ * CỬA SỔ: mobile modal bottom-sheet rộng 100%, cao tối đa 92dvh.
+ * Picker nổi giữa màn hình rộng tối đa 340px, cao tối đa 64dvh.
+ * Desktop modal tối đa 520px; picker tối đa 340px.
+ */
+:root {
+  --mf-gold:#d4af6a; --mf-gold-bright:#e8c987; --mf-gold-deep:#c99b4e;
+  --mf-brand:#d4af6a; --mf-brand-strong:#e8c987; --mf-brand-soft:rgba(212,175,106,.12);
+  --mf-income:#7fd9a8; --mf-income-soft:rgba(88,200,140,.14);
+  --mf-expense:#ee9c85; --mf-expense-soft:rgba(230,120,95,.14);
+  --mf-debt:#9db4ea; --mf-debt-soft:rgba(120,150,220,.14);
+  --mf-warning:#e8c987; --mf-danger:#f08d7a;
+  --mf-page:#0b1210; --mf-surface:#141d18; --mf-surface-muted:#18231d;
+  --mf-surface-raised:#1b2821;
+  --mf-text:#f1ede1; --mf-text-secondary:#a3b0a8; --mf-text-muted:#84938b;
+  --mf-border:rgba(212,175,106,.18); --mf-border-strong:rgba(212,175,106,.34);
+  --mf-overlay:rgba(3,8,6,.72);
+  --mf-font-family:'Be Vietnam Pro',system-ui,sans-serif;
+  --mf-font-xs:10px; --mf-font-sm:12px; --mf-font-md:14px;
+  --mf-font-lg:16px; --mf-font-title:24px; --mf-font-dialog-title:20px;
+  --mf-font-weight-normal:400; --mf-font-weight-medium:500;
+  --mf-font-weight-semibold:600; --mf-font-weight-bold:700;
+  --mf-space-1:4px; --mf-space-2:8px; --mf-space-3:12px;
+  --mf-space-4:16px; --mf-space-5:20px; --mf-space-6:24px;
+  --mf-control-height:44px; --mf-touch-min:40px;
+  --mf-control-radius:11px; --mf-card-radius:16px; --mf-dialog-radius:22px;
+  --mf-dialog-width:520px; --mf-dialog-max-height:92dvh;
+  --mf-picker-width:340px; --mf-picker-max-height:64dvh;
+  --mf-picker-radius:14px; --mf-shadow-picker:0 12px 36px rgba(0,0,0,.55);
+  --mf-shadow-card:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.04);
+  --mf-shadow-dialog:0 24px 80px rgba(0,0,0,.6);
+}
+
+/* Picker chuẩn: Ví tiền, Danh mục, Loại khoản vay/nợ */
+.compact-picker-wrap{margin:var(--mf-space-3) 0 var(--mf-space-4)}
+.compact-picker-label{color:var(--mf-text);font-family:var(--mf-font-family);font-size:var(--mf-font-sm);font-weight:var(--mf-font-weight-semibold)}
+.compact-picker-trigger{min-height:var(--mf-control-height);border-radius:var(--mf-control-radius);font-family:var(--mf-font-family);font-size:var(--mf-font-md);background:var(--mf-surface-muted);border:1px solid var(--mf-border);color:var(--mf-text)}
+.compact-picker-backdrop{background:var(--mf-overlay)}
+.compact-picker-panel{width:min(var(--mf-picker-width),100%);max-height:var(--mf-picker-max-height);border-radius:var(--mf-picker-radius);box-shadow:var(--mf-shadow-picker);font-family:var(--mf-font-family);background:var(--mf-surface);border:1px solid var(--mf-border-strong);color:var(--mf-text)}
+.compact-picker-heading{color:var(--mf-text-secondary);border-bottom-color:var(--mf-border)}
+.compact-picker-option{min-height:var(--mf-touch-min);font-family:var(--mf-font-family);font-size:var(--mf-font-md);color:var(--mf-text);border-bottom-color:rgba(212,175,106,.10)}
+.compact-picker-option.selected{color:var(--mf-gold-bright);font-weight:600}
+.compact-picker-option.selected.tone-green{color:var(--mf-income)}
+.compact-picker-option.selected.tone-red{color:var(--mf-expense)}
+.compact-picker-option.selected.tone-blue{color:var(--mf-debt)}
+.compact-picker-empty{color:var(--mf-text-muted)}
