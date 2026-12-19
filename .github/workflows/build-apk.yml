@@ -260,14 +260,19 @@ jobs:
           # because its solid rounded-square background can be clipped/masked.
           import xml.etree.ElementTree as ET
           source = Path("public/icon.svg").read_text(encoding="utf-8")
-          source = source.replace(
-              '<rect width="512" height="512" rx="112" fill="url(#bg)"/>',
-              ''
+          # Wrap the existing icon's artwork in a padded, transparent 512x512 canvas.
+          # This works for any icon SVG and keeps the artwork inside the Android 12 safe zone.
+          inner = source.split("<svg", 1)[1].split(">", 1)[1]
+          inner = inner.rsplit("</svg>", 1)[0]
+          wrapped = (
+              '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">'
+              '<g transform="translate(113 113) scale(0.56)">'
+              + inner
+              + "</g></svg>"
           )
-          source = source.replace('</defs>', '</defs>\\n  <g transform="translate(77 77) scale(0.70)">', 1)
-          source = source.replace('</svg>', '  </g>\\n</svg>', 1)
+          ET.fromstring(wrapped)
           icon_svg = Path("assets/myfinance-splash-icon.svg")
-          icon_svg.write_text(source, encoding="utf-8")
+          icon_svg.write_text(wrapped, encoding="utf-8")
           cairosvg.svg2png(
               url=str(icon_svg),
               write_to=str(splash_dir / "myfinance_splash_logo.png"),
