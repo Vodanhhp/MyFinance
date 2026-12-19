@@ -32,6 +32,37 @@ if (Capacitor.isNativePlatform()) {
   const hideSplash = () => SplashScreen.hide().catch(() => {});
   requestAnimationFrame(() => requestAnimationFrame(hideSplash));
   setTimeout(hideSplash, 6000);
+
+  // Light touch feedback on buttons, like a native Android app.
+  import("@capacitor/haptics").then(({ Haptics, ImpactStyle }) => {
+    let lastTap = 0;
+    document.addEventListener("pointerdown", (event) => {
+      const target = event.target instanceof Element ? event.target.closest("button, [role='button']") : null;
+      if (!target || target.disabled) return;
+      const now = Date.now();
+      if (now - lastTap < 80) return;
+      lastTap = now;
+      Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
+    }, { passive: true });
+  }).catch(() => {});
+}
+// Soft fade when the visible tab content changes. Opacity only, so layout does not move.
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let pageContent = null;
+  let pageTimer = 0;
+  const bindPageContent = (content) => {
+    if (!content || content === pageContent) return;
+    pageContent = content;
+    new MutationObserver((mutations) => {
+      if (!mutations.some(m => m.type === "childList" && (m.addedNodes.length || m.removedNodes.length))) return;
+      content.classList.remove("mf-page-enter");
+      void content.offsetWidth;
+      content.classList.add("mf-page-enter");
+      clearTimeout(pageTimer);
+      pageTimer = setTimeout(() => content.classList.remove("mf-page-enter"), 240);
+    }).observe(content, { childList: true });
+  };
+  window.setInterval(() => bindPageContent(document.querySelector(".content")), 700);
 }
 if ("serviceWorker" in navigator) {
   if (Capacitor.isNativePlatform()) {

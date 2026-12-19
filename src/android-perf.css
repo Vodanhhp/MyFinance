@@ -42,9 +42,17 @@ html[data-theme="light"] .mf-demo-nav { background: #ffffff !important; }
   to { opacity: 1; transform: none; }
 }
 
+/* Chuyển trang mềm hơn khi đổi tab (chỉ mờ dần, không đổi bố cục) */
+.content.mf-page-enter { animation: mf-page-fade .16s ease-out both; }
+@keyframes mf-page-fade {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+
 /* Danh sách dài: trình duyệt chỉ vẽ phần đang nhìn thấy */
 .tx-row { content-visibility: auto; contain-intrinsic-size: 64px; }
 
 @media (prefers-reduced-motion: reduce) {
   .compact-picker-panel, .compact-picker-option, .compact-picker-heading { animation: none !important; }
+  .content.mf-page-enter { animation: none !important; }
 }
