@@ -42,10 +42,10 @@ jobs:
             "appId": "com.vieclamhp247.myfinance",
             "appName": "MyFinance",
             "webDir": "dist",
+            "backgroundColor": "#0b1210",
             "plugins": {
               "SplashScreen": {
-                "launchShowDuration": 1800,
-                "launchAutoHide": true,
+                "launchAutoHide": false,
                 "backgroundColor": "#063b2b",
                 "androidScaleType": "CENTER_CROP",
                 "showSpinner": false,
@@ -89,23 +89,40 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Lock Android WebView text scale
+      - name: Tune Android WebView for smooth rendering
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           files = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
           if len(files) != 1:
               raise SystemExit(f"Expected one MainActivity.java, found {len(files)}")
           p = files[0]
           source = p.read_text()
-          if "setTextZoom(100)" not in source:
-              if "import android.os.Bundle;" not in source:
-                  source = source.replace("import com.getcapacitor.BridgeActivity;", "import android.os.Bundle;\nimport com.getcapacitor.BridgeActivity;")
-              source = source.replace(
-                  "public class MainActivity extends BridgeActivity {",
-                  "public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        super.onCreate(savedInstanceState);\n        getBridge().getWebView().getSettings().setTextZoom(100);\n    }"
-              )
-              p.write_text(source)
+          package = re.search(r"^package\s+([\w.]+);", source, flags=re.M).group(1)
+          lines = [
+              f"package {package};",
+              "",
+              "import android.graphics.Color;",
+              "import android.os.Bundle;",
+              "import android.view.View;",
+              "import android.webkit.WebView;",
+              "import com.getcapacitor.BridgeActivity;",
+              "",
+              "public class MainActivity extends BridgeActivity {",
+              "    @Override",
+              "    public void onCreate(Bundle savedInstanceState) {",
+              "        super.onCreate(savedInstanceState);",
+              "        WebView webView = getBridge().getWebView();",
+              "        webView.setBackgroundColor(Color.parseColor(\"#0b1210\"));",
+              "        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);",
+              "        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);",
+              "        webView.getSettings().setTextZoom(100);",
+              "    }",
+              "}",
+              "",
+          ]
+          p.write_text("\n".join(lines))
           PY
 
       - name: Apply MyFinance launcher icon

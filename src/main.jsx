@@ -2,12 +2,19 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import { Capacitor } from "@capacitor/core";
+import { SplashScreen } from "@capacitor/splash-screen";
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/500.css";
+import "@fontsource/be-vietnam-pro/600.css";
+import "@fontsource/be-vietnam-pro/700.css";
+import "@fontsource/be-vietnam-pro/800.css";
 import "./styles.css";
 import "./design-system.css";
 import "./dark-luxury.css";
 import "./reports-luxury.css";
 import "./qr-scanner-luxury.css";
 import "./light-luxury.css";
+import "./android-perf.css";
 document.documentElement.classList.toggle("myfinance-android", Capacitor.getPlatform() === "android");
 class RootErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null }; }
@@ -20,6 +27,12 @@ class RootErrorBoundary extends React.Component {
 }
 
 createRoot(document.getElementById("root")).render(<React.StrictMode><RootErrorBoundary><App /></RootErrorBoundary></React.StrictMode>);
+if (Capacitor.isNativePlatform()) {
+  // Keep the splash screen until the first screen is painted. A timer hides it in case rendering is blocked.
+  const hideSplash = () => SplashScreen.hide().catch(() => {});
+  requestAnimationFrame(() => requestAnimationFrame(hideSplash));
+  setTimeout(hideSplash, 6000);
+}
 if ("serviceWorker" in navigator) {
   if (Capacitor.isNativePlatform()) {
     navigator.serviceWorker.getRegistrations().then(list => list.forEach(reg => reg.unregister())).catch(() => {});
