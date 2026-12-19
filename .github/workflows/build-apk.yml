@@ -33,7 +33,7 @@ jobs:
         run: npm install
 
       - name: Install Capacitor 7 and Android asset generator
-        run: npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor/app@7 @capacitor/browser@7 @capacitor/app-launcher@7 @capacitor/splash-screen@7 @capacitor/assets
+        run: npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor/app@7 @capacitor/browser@7 @capacitor/app-launcher@7 @capacitor/splash-screen@7 @capacitor/haptics@7 @capacitor/keyboard@7 @capacitor/assets
 
       - name: Configure Capacitor
         run: |
@@ -42,14 +42,19 @@ jobs:
             "appId": "com.vieclamhp247.myfinance",
             "appName": "MyFinance",
             "webDir": "dist",
+            "backgroundColor": "#0b1210",
             "plugins": {
               "SplashScreen": {
-                "launchShowDuration": 1800,
-                "launchAutoHide": true,
+                "launchAutoHide": false,
                 "backgroundColor": "#063b2b",
                 "androidScaleType": "CENTER_CROP",
                 "showSpinner": false,
                 "splashImmersive": true
+              },
+              "Keyboard": {
+                "resize": "body",
+                "resizeOnFullScreen": true,
+                "style": "DARK"
               }
             },
             "server": {
@@ -89,23 +94,40 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Lock Android WebView text scale
+      - name: Tune Android WebView for smooth rendering
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           files = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
           if len(files) != 1:
               raise SystemExit(f"Expected one MainActivity.java, found {len(files)}")
           p = files[0]
           source = p.read_text()
-          if "setTextZoom(100)" not in source:
-              if "import android.os.Bundle;" not in source:
-                  source = source.replace("import com.getcapacitor.BridgeActivity;", "import android.os.Bundle;\nimport com.getcapacitor.BridgeActivity;")
-              source = source.replace(
-                  "public class MainActivity extends BridgeActivity {",
-                  "public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        super.onCreate(savedInstanceState);\n        getBridge().getWebView().getSettings().setTextZoom(100);\n    }"
-              )
-              p.write_text(source)
+          package = re.search(r"^package\s+([\w.]+);", source, flags=re.M).group(1)
+          lines = [
+              f"package {package};",
+              "",
+              "import android.graphics.Color;",
+              "import android.os.Bundle;",
+              "import android.view.View;",
+              "import android.webkit.WebView;",
+              "import com.getcapacitor.BridgeActivity;",
+              "",
+              "public class MainActivity extends BridgeActivity {",
+              "    @Override",
+              "    public void onCreate(Bundle savedInstanceState) {",
+              "        super.onCreate(savedInstanceState);",
+              "        WebView webView = getBridge().getWebView();",
+              "        webView.setBackgroundColor(Color.parseColor(\"#0b1210\"));",
+              "        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);",
+              "        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);",
+              "        webView.getSettings().setTextZoom(100);",
+              "    }",
+              "}",
+              "",
+          ]
+          p.write_text("\n".join(lines))
           PY
 
       - name: Apply MyFinance launcher icon
@@ -243,14 +265,19 @@ jobs:
           # because its solid rounded-square background can be clipped/masked.
           import xml.etree.ElementTree as ET
           source = Path("public/icon.svg").read_text(encoding="utf-8")
-          source = source.replace(
-              '<rect width="512" height="512" rx="112" fill="url(#bg)"/>',
-              ''
+          # Wrap the existing icon's artwork in a padded, transparent 512x512 canvas.
+          # This works for any icon SVG and keeps the artwork inside the Android 12 safe zone.
+          inner = source.split("<svg", 1)[1].split(">", 1)[1]
+          inner = inner.rsplit("</svg>", 1)[0]
+          wrapped = (
+              '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">'
+              '<g transform="translate(113 113) scale(0.56)">'
+              + inner
+              + "</g></svg>"
           )
-          source = source.replace('</defs>', '</defs>\\n  <g transform="translate(77 77) scale(0.70)">', 1)
-          source = source.replace('</svg>', '  </g>\\n</svg>', 1)
+          ET.fromstring(wrapped)
           icon_svg = Path("assets/myfinance-splash-icon.svg")
-          icon_svg.write_text(source, encoding="utf-8")
+          icon_svg.write_text(wrapped, encoding="utf-8")
           cairosvg.svg2png(
               url=str(icon_svg),
               write_to=str(splash_dir / "myfinance_splash_logo.png"),

@@ -1,0 +1,58 @@
+/* MyFinance — Android/WebView smoothness pass (branch perf/android-muot-hon) */
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+body { touch-action: manipulation; }
+button, a, [role="button"], select, summary, .wallet-card { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button, [role="button"], .quick-grid button, .bottom-nav button, .chips button { -webkit-user-select: none; user-select: none; }
+input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }
+
+/* Bỏ làm mờ sau thanh trên/dưới và lớp phủ để giảm tải GPU khi cuộn */
+.topbar, .mf-demo-top {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(15,29,22,.985) !important;
+}
+html[data-theme="light"] .topbar,
+html[data-theme="light"] .mf-demo-top { background: rgba(255,255,255,.985) !important; }
+.bottom-nav, .mf-demo-nav {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: #101d16 !important;
+}
+html[data-theme="light"] .bottom-nav,
+html[data-theme="light"] .mf-demo-nav { background: #ffffff !important; }
+.tx-detail-backdrop, .wallet-detail-backdrop, .category-action-backdrop, .due-alert-backdrop,
+.account-panel-backdrop, .modal-backdrop, .compact-picker-backdrop, .wallet-picker-backdrop,
+.payment-camera-toast, .wallet-overview-pill {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Hoạt ảnh chỉ dùng transform/opacity, không đổi bố cục mỗi khung hình */
+.qr-wallet-card { transition: box-shadow .2s ease !important; }
+.report-split i, .report-cat-bar i, .report-trend-pair i { transition: none !important; }
+.compact-picker-panel {
+  animation: mf-picker-panel-fade .2s ease-out both !important;
+  will-change: transform, opacity !important;
+  contain: layout paint;
+}
+@keyframes mf-picker-panel-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Chuyển trang mềm hơn khi đổi tab (chỉ mờ dần, không đổi bố cục) */
+.content.mf-page-enter { animation: mf-page-fade .16s ease-out both; }
+@keyframes mf-page-fade {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+
+/* Danh sách dài: trình duyệt chỉ vẽ phần đang nhìn thấy */
+.tx-row { content-visibility: auto; contain-intrinsic-size: 64px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .compact-picker-panel, .compact-picker-option, .compact-picker-heading { animation: none !important; }
+  .content.mf-page-enter { animation: none !important; }
+}
