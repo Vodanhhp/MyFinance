@@ -1,0 +1,9 @@
+<resources>
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#063b2b</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/myfinance_splash_logo</item>
+        <item name="windowSplashScreenIconBackgroundColor">#063b2b</item>
+        <item name="android:windowSplashScreenBrandingImage">@drawable/myfinance_splash_branding</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>

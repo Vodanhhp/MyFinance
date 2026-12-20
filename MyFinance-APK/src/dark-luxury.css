@@ -1,0 +1,1160 @@
+/* ============================================================
+   MYFINANCE 247 — DARK LUXURY TOÀN APP
+   Nền tối sâu ánh lục/đen, thẻ tối viền vàng mảnh,
+   điểm nhấn vàng gold #d4af6a/#e8c987.
+   Nạp sau styles.css và design-system.css.
+   Mọi selector dùng tiền tố html[data-theme] để thắng cả
+   rule mặc định lẫn rule html[data-theme="light"] cũ,
+   nhưng không đổi bố cục/chức năng.
+   ============================================================ */
+
+/* ---------- Biến màu dùng chung ---------- */
+:root,html[data-theme],html[data-theme="light"]{
+  color-scheme:dark;
+  --green:#d4af6a;--green-dark:#c99b4e;--green-soft:rgba(212,175,106,.12);
+  --muted:#93a198;--line:rgba(212,175,106,.16);--surface:#141d18;
+  --text:#f1ede1;--panel:#141d18;--input-bg:#101914;
+  --border:rgba(212,175,106,.18);
+  --mf-gold:#d4af6a;--mf-gold-bright:#e8c987;--mf-gold-deep:#c99b4e;
+  --mf-brand:#d4af6a;--mf-brand-strong:#e8c987;--mf-brand-soft:rgba(212,175,106,.12);
+  --mf-income:#7fd9a8;--mf-income-soft:rgba(88,200,140,.14);
+  --mf-expense:#ee9c85;--mf-expense-soft:rgba(230,120,95,.14);
+  --mf-debt:#9db4ea;--mf-debt-soft:rgba(120,150,220,.14);
+  --mf-warning:#e8c987;--mf-danger:#f08d7a;
+  --mf-page:#0b1210;--mf-surface:#141d18;--mf-surface-muted:#18231d;--mf-surface-raised:#1b2821;
+  --mf-text:#f1ede1;--mf-text-secondary:#a3b0a8;--mf-text-muted:#84938b;
+  --mf-border:rgba(212,175,106,.18);--mf-border-strong:rgba(212,175,106,.34);
+  --mf-overlay:rgba(3,8,6,.72);
+}
+
+/* ---------- Nền, chữ, thanh cuộn ---------- */
+html[data-theme] html,html[data-theme] body{background:#0b1210;color:#f1ede1}
+html[data-theme] body{
+  background:
+    radial-gradient(ellipse at 50% -10%,rgba(212,175,106,.07),transparent 42%),
+    radial-gradient(ellipse at 100% 30%,rgba(40,120,85,.06),transparent 45%),
+    #0b1210;
+}
+html[data-theme] *{scrollbar-color:rgba(212,175,106,.34) transparent;scrollbar-width:thin}
+html[data-theme] ::-webkit-scrollbar{width:7px;height:7px}
+html[data-theme] ::-webkit-scrollbar-track{background:transparent}
+html[data-theme] ::-webkit-scrollbar-thumb{background:rgba(212,175,106,.30);border-radius:99px}
+html[data-theme] ::-webkit-scrollbar-thumb:hover{background:rgba(212,175,106,.5)}
+html[data-theme] ::selection{background:rgba(212,175,106,.35);color:#fff8e8}
+html[data-theme] :focus-visible{outline:2px solid #e8c987;outline-offset:2px}
+
+html[data-theme] .app-shell{
+  max-width:520px;
+  font-size:15px;
+  color:#f1ede1;
+  background:
+    radial-gradient(ellipse at 50% -8%,rgba(212,175,106,.10),transparent 42%),
+    radial-gradient(ellipse at 100% 30%,rgba(40,120,85,.08),transparent 45%),
+    linear-gradient(180deg,#0b1210 0%,#0d1613 45%,#0f1a15 100%);
+  box-shadow:0 0 45px rgba(0,0,0,.6);
+}
+
+/* ---------- Topbar ---------- */
+html[data-theme] .topbar{
+  background:rgba(11,18,16,.94);
+  border-bottom:1px solid rgba(212,175,106,.20);
+  box-shadow:0 8px 26px rgba(0,0,0,.35);
+  backdrop-filter:blur(16px);
+}
+html[data-theme] .brand b{color:#f4f0e4}
+html[data-theme] .brand small{color:#9aa79f}
+html[data-theme] .brand-mark{
+  background:linear-gradient(145deg,#0d3a2a,#071c15);
+  border:1px solid rgba(212,175,106,.45);
+  color:#e8c987;
+  box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(232,201,135,.18);
+}
+html[data-theme] .icon-btn{
+  background:rgba(212,175,106,.08);
+  border:1px solid rgba(212,175,106,.22);
+  color:#e8c987;
+  min-width:40px;min-height:40px;
+}
+html[data-theme] .icon-btn i{background:#e8c987;border-color:#0b1210}
+html[data-theme] .topbar-sync,
+html[data-theme] .topbar-sync-button{
+  background:rgba(212,175,106,.08)!important;
+  border:1px solid rgba(212,175,106,.32)!important;
+  color:#e8c987!important;
+  min-height:40px;
+  box-shadow:0 4px 12px rgba(0,0,0,.25)!important;
+}
+html[data-theme] .topbar-sync.is-warning,
+html[data-theme] .topbar-sync-button.is-syncing{background:rgba(212,175,106,.14)!important;border-color:rgba(212,175,106,.42)!important;color:#f0d9a3!important}
+html[data-theme] .topbar-sync.is-error,
+html[data-theme] .topbar-sync-button.is-error,
+html[data-theme] .topbar-sync.network-status.is-offline{background:rgba(230,120,95,.12)!important;border-color:rgba(230,120,95,.4)!important;color:#f0a08a!important}
+html[data-theme] .topbar-sync.network-status.is-online{background:rgba(88,200,140,.12)!important;border:1px solid rgba(88,200,140,.32)!important;color:#8fe0b4!important}
+
+/* ---------- Thanh điều hướng dưới ---------- */
+html[data-theme] .bottom-nav{
+  background:rgba(11,18,16,.96);
+  border-top:1px solid rgba(212,175,106,.22);
+  box-shadow:0 -10px 30px rgba(0,0,0,.5);
+  backdrop-filter:blur(18px);
+}
+html[data-theme] .bottom-nav button{color:#87958d;min-height:56px}
+html[data-theme] .bottom-nav button.selected{color:#e8c987;font-weight:700}
+html[data-theme] .bottom-nav button.selected:before{
+  background:linear-gradient(90deg,#c99b4e,#e8c987);
+  box-shadow:0 0 12px rgba(232,201,135,.55);
+}
+html[data-theme] .bottom-nav button.selected svg{filter:drop-shadow(0 0 6px rgba(232,201,135,.35))}
+html[data-theme] .app-footer{color:#6f7d75}
+
+/* ---------- Tiêu đề, chữ, nút chung ---------- */
+html[data-theme] .page-title h1,
+html[data-theme] .welcome h1,
+html[data-theme] .section-head h2,
+html[data-theme] .modal-head h2,
+html[data-theme] .report-card h3{color:#f5f1e5}
+html[data-theme] .eyebrow,
+html[data-theme] .mf-demo-kicker{color:#c9a86a;letter-spacing:1.4px}
+html[data-theme] .stock-subtitle,
+html[data-theme] .welcome p,
+html[data-theme] .section-head span,
+html[data-theme] .muted-note,
+html[data-theme] .list-summary{color:#93a198}
+html[data-theme] .text-btn{
+  color:#e8c987;
+  min-height:40px;
+  display:inline-flex;align-items:center;gap:6px;
+}
+html[data-theme] .primary-btn{
+  background:linear-gradient(135deg,#e8c987 0%,#d4af6a 48%,#c2913f 100%);
+  color:#1a1408;
+  font-weight:700;
+  min-height:40px;
+  border-radius:12px;
+  box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.28);
+}
+html[data-theme] .primary-btn:active{filter:brightness(.94)}
+html[data-theme] .primary-btn:disabled{opacity:.55}
+html[data-theme] .primary-btn.danger-btn,
+html[data-theme] .category-dialog-delete{background:linear-gradient(135deg,#ee9c85,#c9664f);color:#1e0d09}
+html[data-theme] .category-dialog-confirm{background:linear-gradient(135deg,#e8c987,#c99b4e);color:#1a1408}
+html[data-theme] .category-dialog-cancel,
+html[data-theme] .payment-secondary-btn,
+html[data-theme] .due-alert-secondary{
+  background:rgba(212,175,106,.08);
+  border:1px solid rgba(212,175,106,.30);
+  color:#e8c987;
+}
+html[data-theme] .due-alert-primary{background:linear-gradient(135deg,#e8c987,#c99b4e);color:#1a1408}
+html[data-theme] .positive{color:#7fd9a8}
+html[data-theme] .negative{color:#ee9680}
+html[data-theme] .transferred{color:#9db4ea}
+html[data-theme] .danger-text{color:#f0a08a}
+html[data-theme] .muted{color:#93a198}
+
+/* ---------- Thẻ / khối nội dung chung ---------- */
+html[data-theme] .stat-card,
+html[data-theme] .quick-grid button,
+html[data-theme] .tx-list,
+html[data-theme] .empty,
+html[data-theme] .report-card,
+html[data-theme] .category-list,
+html[data-theme] .wallet-card,
+html[data-theme] .settings-card,
+html[data-theme] .info-card,
+html[data-theme] .category-editor,
+html[data-theme] .reminder-card,
+html[data-theme] .market-list,
+html[data-theme] .market-watch-card,
+html[data-theme] .import-rules,
+html[data-theme] .theme-setting,
+html[data-theme] .profile-card,
+html[data-theme] .payment-flow-card,
+html[data-theme] .payment-history-row,
+html[data-theme] .payment-empty,
+html[data-theme] .stock-chart-summary,
+html[data-theme] .stock-chart-panel,
+html[data-theme] .qr-wallet-add,
+html[data-theme] .qr-manager,
+html[data-theme] .qr-wallet-empty,
+html[data-theme] .qr-wallet-selected-actions,
+html[data-theme] .payment-safety-note,
+html[data-theme] .tx-date-filter,
+html[data-theme] .wallet-history-list,
+html[data-theme] .wallet-detail-stat,
+html[data-theme] .settings-page .info-card{
+  background:linear-gradient(150deg,#18231d 0%,#121a16 100%);
+  border:1px solid rgba(212,175,106,.16);
+  color:#e9e5d9;
+  border-radius:18px;
+  box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.04);
+}
+html[data-theme] .stat-card{box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.04)}
+html[data-theme] .stat-top,
+html[data-theme] .stat-card small,
+html[data-theme] .quick-grid b,
+html[data-theme] .setting-row small,
+html[data-theme] .danger-row small{color:#a3b0a8}
+html[data-theme] .stat-card strong{color:#f4f0e4}
+html[data-theme] .stat-icon.green{background:rgba(88,200,140,.14);color:#72d7a2;border:1px solid rgba(88,200,140,.22)}
+html[data-theme] .stat-icon.orange{background:rgba(230,120,95,.14);color:#ee947c;border:1px solid rgba(230,120,95,.22)}
+html[data-theme] .quick-grid button b{color:#e9e3d4}
+html[data-theme] .quick-icon.green{background:rgba(70,190,130,.14);color:#69d6a0}
+html[data-theme] .quick-icon.orange{background:rgba(230,150,90,.14);color:#f0b07c}
+html[data-theme] .quick-icon.blue{background:rgba(110,160,220,.14);color:#8fb8e8}
+html[data-theme] .quick-icon.purple{background:rgba(160,130,220,.14);color:#c1a3f0}
+html[data-theme] .quick-icon.qr-wallet-quick-icon{background:rgba(212,175,106,.16)!important;color:#e8c987!important;border:1px solid rgba(212,175,106,.3)}
+
+/* ---------- Trạng thái rỗng ---------- */
+html[data-theme] .empty{
+  border:1px dashed rgba(212,175,106,.28);
+  background:linear-gradient(150deg,rgba(24,35,29,.8),rgba(18,26,22,.8));
+  color:#e9e5d9;
+}
+html[data-theme] .empty-icon{
+  background:rgba(212,175,106,.12);color:#e8c987;
+  border:1px solid rgba(212,175,106,.25);
+  width:54px;height:54px;border-radius:17px;display:grid;place-items:center;margin-bottom:10px;
+}
+html[data-theme] .empty b{color:#f4f0e4}
+html[data-theme] .empty p{color:#93a198}
+
+/* ---------- Thông báo / đồng bộ ---------- */
+html[data-theme] .notice-card{
+  background:linear-gradient(145deg,#1b1810,#14130f);
+  border:1px solid rgba(212,175,106,.28);
+  color:#e8c987;
+  border-radius:16px;
+}
+html[data-theme] .notice-card b,
+html[data-theme] .notice-card>div b{color:#f3dfae}
+html[data-theme] .notice-card p{color:#c9b98f}
+html[data-theme] .sync-strip{
+  background:rgba(212,175,106,.08);
+  border:1px solid rgba(212,175,106,.22);
+  color:#e8c987;
+}
+
+/* ---------- Form, ô nhập, bộ chọn ---------- */
+html[data-theme] .modal-sheet label,
+html[data-theme] .category-editor label,
+html[data-theme] .auth-card label,
+html[data-theme] .payment-confirm-card label,
+html[data-theme] .profile-card label{color:#d6cdb8}
+html[data-theme] .modal-sheet input,
+html[data-theme] .modal-sheet select,
+html[data-theme] .category-editor input,
+html[data-theme] .category-editor select,
+html[data-theme] .profile-card input,
+html[data-theme] .payment-confirm-card input,
+html[data-theme] .payment-confirm-card select,
+html[data-theme] .stock-add-form input,
+html[data-theme] .tx-date-filter input,
+html[data-theme] .qr-name-label input,
+html[data-theme] .category-action-dialog input,
+html[data-theme] .auth-input,
+html[data-theme] .searchbar{
+  background:#101914;
+  border:1px solid rgba(212,175,106,.22);
+  color:#f1ede1;
+}
+html[data-theme] .modal-sheet input::placeholder,
+html[data-theme] .category-editor input::placeholder,
+html[data-theme] .profile-card input::placeholder,
+html[data-theme] .payment-confirm-card input::placeholder,
+html[data-theme] .stock-add-form input::placeholder,
+html[data-theme] .qr-name-label input::placeholder,
+html[data-theme] .category-action-dialog input::placeholder,
+html[data-theme] .auth-input input::placeholder,
+html[data-theme] .searchbar input::placeholder{color:#7d8b83}
+html[data-theme] .modal-sheet input:focus,
+html[data-theme] .modal-sheet select:focus,
+html[data-theme] .category-editor input:focus,
+html[data-theme] .profile-card input:focus,
+html[data-theme] .payment-confirm-card input:focus,
+html[data-theme] .payment-confirm-card select:focus,
+html[data-theme] .stock-add-form input:focus,
+html[data-theme] .qr-name-label input:focus,
+html[data-theme] .auth-input:focus-within,
+html[data-theme] .searchbar:focus-within{
+  border-color:rgba(232,201,135,.65);
+  outline:none;
+  box-shadow:0 0 0 3px rgba(212,175,106,.14);
+}
+html[data-theme] .searchbar input,
+html[data-theme] .auth-input input{color:#f1ede1;background:transparent}
+html[data-theme] .auth-input{color:#c9a86a}
+html[data-theme] .chips button{
+  background:rgba(20,29,24,.9);
+  border:1px solid rgba(212,175,106,.20);
+  color:#c9d2cc;
+  min-height:40px;
+}
+html[data-theme] .chips button.active{
+  background:rgba(212,175,106,.14);
+  border-color:rgba(212,175,106,.45);
+  color:#e8c987;
+}
+html[data-theme] .amount-suggestions{
+  background:#1b2620;
+  border:1px solid rgba(212,175,106,.32);
+  box-shadow:0 14px 34px rgba(0,0,0,.55);
+}
+html[data-theme] .amount-suggestions-label{color:#c9d2cc}
+html[data-theme] .amount-suggestions-list button{
+  background:#2a352e;border:1px solid rgba(212,175,106,.28);color:#f1ede1;
+}
+html[data-theme] .amount-suggestions-list button:active{background:#3a463e}
+
+/* Chọn loại Thu/Chi/Vay/Chuyển/Điều chỉnh */
+html[data-theme] .kind-switch,
+html[data-theme] .transaction-kind-switch{
+  background:#101914;
+  border:1px solid rgba(212,175,106,.18);
+}
+html[data-theme] .kind-switch button,
+html[data-theme] .transaction-kind-switch button{color:#b9c6be;background:transparent}
+html[data-theme] .kind-switch button.active.income,
+html[data-theme] .transaction-kind-switch button.active.income{
+  background:rgba(70,190,130,.16);color:#8fe0b4;border-color:rgba(70,190,130,.35);
+}
+html[data-theme] .kind-switch button.active.expense,
+html[data-theme] .transaction-kind-switch button.active.expense{
+  background:rgba(230,120,95,.16);color:#f0a58e;border-color:rgba(230,120,95,.38);
+}
+html[data-theme] .kind-switch button.active.loan,
+html[data-theme] .transaction-kind-switch button.active.loan{
+  background:rgba(120,150,220,.16);color:#a9c0f0;border-color:rgba(120,150,220,.35);
+}
+html[data-theme] .transaction-kind-switch button.active.transfer{
+  background:rgba(110,180,210,.15);color:#9bd9f2;border-color:rgba(110,180,210,.38);
+}
+html[data-theme] .transaction-kind-switch button.active.adjustment{
+  background:rgba(212,175,106,.16);color:#f0d9a3;border-color:rgba(212,175,106,.4);
+}
+
+/* Chọn danh mục dạng ô */
+html[data-theme] .choice-grid-label{color:#ecd9b0}
+html[data-theme] .choice-grid-item{
+  background:#141d18;border:1px solid rgba(212,175,106,.18);color:#dce6df;
+}
+html[data-theme] .choice-grid-topbar{background:rgba(212,175,106,.4)}
+html[data-theme] .choice-grid-item.selected{
+  background:#1d2b21;border-color:rgba(232,201,135,.6);color:#f0d9a3;
+  box-shadow:inset 0 0 0 1px rgba(232,201,135,.16);
+}
+html[data-theme] .choice-grid-item.selected .choice-grid-topbar{background:#e8c987}
+html[data-theme] .choice-grid-wrap.tone-blue .choice-grid-item.selected{background:#172535;border-color:rgba(120,170,220,.55);color:#a9d4f5}
+html[data-theme] .choice-grid-wrap.tone-blue .choice-grid-item.selected .choice-grid-topbar{background:#8fb8e8}
+html[data-theme] .choice-grid-wrap.tone-red .choice-grid-item.selected{background:#2e1c19;border-color:rgba(230,120,95,.55);color:#f0a58e}
+html[data-theme] .choice-grid-wrap.tone-red .choice-grid-item.selected .choice-grid-topbar{background:#e58f72}
+
+/* Picker ví / thanh toán / compact */
+html[data-theme] .compact-picker-trigger,
+html[data-theme] .payment-picker-trigger,
+html[data-theme] .wallet-picker-trigger{
+  background:#101914;
+  border:1px solid rgba(212,175,106,.22);
+  color:#f1ede1;
+  min-height:44px;
+}
+html[data-theme] .compact-picker-trigger svg,
+html[data-theme] .payment-picker-chevron,
+html[data-theme] .wallet-picker-trigger>svg{color:#c9a86a}
+html[data-theme] .compact-picker-panel,
+html[data-theme] .wallet-picker-panel{
+  background:linear-gradient(160deg,#1a241e,#121a16);
+  border:1px solid rgba(212,175,106,.32);
+  color:#f1ede1;
+  box-shadow:0 18px 50px rgba(0,0,0,.6);
+}
+html[data-theme] .compact-picker-heading{color:#c9a86a;border-bottom-color:rgba(212,175,106,.16)}
+html[data-theme] .compact-picker-option{
+  color:#e9e5d9;
+  border-bottom:1px solid rgba(212,175,106,.10);
+  min-height:44px;
+}
+html[data-theme] .compact-picker-option.selected{color:#e8c987;font-weight:700}
+html[data-theme] .compact-picker-option.selected.tone-red{color:#f0a08a}
+html[data-theme] .compact-picker-option.selected.tone-blue{color:#9db4ea}
+html[data-theme] .compact-picker-empty{color:#93a198}
+html[data-theme] .wallet-picker-head small{color:#c9a86a}
+html[data-theme] .wallet-picker-head h3{color:#f4f0e4}
+html[data-theme] .wallet-picker-head>button{background:rgba(212,175,106,.1);color:#e8c987}
+html[data-theme] .wallet-picker-option{
+  background:#141d18;border:1px solid rgba(212,175,106,.16);color:#e9e5d9;
+}
+html[data-theme] .wallet-picker-option.selected{
+  background:rgba(212,175,106,.12);border-color:rgba(232,201,135,.55);color:#f0d9a3;
+  box-shadow:inset 0 0 0 1px rgba(232,201,135,.2);
+}
+html[data-theme] .wallet-picker-icon,
+html[data-theme] .wallet-picker-option-icon{background:rgba(212,175,106,.12);color:#e8c987}
+
+/* ---------- Giao dịch ---------- */
+html[data-theme] .tx-row{border-color:rgba(212,175,106,.10);color:#e9e5d9}
+html[data-theme] .tx-row-button:active{background:rgba(212,175,106,.06)}
+html[data-theme] .tx-main b{color:#f4f0e4}
+html[data-theme] .tx-main small{color:#93a198}
+html[data-theme] .tx-main em{color:#7f8d85}
+html[data-theme] .tx-row>strong{color:#e8e0cc}
+html[data-theme] .tx-icon,
+html[data-theme] .mf-demo-tx-icon{border-radius:14px}
+html[data-theme] .tx-icon.in,
+html[data-theme] .mf-demo-tx-icon.in{background:rgba(70,190,130,.14);color:#6fd6a1}
+html[data-theme] .tx-icon.out,
+html[data-theme] .mf-demo-tx-icon.out{background:rgba(230,120,95,.14);color:#ee947c}
+html[data-theme] .tx-icon.move,
+html[data-theme] .mf-demo-tx-icon.move{background:rgba(120,150,220,.14);color:#9db4ea}
+html[data-theme] .tx-icon.adjusted,
+html[data-theme] .mf-demo-tx-icon.adjusted{background:rgba(212,175,106,.16);color:#e8c987}
+html[data-theme] .tx-row strong.positive,
+html[data-theme] .mf-demo-tx strong.positive{color:#7fd9a8}
+html[data-theme] .tx-row strong.negative,
+html[data-theme] .mf-demo-tx strong.negative{color:#ee9680}
+html[data-theme] .tx-row strong.transferred,
+html[data-theme] .tx-detail-amount.transferred{color:#9db4ea}
+html[data-theme] .tx-row strong.adjusted-text,
+html[data-theme] .tx-detail-amount.adjusted-text{color:#e8c987}
+html[data-theme] .tx-date-filter{background:linear-gradient(150deg,#18231d,#121a16);border-color:rgba(212,175,106,.18)}
+html[data-theme] .tx-date-filter label{color:#a3b0a8}
+html[data-theme] .tx-date-filter input{background:#101914;border-color:rgba(212,175,106,.22);color:#f1ede1}
+html[data-theme] .tx-date-filter>button{background:rgba(212,175,106,.12);border-color:rgba(212,175,106,.34);color:#e8c987}
+
+/* Modal chi tiết giao dịch */
+html[data-theme] .tx-detail-backdrop{background:rgba(3,8,6,.78);backdrop-filter:blur(5px)}
+html[data-theme] .tx-detail-modal{
+  background:linear-gradient(160deg,#1a241e,#121a16);
+  border:1px solid rgba(212,175,106,.3);
+  color:#e9e5d9;
+  box-shadow:0 24px 70px rgba(0,0,0,.6);
+}
+html[data-theme] .tx-detail-header span{color:#c9a86a}
+html[data-theme] .tx-detail-header h2{color:#f5f1e5}
+html[data-theme] .tx-detail-header>button{background:rgba(212,175,106,.1);color:#e8c987;width:40px;height:40px;flex-basis:40px}
+html[data-theme] .tx-detail-amount{background:rgba(212,175,106,.08);border:1px solid rgba(212,175,106,.2);color:#f0d9a3}
+html[data-theme] .tx-detail-item,
+html[data-theme] .tx-detail-raw{border-color:rgba(212,175,106,.14);background:rgba(11,18,16,.5)}
+html[data-theme] .tx-detail-item small,
+html[data-theme] .tx-detail-note small{color:#93a198}
+html[data-theme] .tx-detail-item b{color:#f1ede1}
+html[data-theme] .tx-detail-note{background:rgba(11,18,16,.5);border:1px solid rgba(212,175,106,.12)}
+html[data-theme] .tx-detail-note p{color:#d8e0da}
+html[data-theme] .tx-detail-raw summary{color:#e8c987}
+html[data-theme] .tx-detail-raw pre{color:#a9b6ae}
+
+/* ---------- Ví tiền ---------- */
+html[data-theme] .wallet-card{padding:12px}
+html[data-theme] .wallet-card-selected{background:linear-gradient(150deg,#243024,#18231d);border-color:rgba(232,201,135,.6);box-shadow:0 0 0 1px rgba(232,201,135,.18),0 10px 26px rgba(0,0,0,.35)}
+html[data-theme] .wallet-card[role="button"]:hover{background:#1d2b22;border-color:rgba(232,201,135,.45)}
+html[data-theme] .wallet-info b,
+html[data-theme] .wallet-card strong{color:#f4f0e4}
+html[data-theme] .wallet-info small{color:#93a198}
+html[data-theme] .wallet-logo{background:#1c2a23;color:#e8c987}
+html[data-theme] .wallet-kind-mark.stock{background:rgba(120,150,220,.16);color:#9db4ea}
+html[data-theme] .wallet-kind-mark.savings{background:rgba(212,175,106,.16);color:#e8c987}
+html[data-theme] .wallet-kind-mark.cash{background:rgba(70,190,130,.15);color:#6fd6a1}
+html[data-theme] .wallet-kind-mark.bank{background:rgba(110,170,200,.15);color:#8ec5dd}
+html[data-theme] .wallet-kind-mark.other{background:rgba(160,160,170,.14);color:#b8c0c8}
+html[data-theme] .wallet-brand-mark.wallet-brand-generic{background:linear-gradient(145deg,#1f2f27,#121b16);color:#e8c987;border-color:rgba(212,175,106,.3)}
+html[data-theme] .wallet-order-controls button{background:rgba(212,175,106,.1);border-color:rgba(212,175,106,.3);color:#e8c987}
+html[data-theme] .wallet-back-button{color:#e8c987;min-height:40px}
+html[data-theme] .wallet-form-bank-preview{background:#101914;border-color:rgba(212,175,106,.2)}
+html[data-theme] .wallet-form-bank-preview small{color:#93a198}
+
+/* Modal chi tiết ví */
+html[data-theme] .wallet-detail-backdrop{background:rgba(3,8,6,.78);backdrop-filter:blur(5px)}
+html[data-theme] .wallet-detail-modal{
+  background:linear-gradient(160deg,#15201a,#101813);
+  border:1px solid rgba(212,175,106,.3);
+  color:#e9e5d9;
+  box-shadow:0 24px 80px rgba(0,0,0,.65);
+}
+html[data-theme] .wallet-detail-modal-head{border-bottom-color:rgba(212,175,106,.16);background:#141e19}
+html[data-theme] .wallet-detail-modal-head h2{color:#f5f1e5}
+html[data-theme] .wallet-detail-close{background:rgba(212,175,106,.1);border-color:rgba(212,175,106,.28);color:#e8c987}
+html[data-theme] .wallet-detail-hero{
+  background:
+    radial-gradient(ellipse at 85% -10%,rgba(212,175,106,.16),transparent 55%),
+    linear-gradient(155deg,#0c1511 0%,#13241c 60%,#1a2b21 100%);
+  border:1px solid rgba(212,175,106,.3);
+  box-shadow:0 14px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(232,201,135,.14);
+}
+html[data-theme] .wallet-detail-brand{background:rgba(11,18,16,.6);border-color:rgba(212,175,106,.28);box-shadow:none}
+html[data-theme] .wallet-detail-name,
+html[data-theme] .wallet-detail-hero>strong{color:#f7f3e7}
+html[data-theme] .wallet-detail-hero>strong{color:#e8c987}
+html[data-theme] .wallet-detail-hero>small,
+html[data-theme] .wallet-detail-opening,
+html[data-theme] .wallet-history-heading>span{color:#93a198}
+html[data-theme] .wallet-detail-stat span{color:#a3b0a8}
+html[data-theme] .wallet-detail-stat.income span,
+html[data-theme] .wallet-detail-stat.income b{color:#8fe0b4}
+html[data-theme] .wallet-detail-stat.expense span,
+html[data-theme] .wallet-detail-stat.expense b{color:#f0a58e}
+html[data-theme] .wallet-history-heading h2{color:#f5f1e5}
+html[data-theme] .wallet-history-filters button{
+  background:#141d18;border:1px solid rgba(212,175,106,.18);color:#b9c6be;min-height:40px;
+}
+html[data-theme] .wallet-history-filters button.active{
+  background:rgba(212,175,106,.14);border-color:rgba(212,175,106,.45);color:#e8c987;
+}
+html[data-theme] .wallet-history-list{background:linear-gradient(150deg,#18231d,#121a16);border-color:rgba(212,175,106,.16)}
+html[data-theme] .wallet-history-row{border-bottom-color:rgba(212,175,106,.10)}
+html[data-theme] .wallet-history-main b{color:#f4f0e4}
+html[data-theme] .wallet-history-main small{color:#93a198}
+html[data-theme] .wallet-history-icon.income{background:rgba(70,190,130,.14);color:#6fd6a1}
+html[data-theme] .wallet-history-icon.expense{background:rgba(230,120,95,.14);color:#ee947c}
+html[data-theme] .wallet-history-icon.other{background:rgba(120,150,220,.14);color:#9db4ea}
+html[data-theme] .wallet-detail-stat{background:linear-gradient(150deg,#18231d,#121a16);border-color:rgba(212,175,106,.16)}
+
+/* ---------- Quản lý danh mục / ví trong Cài đặt ---------- */
+html[data-theme] .category-row,
+html[data-theme] .category-manage-row{border-color:rgba(212,175,106,.12);color:#e9e5d9}
+html[data-theme] .category-manage-list>div>b{color:#ecd9b0}
+html[data-theme] .category-manage-row small{color:#93a198}
+html[data-theme] .category-action-backdrop{background:rgba(3,8,6,.74);backdrop-filter:blur(4px)}
+html[data-theme] .category-action-dialog{
+  background:linear-gradient(160deg,#1a241e,#121a16);
+  border:1px solid rgba(212,175,106,.32);
+  color:#e9e5d9;
+  box-shadow:0 20px 56px rgba(0,0,0,.6);
+}
+html[data-theme] .category-action-dialog h3{color:#f5f1e5}
+html[data-theme] .category-action-dialog p{color:#a3b0a8}
+html[data-theme] .category-action-dialog input{background:#101914;border-color:rgba(212,175,106,.24);color:#f1ede1}
+html[data-theme] .category-action-buttons button{min-height:40px}
+html[data-theme] .category-dialog-cancel{background:rgba(212,175,106,.08);border:1px solid rgba(212,175,106,.28);color:#e8c987}
+html[data-theme] .category-actions{align-items:center}
+html[data-theme] .category-actions .text-btn{min-height:40px}
+html[data-theme] .qr-name-label{color:#a3b0a8}
+html[data-theme] .qr-name-label input{background:#101914;border-color:rgba(212,175,106,.24);color:#f1ede1}
+
+/* ---------- Lịch hẹn / nhắc lịch ---------- */
+html[data-theme] .reminder-card{background:linear-gradient(150deg,#18231d,#121a16);border-color:rgba(212,175,106,.16)}
+html[data-theme] .reminder-card.due{
+  background:linear-gradient(150deg,#1c1811 0%,#14130f 100%);
+  border-color:rgba(212,175,106,.34);
+  box-shadow:0 8px 22px rgba(0,0,0,.32);
+}
+html[data-theme] .reminder-card.completed{opacity:.68}
+html[data-theme] .reminder-main b{color:#f4f0e4}
+html[data-theme] .reminder-card.due .reminder-main b{color:#f4e8cb}
+html[data-theme] .reminder-main small{color:#93a198}
+html[data-theme] .reminder-card.due .reminder-main small{color:#b7ab90}
+html[data-theme] .reminder-main strong{color:#e8c987}
+html[data-theme] .reminder-main p{color:#a3b0a8}
+html[data-theme] .reminder-card .text-btn{color:#e8c987;min-height:40px}
+html[data-theme] .reminder-card .primary-btn{min-height:40px}
+html[data-theme] .due-alert-backdrop{background:rgba(3,8,6,.82);backdrop-filter:blur(5px)}
+html[data-theme] .due-alert-panel{
+  background:linear-gradient(160deg,#1a241e,#111914);
+  border:1px solid rgba(212,175,106,.34);
+  color:#f3efe4;
+  box-shadow:0 24px 70px rgba(0,0,0,.68);
+}
+html[data-theme] .due-alert-icon{background:rgba(212,175,106,.14);color:#e8c987;border:1px solid rgba(212,175,106,.3)}
+html[data-theme] .due-alert-kicker{color:#c9a86a}
+html[data-theme] .due-alert-panel h2{color:#f7f3e7}
+html[data-theme] .due-alert-intro{color:#b9c6be}
+html[data-theme] .due-alert-item{background:rgba(212,175,106,.06);border:1px solid rgba(212,175,106,.22);border-radius:13px}
+html[data-theme] .due-alert-item b{color:#f7f3e7}
+html[data-theme] .due-alert-item small{color:#b9c6be}
+html[data-theme] .due-alert-item p{color:#d3dcd6}
+html[data-theme] .due-alert-actions button{min-height:44px}
+
+/* ---------- Báo cáo ---------- */
+html[data-theme] .report-card{background:linear-gradient(150deg,#18231d,#121a16);border-color:rgba(212,175,106,.18)}
+html[data-theme] .report-card h3{color:#f5f1e5}
+html[data-theme] .report-total{
+  font-size:28px;font-weight:800;color:#e8c987;
+  font-variant-numeric:tabular-nums;
+}
+html[data-theme] .bar{background:rgba(212,175,106,.10)}
+html[data-theme] .bar i{background:linear-gradient(90deg,#2f9e6c,#7fe0ac)}
+html[data-theme] .bar.expense i{background:linear-gradient(90deg,#c9664f,#f0a58c)}
+html[data-theme] .bar-row{color:#a3b0a8}
+html[data-theme] .bar-row b{color:#f1ede1}
+html[data-theme] .count-pill,
+html[data-theme] .mini-tag{color:#e8c987;background:rgba(212,175,106,.14);border:1px solid rgba(212,175,106,.22)}
+html[data-theme] .report-exclusion-toggle{background:#101914;border-color:rgba(212,175,106,.22);color:#d6cdb8}
+html[data-theme] .report-exclusion-toggle input{accent-color:#d4af6a}
+
+/* ---------- Chứng khoán ---------- */
+html[data-theme] .market-list{background:linear-gradient(150deg,#18231d,#121a16);border-color:rgba(212,175,106,.16)}
+html[data-theme] .market-heading{background:rgba(212,175,106,.07);color:#c9a86a;border-color:rgba(212,175,106,.16)}
+html[data-theme] .market-row{border-color:rgba(212,175,106,.10)}
+html[data-theme] .market-symbol b{color:#f4f0e4}
+html[data-theme] .market-symbol small{color:#93a198}
+html[data-theme] .market-quote b{color:#f1ede1}
+html[data-theme] .market-up{color:#7fd9a8}
+html[data-theme] .market-down{color:#ee9680}
+html[data-theme] .market-footnote,
+html[data-theme] .market-data-note{color:#93a198}
+html[data-theme] .market-source-link{color:#e8c987;border:1px solid rgba(212,175,106,.32);min-height:40px;display:inline-flex;align-items:center}
+html[data-theme] .market-watch-card{
+  background:linear-gradient(110deg,#18231d,#121a16);
+  border:1px solid rgba(212,175,106,.16);
+  border-radius:16px;
+}
+html[data-theme] .market-watch-card.tone-up{border-color:rgba(70,190,130,.38)}
+html[data-theme] .market-watch-card.tone-down{border-color:rgba(230,120,95,.4)}
+html[data-theme] .market-watch-card.tone-flat{border-color:rgba(212,175,106,.36)}
+html[data-theme] .market-ticker{background:rgba(70,190,130,.15);color:#7fd9a8}
+html[data-theme] .market-ticker.tone-up{background:rgba(70,190,130,.15);color:#7fd9a8}
+html[data-theme] .market-ticker.tone-down{background:rgba(230,120,95,.16);color:#f0a08a}
+html[data-theme] .market-ticker.tone-flat{background:rgba(212,175,106,.16);color:#e8c987}
+html[data-theme] .market-ticker.vcb{background:rgba(212,175,106,.16);color:#e8c987}
+html[data-theme] .market-watch-name b{color:#f4f0e4}
+html[data-theme] .market-watch-name small,
+html[data-theme] .market-watch-name span{color:#a3b0a8}
+html[data-theme] .market-watch-name small{color:#84938b}
+html[data-theme] .market-watch-status{color:#93a198}
+html[data-theme] .market-watch-status strong{color:#e8c987}
+html[data-theme] .market-watch-card>a{background:rgba(212,175,106,.1);color:#e8c987}
+html[data-theme] .market-watch-quote strong{color:#f5f1e5}
+html[data-theme] .market-watch-quote .stock-up,
+html[data-theme] .tone-text-up{color:#7fd9a8!important}
+html[data-theme] .market-watch-quote .stock-down,
+html[data-theme] .tone-text-down{color:#f0a08a!important}
+html[data-theme] .market-watch-quote .stock-flat,
+html[data-theme] .tone-text-flat{color:#e8c987!important}
+html[data-theme] .market-watch-quote .stock-no-price{color:#93a198}
+html[data-theme] .stock-add-form input{background:#101914;border-color:rgba(212,175,106,.22);color:#f1ede1}
+html[data-theme] .stock-remove{background:rgba(230,120,95,.12);border-color:rgba(230,120,95,.32);color:#f0a08a;min-width:40px;min-height:40px}
+html[data-theme] .stock-empty{border:1px dashed rgba(212,175,106,.28);background:rgba(20,29,24,.7);color:#93a198}
+html[data-theme] .stock-chart-summary{background:linear-gradient(150deg,#18231d,#121a16);border-color:rgba(212,175,106,.18)}
+html[data-theme] .stock-chart-summary small{color:#93a198}
+html[data-theme] .stock-chart-summary strong{color:#e8c987}
+html[data-theme] .stock-chart-summary b{color:#e9e5d9}
+html[data-theme] .stock-range-switch button,
+html[data-theme] .stock-chart-mode button{
+  background:#141d18;border:1px solid rgba(212,175,106,.2);color:#b9c6be;min-height:40px;
+}
+html[data-theme] .stock-range-switch button.active,
+html[data-theme] .stock-chart-mode button.active{
+  background:rgba(212,175,106,.16);border-color:rgba(232,201,135,.55);color:#e8c987;
+}
+html[data-theme] .stock-chart-panel{
+  background:linear-gradient(150deg,#18231d,#121a16);
+  border-color:rgba(212,175,106,.16);
+}
+html[data-theme] .stock-chart-dates{color:#93a198}
+html[data-theme] .stock-chart-empty{color:#93a198}
+html[data-theme] .stock-chart-empty.error{color:#f0a08a}
+html[data-theme] .stock-back{color:#e8c987;min-height:40px;display:inline-flex;align-items:center}
+html[data-theme] .stock-page-actions .stock-refresh{width:40px;height:40px;background:rgba(212,175,106,.1);border:1px solid rgba(212,175,106,.3);color:#e8c987}
+
+/* ---------- Thanh toán / Ví QR ---------- */
+html[data-theme] .payment-scan-card{
+  background:
+    radial-gradient(ellipse at 50% 18%,rgba(212,175,106,.16) 0%,transparent 55%),
+    linear-gradient(160deg,#0c1511 0%,#12211a 55%,#0f1a15 100%);
+  border:1px solid rgba(212,175,106,.34);
+  border-radius:24px;
+  box-shadow:0 16px 38px rgba(0,0,0,.45),inset 0 1px 0 rgba(232,201,135,.16);
+}
+html[data-theme] .payment-scan-card:before{background:radial-gradient(circle,rgba(232,201,135,.16) 0%,rgba(232,201,135,.05) 48%,transparent 70%)}
+html[data-theme] .payment-scan-topline{color:#c9a86a}
+html[data-theme] .payment-scan-topline>span:last-child{background:rgba(212,175,106,.14);border:1px solid rgba(212,175,106,.34);color:#e8c987}
+html[data-theme] .payment-scan-live-dot{background:#e8c987;box-shadow:0 0 0 4px rgba(232,201,135,.16),0 0 12px rgba(232,201,135,.65)}
+html[data-theme] .payment-scan-icon{
+  background:linear-gradient(145deg,#1d2c23,#111a15);
+  border:1px solid rgba(232,201,135,.55);
+  color:#e8c987;
+  box-shadow:0 12px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(232,201,135,.2);
+}
+html[data-theme] .payment-scan-orbit{border-color:rgba(212,175,106,.28)}
+html[data-theme] .payment-scan-card h2{color:#f7f3e7}
+html[data-theme] .payment-scan-card>p{color:#a9b6ae}
+html[data-theme] .payment-scan-benefits{color:#b9c6be}
+html[data-theme] .payment-scan-benefits svg{color:#e8c987}
+html[data-theme] .payment-confirm-card{
+  background:linear-gradient(150deg,#18231d,#121a16);
+  border:1px solid rgba(212,175,106,.2);
+  border-radius:20px;
+  box-shadow:0 12px 30px rgba(0,0,0,.32);
+}
+html[data-theme] .payment-card-head b{color:#f5f1e5}
+html[data-theme] .payment-recipient{background:rgba(212,175,106,.08);border:1px solid rgba(212,175,106,.2);border-radius:13px}
+html[data-theme] .payment-recipient span,
+html[data-theme] .payment-detail-row span{color:#a3b0a8}
+html[data-theme] .payment-recipient strong{color:#e8c987}
+html[data-theme] .payment-detail-row{border-bottom-color:rgba(212,175,106,.14)}
+html[data-theme] .payment-detail-row b{color:#f1ede1}
+html[data-theme] .payment-detail-row button{background:rgba(212,175,106,.12);color:#e8c987;min-width:40px;min-height:40px}
+html[data-theme] .payment-confirm-card label{color:#d6cdb8}
+html[data-theme] .payment-amount-preview{color:#e8c987}
+html[data-theme] .payment-disclaimer{color:#93a198}
+html[data-theme] .payment-history-row{background:linear-gradient(150deg,#18231d,#121a16);border-color:rgba(212,175,106,.16)}
+html[data-theme] .payment-history-row b{color:#f4f0e4}
+html[data-theme] .payment-history-row small,
+html[data-theme] .payment-history-row em{color:#93a198}
+html[data-theme] .payment-history-row strong{color:#f0a08a}
+html[data-theme] .payment-empty{background:linear-gradient(150deg,#18231d,#121a16);border:1px dashed rgba(212,175,106,.28);color:#c9a86a}
+html[data-theme] .payment-empty b{color:#f4f0e4}
+html[data-theme] .payment-empty p{color:#93a198}
+html[data-theme] .payment-flow-card{background:linear-gradient(150deg,#18231d,#121a16);border-color:rgba(212,175,106,.16);color:#e9e5d9}
+html[data-theme] .payment-flow-step{border-top-color:rgba(212,175,106,.12)}
+html[data-theme] .payment-flow-step>span{background:rgba(212,175,106,.14);color:#e8c987}
+html[data-theme] .payment-flow-step strong{color:#f1ede1}
+html[data-theme] .payment-flow-step small{color:#93a198}
+html[data-theme] .payment-safety-note{background:rgba(212,175,106,.07);border-color:rgba(212,175,106,.25);color:#e8c987}
+html[data-theme] .payment-safety-note b{color:#f4f0e4}
+html[data-theme] .payment-safety-note p{color:#a3b0a8}
+html[data-theme] .payment-bank-return{background:rgba(212,175,106,.08);border:1px solid rgba(212,175,106,.28);color:#f1ede1}
+html[data-theme] .payment-bank-return b{color:#e8c987}
+html[data-theme] .payment-bank-return span{color:#c9d2cc}
+html[data-theme] .payment-open-bank{background:linear-gradient(135deg,#e8c987,#c99b4e);color:#1a1408}
+html[data-theme] .payment-camera{background:#050907;border-color:rgba(212,175,106,.28)}
+html[data-theme] .payment-camera-heading{color:#f4f0e4}
+html[data-theme] .payment-camera-heading small{color:#a3b0a8}
+html[data-theme] .payment-camera-toast{background:rgba(20,20,14,.97);border:1px solid #e8c987;color:#f6e8c8;box-shadow:0 12px 35px rgba(0,0,0,.6)}
+html[data-theme] .payment-camera-toast>svg{color:#e8c987}
+html[data-theme] .payment-camera-toast button{min-width:36px;min-height:36px}
+html[data-theme] .qr-wallet-page{padding-bottom:10px}
+html[data-theme] .qr-wallet-back{background:rgba(212,175,106,.08);border:1px solid rgba(212,175,106,.26);color:#e8c987;min-height:40px}
+html[data-theme] .qr-wallet-intro{
+  background:
+    radial-gradient(ellipse at 90% -20%,rgba(212,175,106,.15),transparent 55%),
+    linear-gradient(135deg,#15241c,#101813 72%);
+  border:1px solid rgba(212,175,106,.28);
+  border-radius:18px;
+  box-shadow:0 10px 26px rgba(0,0,0,.32);
+}
+html[data-theme] .qr-wallet-emblem{
+  background:linear-gradient(145deg,#243329,#131d17);
+  border:1px solid rgba(212,175,106,.45);
+  color:#e8c987;
+}
+html[data-theme] .qr-wallet-intro b{color:#f7f3e7}
+html[data-theme] .qr-wallet-intro p{color:#a9b6ae}
+html[data-theme] .qr-wallet-card.is-selected{box-shadow:0 16px 30px rgba(0,0,0,.7),0 0 0 2px rgba(232,201,135,.85)!important}
+html[data-theme] .qr-wallet-card:focus-visible{outline:2px solid #e8c987!important;outline-offset:2px}
+html[data-theme] .qr-wallet-card-actions button{
+  width:40px;height:40px;flex:0 0 40px;
+  background:rgba(7,16,12,.78);border:1px solid rgba(232,201,135,.4);color:#f6ead0;
+}
+html[data-theme] .qr-wallet-card-actions button:last-child{color:#ffd1d1;background:rgba(59,17,24,.85);border-color:rgba(240,160,160,.35)}
+html[data-theme] .qr-wallet-card-copy small{color:#f0e4c8}
+html[data-theme] .qr-wallet-selected-actions{background:linear-gradient(150deg,#18231d,#121a16);border-color:rgba(212,175,106,.22)}
+html[data-theme] .qr-wallet-selected-actions>div:first-child span{color:#c9a86a}
+html[data-theme] .qr-wallet-selected-actions>div:first-child b{color:#f4f0e4}
+html[data-theme] .qr-wallet-selected-actions>div:first-child>small{color:#a3b0a8}
+html[data-theme] .qr-wallet-empty{background:linear-gradient(150deg,#18231d,#121a16);border:1px dashed rgba(212,175,106,.3)}
+html[data-theme] .qr-wallet-empty-icon{background:rgba(212,175,106,.13);color:#e8c987;border:1px solid rgba(212,175,106,.25)}
+html[data-theme] .qr-wallet-empty b{color:#f4f0e4}
+html[data-theme] .qr-wallet-empty span{color:#a3b0a8}
+html[data-theme] .qr-wallet-add{background:linear-gradient(150deg,#18231d,#121a16);border-color:rgba(212,175,106,.18)}
+html[data-theme] .qr-wallet-add-icon{background:rgba(212,175,106,.13);color:#e8c987}
+html[data-theme] .qr-wallet-add-heading b{color:#f4f0e4}
+html[data-theme] .qr-wallet-add-heading small{color:#93a198}
+html[data-theme] .qr-wallet-storage-note{color:#84938b}
+html[data-theme] .qr-fullscreen{background:#050908}
+html[data-theme] .qr-fullscreen-head b{color:#f7f3e7}
+html[data-theme] .qr-fullscreen .icon-btn{background:rgba(212,175,106,.16);color:#e8c987;border-color:rgba(212,175,106,.32);border-radius:50%}
+html[data-theme] .qr-fullscreen>span{color:#b9c6be}
+html[data-theme] .qr-upload-btn{min-height:46px}
+
+/* ---------- Cài đặt / tài khoản & bảo mật ---------- */
+html[data-theme] .setting-row,
+html[data-theme] .danger-row{
+  color:#e9e5d9;
+  border-color:rgba(212,175,106,.12);
+  min-height:48px;
+}
+html[data-theme] .setting-row b,
+html[data-theme] .danger-row b,
+html[data-theme] .settings-card b,
+html[data-theme] .info-card b{color:#f4f0e4}
+html[data-theme] .setting-row svg{color:#c9a86a}
+html[data-theme] .setting-row .chevron{color:#84938b}
+html[data-theme] .setting-row small,
+html[data-theme] .danger-row small{color:#93a198}
+html[data-theme] .danger-row svg{color:#f0a08a}
+html[data-theme] .settings-icon{background:rgba(212,175,106,.12);color:#e8c987}
+html[data-theme] .theme-setting{background:linear-gradient(150deg,#18231d,#121a16);border-color:rgba(212,175,106,.18)}
+html[data-theme] .theme-setting-copy b{color:#f4f0e4}
+html[data-theme] .theme-setting-copy small{color:#93a198}
+html[data-theme] .theme-choice{background:#101914;border:1px solid rgba(212,175,106,.14)}
+html[data-theme] .theme-choice button{color:#a3b0a8;min-height:44px}
+html[data-theme] .theme-choice button.active{
+  background:rgba(212,175,106,.16);border-color:rgba(232,201,135,.5);color:#e8c987;
+  box-shadow:0 2px 8px rgba(0,0,0,.25);
+}
+html[data-theme] .about-contact-card{background:linear-gradient(150deg,#18231d,#121a16);border-color:rgba(212,175,106,.18)}
+html[data-theme] .about-contact-mark{background:linear-gradient(145deg,#0d3a2a,#071c15);border:1px solid rgba(212,175,106,.45);color:#e8c987}
+html[data-theme] .about-contact-brand b,
+html[data-theme] .about-contact-link{color:#f4f0e4}
+html[data-theme] .about-contact-brand small,
+html[data-theme] .about-contact-link small{color:#93a198}
+html[data-theme] .about-contact-link{border-top-color:rgba(212,175,106,.12)}
+html[data-theme] .about-contact-icon,
+html[data-theme] .about-contact-action{background:rgba(212,175,106,.12);color:#e8c987}
+
+/* Hồ sơ cá nhân & bảng tài khoản */
+html[data-theme] .account-panel-backdrop{background:rgba(3,8,6,.8);backdrop-filter:blur(5px)}
+html[data-theme] .account-panel{
+  background:linear-gradient(160deg,#15201a,#101813);
+  border:1px solid rgba(212,175,106,.3);
+  color:#e9e5d9;
+  box-shadow:0 24px 80px rgba(0,0,0,.65);
+}
+html[data-theme] .account-panel-title h2{color:#f0d9a3}
+html[data-theme] .account-panel-title .eyebrow{color:#c9a86a}
+html[data-theme] .account-security .account-panel-title .eyebrow{display:none}
+html[data-theme] .profile-card{background:linear-gradient(150deg,#18231d,#121a16);border-color:rgba(212,175,106,.18)}
+html[data-theme] .profile-card-heading b{color:#f4f0e4}
+html[data-theme] .profile-card-heading small,
+html[data-theme] .profile-avatar-row small{color:#93a198}
+html[data-theme] .profile-card input{background:#101914;border-color:rgba(212,175,106,.24);color:#f1ede1}
+html[data-theme] .profile-avatar-edit{background:linear-gradient(145deg,#243329,#131d17);border:1px solid rgba(212,175,106,.45);color:#e8c987}
+html[data-theme] .profile-avatar-edit i{background:#d4af6a;color:#1a1408;border-color:#141d18}
+html[data-theme] .profile-security-heading{color:#e8c987}
+html[data-theme] .account-security .profile-card{gap:12px}
+html[data-theme] .account-security .category-editor{margin-bottom:14px}
+
+/* ---------- Modal / popup / form / toast / hướng dẫn ---------- */
+html[data-theme] .modal-backdrop{background:rgba(3,8,6,.78);backdrop-filter:blur(5px)}
+html[data-theme] .modal-sheet{
+  background:linear-gradient(160deg,#1a241e,#111914);
+  border:1px solid rgba(212,175,106,.3);
+  color:#e9e5d9;
+  box-shadow:0 24px 70px rgba(0,0,0,.65);
+}
+html[data-theme] .modal-head h2{color:#f7f3e7}
+html[data-theme] .modal-sheet p{color:#b9c6be}
+html[data-theme] .modal-sheet p.muted{color:#93a198}
+html[data-theme] .import-drop{
+  background:rgba(212,175,106,.05);
+  border:1px dashed rgba(212,175,106,.34);
+  border-radius:16px;
+}
+html[data-theme] .import-drop b{color:#f4f0e4}
+html[data-theme] .import-drop p,
+html[data-theme] .import-rules p{color:#a3b0a8}
+html[data-theme] .import-icon{background:rgba(212,175,106,.14);color:#e8c987;border:1px solid rgba(212,175,106,.28)}
+html[data-theme] .import-rules{background:linear-gradient(150deg,#18231d,#121a16);border-color:rgba(212,175,106,.18)}
+html[data-theme] .import-rules b{color:#f4f0e4}
+html[data-theme] .import-rules p svg{color:#e8c987}
+html[data-theme] .first-login-guide .guide-intro{color:#b9c6be}
+html[data-theme] .guide-step{background:rgba(212,175,106,.05);border:1px solid rgba(212,175,106,.16);border-radius:13px;padding:12px 13px;margin-bottom:9px}
+html[data-theme] .guide-step b{color:#f0d9a3;display:block;font-size:13px;margin-bottom:4px}
+html[data-theme] .guide-step p{margin:0;color:#a3b0a8;font-size:12px;line-height:1.55}
+html[data-theme] .toast{
+  background:linear-gradient(135deg,#1d1910,#14130f)!important;
+  border:1px solid rgba(232,201,135,.48);
+  color:#f3dfae;
+  border-radius:14px;
+  box-shadow:0 12px 34px rgba(0,0,0,.55);
+}
+
+/* ---------- Đăng nhập / đăng ký / mã PIN ---------- */
+html[data-theme] .auth-shell{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(212,175,106,.10),transparent 45%),
+    radial-gradient(ellipse at 100% 80%,rgba(40,120,85,.08),transparent 45%),
+    linear-gradient(160deg,#0b1210,#0f1a15 60%,#0b1210);
+}
+html[data-theme] .auth-card{
+  background:linear-gradient(165deg,#17221c,#111914);
+  border:1px solid rgba(212,175,106,.3);
+  color:#e9e5d9;
+  border-radius:24px;
+  box-shadow:0 24px 64px rgba(0,0,0,.6),inset 0 1px 0 rgba(232,201,135,.12);
+}
+html[data-theme] .auth-card h1{color:#f7f3e7}
+html[data-theme] .auth-brand .brand-mark{background:linear-gradient(145deg,#0d3a2a,#071c15);border:1px solid rgba(212,175,106,.45);color:#e8c987;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+html[data-theme] .auth-symbol{
+  background:rgba(212,175,106,.12);
+  border:1px solid rgba(212,175,106,.28);
+  color:#e8c987;
+}
+html[data-theme] .auth-intro{color:#a9b6ae}
+html[data-theme] .auth-input{background:#101914;border-color:rgba(212,175,106,.24);color:#c9a86a;min-height:46px}
+html[data-theme] .auth-input input{color:#f1ede1}
+html[data-theme] .auth-message{
+  color:#e8d3a6;
+  background:rgba(212,175,106,.09);
+  border:1px solid rgba(212,175,106,.24);
+  border-radius:10px;
+}
+html[data-theme] .auth-switch{color:#e8c987;min-height:40px}
+html[data-theme] .auth-foot{color:#84938b}
+html[data-theme] .pin-unlock-shell{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(212,175,106,.10),transparent 45%),
+    linear-gradient(160deg,#0b1210,#0f1a15 60%,#0b1210);
+}
+html[data-theme] .pin-unlock-card{background:linear-gradient(165deg,#17221c,#111914);border:1px solid rgba(212,175,106,.3);box-shadow:0 24px 64px rgba(0,0,0,.6)}
+html[data-theme] .pin-unlock-card h1{color:#f7f3e7}
+html[data-theme] .pin-fingerprint-mark{
+  background:rgba(212,175,106,.12);
+  border:1px solid rgba(212,175,106,.3);
+  color:#e8c987;
+}
+html[data-theme] .pin-biometric-button{
+  background:rgba(212,175,106,.08);
+  border:1px solid rgba(212,175,106,.3);
+  color:#e8c987;
+  min-height:52px;
+}
+
+/* ---------- Trang Tổng quan (giữ nguyên bản dark luxury đã duyệt) ---------- */
+html[data-theme] .home-redesign>.mf-demo-content{color:#e9e5d9;background:transparent}
+html[data-theme] .mf-demo-heading h1{color:#f7f3e7}
+html[data-theme] .mf-demo-heading p{color:#98a69e}
+html[data-theme] .mf-demo-avatar{
+  background:linear-gradient(145deg,#1c2a23,#111a16);
+  border:1px solid rgba(212,175,106,.45);
+  color:#e8c987;
+  box-shadow:0 4px 14px rgba(0,0,0,.4);
+}
+html[data-theme] .mf-demo-balance{
+  background:
+    radial-gradient(ellipse at 85% -10%,rgba(212,175,106,.18),transparent 55%),
+    linear-gradient(135deg,#0a100d 0%,#12211a 55%,#1b2c22 100%);
+  border:1px solid rgba(212,175,106,.34);
+  border-radius:24px;
+  box-shadow:0 20px 42px rgba(0,0,0,.5),inset 0 1px 0 rgba(232,201,135,.18);
+  color:#f6f2e6;
+}
+html[data-theme] .mf-demo-balance:before{
+  content:"";position:absolute;left:18px;right:18px;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(232,201,135,.65),transparent);pointer-events:none;
+}
+html[data-theme] .mf-demo-balance-glow{
+  background:radial-gradient(circle,rgba(232,201,135,.14) 0%,rgba(232,201,135,.04) 45%,transparent 70%);
+  border:1px solid rgba(232,201,135,.14);
+  box-shadow:0 0 0 25px rgba(232,201,135,.04),0 0 0 55px rgba(232,201,135,.02);
+}
+html[data-theme] .mf-demo-balance-top{color:#c8b284}
+html[data-theme] .mf-demo-live-dot{background:#e8c987;box-shadow:0 0 0 4px rgba(232,201,135,.16),0 0 10px rgba(232,201,135,.6)}
+html[data-theme] .mf-demo-private{
+  color:#cfd8d1;padding:3px 8px;border-radius:999px;
+  background:rgba(212,175,106,.10);border:1px solid rgba(212,175,106,.22);
+}
+html[data-theme] .mf-demo-total strong{
+  font-size:clamp(30px,8vw,38px);
+  background:linear-gradient(135deg,#f6e4b6 0%,#e8c987 45%,#c99b4e 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  font-variant-numeric:tabular-nums;filter:drop-shadow(0 2px 10px rgba(212,175,106,.18));
+}
+html[data-theme] .mf-demo-total button{
+  height:40px;width:40px;border:1px solid rgba(212,175,106,.45);border-radius:12px;
+  background:rgba(212,175,106,.10);color:#e8c987;
+}
+html[data-theme] .mf-demo-balance-bottom{border-top:1px solid rgba(212,175,106,.20)}
+html[data-theme] .mf-demo-balance-bottom span{color:#9eaca4}
+html[data-theme] .mf-demo-balance-bottom>div:first-child b{color:#7fd9a8}
+html[data-theme] .mf-demo-balance-bottom>div:last-child b{color:#ee9c85}
+html[data-theme] .mf-demo-stat{background:linear-gradient(150deg,#18231d 0%,#121a16 100%);border:1px solid rgba(212,175,106,.16);border-radius:20px}
+html[data-theme] .mf-demo-stat-icon.income{background:rgba(88,200,140,.14);color:#72d7a2;border:1px solid rgba(88,200,140,.22)}
+html[data-theme] .mf-demo-stat-icon.expense{background:rgba(230,120,95,.14);color:#ee947c;border:1px solid rgba(230,120,95,.22)}
+html[data-theme] .mf-demo-stat>span{color:#a3b0a8}
+html[data-theme] .mf-demo-stat>b{color:#f4f0e4}
+html[data-theme] .mf-demo-stat:first-child>b{color:#8fe0b4}
+html[data-theme] .mf-demo-stat:last-child>b{color:#f0a58e}
+html[data-theme] .mf-demo-stat small{color:#84938b}
+html[data-theme] .mf-demo-section-title h2{color:#f5f1e5}
+html[data-theme] .mf-demo-section-title p{color:#93a198}
+html[data-theme] .mf-demo-section-title select{
+  min-height:40px;padding:0 12px;background:#141d18;border:1px solid rgba(212,175,106,.24);
+  border-radius:11px;color:#e8c987;font-size:11px;
+}
+html[data-theme] .mf-demo-link{color:#e8c987;min-height:40px;padding:0 4px;font-size:12px}
+html[data-theme] .mf-demo-chart{background:linear-gradient(150deg,#18231d 0%,#121a16 100%);border:1px solid rgba(212,175,106,.16);border-radius:20px;padding:16px 14px 12px}
+html[data-theme] .mf-demo-chart-legend{color:#a3b0a8}
+html[data-theme] .income-dot{background:#62d59a}
+html[data-theme] .expense-dot{background:#e58f72}
+html[data-theme] .mf-demo-chart-legend b{color:#e8c987}
+html[data-theme] .mf-demo-bar-pair{border-bottom-color:rgba(212,175,106,.16)}
+html[data-theme] .mf-demo-bar-pair i{background:linear-gradient(180deg,#7fe0ac,#2f9e6c);box-shadow:0 0 8px rgba(98,213,154,.18)}
+html[data-theme] .mf-demo-bar-pair i+i{background:linear-gradient(180deg,#f0a58c,#c9664f);box-shadow:0 0 8px rgba(229,143,114,.16)}
+html[data-theme] .mf-demo-bar-day small{color:#8b9a91}
+html[data-theme] .mf-demo-actions button{
+  background:linear-gradient(150deg,#18231d 0%,#121a16 100%);
+  border:1px solid rgba(212,175,106,.16);border-radius:18px;min-height:84px;
+  box-shadow:0 10px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.04);
+}
+html[data-theme] .mf-demo-actions button b{color:#e9e3d4;font-size:10px}
+html[data-theme] .mf-demo-actions button>span{height:40px;width:40px;border-radius:13px;border:1px solid rgba(255,255,255,.06)}
+html[data-theme] .action-green{background:rgba(70,190,130,.14);color:#69d6a0}
+html[data-theme] .action-violet{background:rgba(160,130,220,.14);color:#c1a3f0}
+html[data-theme] .action-amber{background:rgba(212,175,106,.16);color:#e8c987}
+html[data-theme] .action-blue{background:rgba(110,160,220,.14);color:#8fb8e8}
+html[data-theme] .mf-demo-tx{min-height:64px;border-bottom:1px solid rgba(212,175,106,.10)}
+html[data-theme] .mf-demo-tx:last-child{border-bottom:0}
+html[data-theme] .mf-demo-tx b{color:#f4f0e4;font-size:12px}
+html[data-theme] .mf-demo-tx small{color:#8f9c94;font-size:10px}
+html[data-theme] .mf-demo-tx>strong{color:#e8e0cc;font-size:12px}
+html[data-theme] .mf-demo-tx-empty{color:#93a198}
+
+/* ---------- Vùng chạm tối thiểu 40px trên mobile ---------- */
+@media(max-width:520px){
+  html[data-theme] .icon-btn{min-width:40px;min-height:40px}
+  html[data-theme] .text-btn,
+  html[data-theme] .auth-switch,
+  html[data-theme] .payment-history-toggle,
+  html[data-theme] .wallet-history-filters button,
+  html[data-theme] .stock-range-switch button,
+  html[data-theme] .stock-chart-mode button,
+  html[data-theme] .chips button,
+  html[data-theme] .compact-picker-option,
+  html[data-theme] .category-action-buttons button,
+  html[data-theme] .theme-choice button,
+  html[data-theme] .qr-wallet-action-buttons button{min-height:40px}
+  html[data-theme] .setting-row,
+  html[data-theme] .danger-row{min-height:48px}
+  html[data-theme] .modal-sheet input,
+  html[data-theme] .modal-sheet select,
+  html[data-theme] .category-editor input,
+  html[data-theme] .profile-card input,
+  html[data-theme] .payment-confirm-card input,
+  html[data-theme] .payment-confirm-card select,
+  html[data-theme] .tx-date-filter input,
+  html[data-theme] .qr-name-label input{min-height:44px}
+  html[data-theme] .account-panel,
+  html[data-theme] .wallet-detail-modal,
+  html[data-theme] .tx-detail-modal{padding-left:15px;padding-right:15px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html[data-theme] *{scroll-behavior:auto}
+}
+
+/* ============================================================
+   VÍ TIỀN — GIAO DIỆN HIỆN ĐẠI (DARK LUXURY)
+   Tổng quan số dư, thẻ ví có điểm nhấn theo ngân hàng/loại ví,
+   cửa sổ chi tiết ví và lịch sử giao dịch.
+   ============================================================ */
+
+/* ---------- Tiêu đề trang ---------- */
+html[data-theme] .wallet-page-title{align-items:flex-start;margin-bottom:15px}
+html[data-theme] .wallet-page-sub{margin:6px 0 0;color:var(--mf-text-secondary);font-size:12px;line-height:1.5}
+html[data-theme] .wallet-add-btn{flex:0 0 44px;width:44px;height:44px;border:1px solid rgba(255,255,255,.28);border-radius:14px;background:linear-gradient(145deg,#f0d79d,#d4af6a 52%,#b88a42);color:#1d170b;box-shadow:0 10px 24px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .16s ease,filter .16s ease}
+html[data-theme] .wallet-add-btn:hover{filter:brightness(1.06)}
+html[data-theme] .wallet-add-btn:active{transform:scale(.95)}
+
+/* ---------- Thẻ tổng quan số dư ---------- */
+html[data-theme] .wallet-overview{position:relative;isolation:isolate;overflow:hidden;padding:18px 18px 16px;border:1px solid rgba(232,201,135,.3);border-radius:24px;background:radial-gradient(ellipse at 90% -18%,rgba(232,201,135,.32),transparent 52%),linear-gradient(145deg,#0e2019 0%,#133526 48%,#1b4a35 100%);box-shadow:0 18px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12);color:#f7f3e7}
+html[data-theme] .wallet-overview::before{content:"";position:absolute;z-index:-1;right:-74px;top:-108px;width:226px;height:226px;border:1px solid rgba(255,255,255,.09);border-radius:50%;box-shadow:0 0 0 24px rgba(255,255,255,.035),0 0 0 52px rgba(255,255,255,.02);pointer-events:none}
+html[data-theme] .wallet-overview::after{content:"";position:absolute;z-index:-1;left:-46px;bottom:-98px;width:176px;height:176px;border-radius:50%;background:radial-gradient(circle,rgba(88,201,142,.24),transparent 68%);pointer-events:none}
+html[data-theme] .wallet-overview-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+html[data-theme] .wallet-overview-kicker{display:inline-flex;align-items:center;gap:8px;color:#dcebe2;font-size:10px;font-weight:800;letter-spacing:1.1px}
+html[data-theme] .wallet-overview-icon{display:grid;place-items:center;width:27px;height:27px;border:1px solid rgba(255,255,255,.16);border-radius:9px;background:rgba(255,255,255,.1);color:#f1d99f}
+html[data-theme] .wallet-overview-pill{flex:0 0 auto;padding:5px 10px;border:1px solid rgba(255,255,255,.15);border-radius:999px;background:rgba(9,17,14,.34);color:#ecf4ee;font-size:10px;font-weight:700;backdrop-filter:blur(6px)}
+html[data-theme] .wallet-overview-total{display:block;margin:14px 0 17px;color:#fcf8ec;font-size:clamp(27px,7.4vw,36px);font-weight:800;line-height:1.12;letter-spacing:-1.2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-shadow:0 2px 12px rgba(0,0,0,.2)}
+html[data-theme] .wallet-overview-total.is-negative{color:#ffb3a4}
+html[data-theme] .wallet-overview-foot{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:13px;border-top:1px solid rgba(255,255,255,.14)}
+html[data-theme] .wallet-overview-foot>div{min-width:0}
+html[data-theme] .wallet-overview-foot small{display:block;margin-bottom:4px;color:#b9d2c3;font-size:10px;font-weight:600;letter-spacing:.2px}
+html[data-theme] .wallet-overview-foot b{display:block;color:#f2f8f4;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+/* ---------- Tiêu đề danh sách ---------- */
+html[data-theme] .wallet-list-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:22px 2px 10px}
+html[data-theme] .wallet-list-head h2{margin:4px 0 0;color:#f5f1e5;font-size:17px;letter-spacing:-.3px}
+html[data-theme] .wallet-list-hint{flex:0 0 auto;padding:5px 9px;border:1px solid rgba(212,175,106,.16);border-radius:999px;background:rgba(212,175,106,.07);color:#9ba9a0;font-size:10px;font-weight:600}
+html[data-theme] .wallet-list{display:grid;gap:10px}
+
+/* ---------- Thẻ ví ---------- */
+html[data-theme] .wallets-page .wallet-card{position:relative;isolation:isolate;display:block;overflow:hidden;margin:0;padding:14px;border:1px solid rgba(212,175,106,.16);border-radius:20px;background:linear-gradient(155deg,#18241e 0%,#111915 62%);color:#f4f0e4;box-shadow:0 10px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.04);touch-action:pan-y;outline:none;-webkit-tap-highlight-color:transparent;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease}
+html[data-theme] .wallets-page .wallet-card::before{content:"";position:absolute;z-index:-1;left:-58px;top:-70px;width:176px;height:176px;border-radius:50%;background:radial-gradient(circle,var(--wallet-accent,#d4af6a) 0%,transparent 68%);opacity:.16;pointer-events:none}
+html[data-theme] .wallets-page .wallet-card::after{content:"";position:absolute;z-index:-1;left:0;top:18px;bottom:18px;width:3px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,var(--wallet-accent,#d4af6a),rgba(212,175,106,0));opacity:.85;pointer-events:none}
+html[data-theme] .wallets-page .wallet-card[role="button"]:hover,
+html[data-theme] .wallets-page .wallet-card[role="button"]:focus-visible{border-color:rgba(232,201,135,.42);background:linear-gradient(155deg,#1c2a22 0%,#131d17 62%);box-shadow:0 14px 32px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.06)}
+html[data-theme] .wallets-page .wallet-card[role="button"]:active{transform:scale(.992)}
+html[data-theme] .wallets-page .wallet-card-selected{border-color:rgba(232,201,135,.62);background:linear-gradient(155deg,#223327 0%,#16221b 62%);padding:14px;box-shadow:0 0 0 1px rgba(232,201,135,.14),0 14px 32px rgba(0,0,0,.36)}
+html[data-theme] .wallet-card-main{display:flex;align-items:center;gap:12px;min-width:0}
+html[data-theme] .wallets-page .wallet-logo{flex:0 0 48px;width:48px;height:48px;padding:6px;overflow:hidden;border:1px solid rgba(212,175,106,.22);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025));color:#e8c987;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 14px rgba(0,0,0,.22)}
+html[data-theme] .wallets-page .wallet-brand-mark,
+html[data-theme] .wallets-page .wallet-kind-mark{overflow:hidden;border-radius:10px}
+html[data-theme] .wallets-page .wallet-kind-mark svg{width:24px;height:24px}
+html[data-theme] .wallets-page .wallet-info{flex:1;min-width:0}
+html[data-theme] .wallets-page .wallet-info b{display:block;overflow:hidden;color:#f5f1e5;font-size:14px;font-weight:700;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme] .wallet-kind-chip{display:inline-flex;align-items:center;max-width:100%;margin-top:5px;padding:3px 8px;overflow:hidden;border:1px solid rgba(212,175,106,.2);border-radius:999px;background:rgba(212,175,106,.1);color:#dcc594;font-size:9px;font-weight:700;line-height:1.35;letter-spacing:.2px;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme] .wallet-kind-chip.tone-cash{border-color:rgba(88,200,140,.24);background:rgba(88,200,140,.12);color:#8fe0b4}
+html[data-theme] .wallet-kind-chip.tone-stock{border-color:rgba(120,150,220,.24);background:rgba(120,150,220,.14);color:#b7c8f5}
+html[data-theme] .wallet-kind-chip.tone-savings{border-color:rgba(232,201,135,.26);background:rgba(232,201,135,.13);color:#efd79e}
+html[data-theme] .wallet-kind-chip.tone-bank{border-color:rgba(127,182,207,.24);background:rgba(127,182,207,.12);color:#a9d0e2}
+html[data-theme] .wallet-kind-chip.tone-other{border-color:rgba(201,168,106,.22);background:rgba(201,168,106,.1);color:#d8c18f}
+html[data-theme] .wallets-page .wallet-info small{display:block;margin-top:6px;overflow:hidden;color:#98a79e;font-size:10px;line-height:1.45;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme] .wallet-balance{display:grid;flex:0 0 auto;justify-items:end;gap:4px;max-width:42%;min-width:0;text-align:right}
+html[data-theme] .wallet-balance small{color:#98a79e;font-size:9px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
+html[data-theme] .wallets-page .wallet-balance strong{display:block;color:#f7f2e5;font-size:14px;font-weight:800;line-height:1.25;letter-spacing:-.2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+html[data-theme] .wallets-page .wallet-balance strong.negative{color:#f0a58e}
+html[data-theme] .wallet-card-chevron{display:grid;place-items:center;flex:0 0 auto;width:22px;height:22px;color:rgba(232,201,135,.52);transition:transform .16s ease,color .16s ease}
+html[data-theme] .wallets-page .wallet-card:hover .wallet-card-chevron{transform:translateX(2px);color:#e8c987}
+
+/* Sắp xếp ví sau khi giữ thẻ */
+html[data-theme] .wallets-page .wallet-order-controls{display:flex;align-items:center;gap:6px;margin:12px 0 0;padding-top:11px;border-top:1px dashed rgba(212,175,106,.18)}
+html[data-theme] .wallet-order-note{margin-right:auto;color:#98a79e;font-size:10px;font-weight:600}
+html[data-theme] .wallets-page .wallet-order-controls button{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(212,175,106,.3);border-radius:11px;background:rgba(212,175,106,.1);color:#e8c987;font-size:17px;font-weight:700;line-height:1;transition:background .15s ease,transform .15s ease}
+html[data-theme] .wallets-page .wallet-order-controls button:hover{background:rgba(212,175,106,.18)}
+html[data-theme] .wallets-page .wallet-order-controls button:active{transform:scale(.94)}
+html[data-theme] .wallets-page .wallet-order-controls button:disabled{opacity:.32}
+html[data-theme] .wallets-page .wallet-order-controls button:last-child{border-color:rgba(212,175,106,.16);background:rgba(255,255,255,.035);color:#b9c6be;font-size:16px}
+
+/* ---------- Cửa sổ chi tiết ví ---------- */
+html[data-theme] .wallet-detail-backdrop{z-index:2500}
+html[data-theme] .wallet-detail-modal{border-radius:26px;background:linear-gradient(160deg,#15211b 0%,#101813 62%,#0d1511 100%);border-color:rgba(212,175,106,.28)}
+html[data-theme] .wallet-detail-modal-head{padding-top:16px;padding-bottom:13px}
+html[data-theme] .wallet-detail-close{border-radius:14px;transition:background .15s ease,transform .15s ease}
+html[data-theme] .wallet-detail-close:hover{background:rgba(212,175,106,.18)}
+html[data-theme] .wallet-detail-close:active{transform:scale(.94)}
+html[data-theme] .wallet-detail-hero{position:relative;isolation:isolate;overflow:hidden;margin:8px 0 12px;padding:24px 16px 20px;border:1px solid rgba(232,201,135,.28);border-radius:22px;background:radial-gradient(ellipse at 86% -14%,rgba(232,201,135,.24),transparent 55%),linear-gradient(155deg,#0b1511 0%,#12241b 58%,#1b2f24 100%);box-shadow:0 16px 36px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.1)}
+html[data-theme] .wallet-detail-hero::before{content:"";position:absolute;z-index:-1;right:-62px;top:-92px;width:184px;height:184px;border:1px solid rgba(255,255,255,.08);border-radius:50%;box-shadow:0 0 0 20px rgba(255,255,255,.03),0 0 0 44px rgba(255,255,255,.018);pointer-events:none}
+html[data-theme] .wallet-detail-hero::after{content:"";position:absolute;z-index:-1;left:-50px;bottom:-88px;width:156px;height:156px;border-radius:50%;background:radial-gradient(circle,var(--wallet-accent,#d4af6a),transparent 68%);opacity:.14;pointer-events:none}
+html[data-theme] .wallet-detail-brand{width:64px;height:64px;padding:8px;border:1px solid rgba(212,175,106,.26);border-radius:20px;background:rgba(9,16,13,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 20px rgba(0,0,0,.28)}
+html[data-theme] .wallet-detail-brand .wallet-brand-mark,
+html[data-theme] .wallet-detail-brand .wallet-kind-mark{width:48px;height:48px;border-radius:13px;overflow:hidden}
+html[data-theme] .wallet-detail-name{color:#f8f4e8;font-size:18px;font-weight:700;letter-spacing:-.2px}
+html[data-theme] .wallet-detail-hero .wallet-kind-chip{margin-top:8px;padding:4px 10px;font-size:10px}
+html[data-theme] .wallet-detail-hero>small{margin-top:15px;color:#9ba9a0;font-size:11px;font-weight:600}
+html[data-theme] .wallet-detail-hero>strong{margin-top:5px;color:#f1d99f;font-size:clamp(29px,7.6vw,38px);font-weight:800;line-height:1.15;letter-spacing:-1.1px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+html[data-theme] .wallet-detail-hero>strong.negative{color:#ffb3a4}
+html[data-theme] .wallet-detail-opening{margin-top:11px;padding:6px 11px;border:1px solid rgba(212,175,106,.14);border-radius:999px;background:rgba(9,16,13,.4);color:#a8b6ad;font-size:10px;font-weight:600}
+html[data-theme] .wallet-detail-stats{gap:10px;margin:12px 0 22px}
+html[data-theme] .wallet-detail-stat{padding:14px;border:1px solid rgba(212,175,106,.16);border-radius:17px;background:linear-gradient(150deg,#18231d 0%,#111915 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+html[data-theme] .wallet-detail-stat span{color:#a3b0a8;font-size:11px;font-weight:600}
+html[data-theme] .wallet-detail-stat b{margin-top:9px;font-size:clamp(15px,4vw,19px);font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+html[data-theme] .wallet-detail-stat.income span,
+html[data-theme] .wallet-detail-stat.income b{color:#8fe0b4}
+html[data-theme] .wallet-detail-stat.expense span,
+html[data-theme] .wallet-detail-stat.expense b{color:#f0a58e}
+html[data-theme] .wallet-history-heading{margin-bottom:11px}
+html[data-theme] .wallet-history-heading h2{color:#f5f1e5;font-size:17px;letter-spacing:-.3px}
+html[data-theme] .wallet-history-heading>span{padding:4px 9px;border:1px solid rgba(212,175,106,.14);border-radius:999px;background:rgba(212,175,106,.06);color:#9ba9a0;font-size:10px;font-weight:600}
+html[data-theme] .wallet-history-filters{gap:7px;padding:1px 0 13px}
+html[data-theme] .wallet-history-filters button{padding:8px 15px;border:1px solid rgba(212,175,106,.18);border-radius:999px;background:#141d18;color:#b9c6be;font-size:11px;font-weight:700;transition:background .15s ease,border-color .15s ease,color .15s ease}
+html[data-theme] .wallet-history-filters button:hover{border-color:rgba(212,175,106,.34);color:#e8c987}
+html[data-theme] .wallet-history-filters button.active{border-color:rgba(232,201,135,.5);background:rgba(212,175,106,.15);color:#f1d99f}
+html[data-theme] .wallet-history-list{border:1px solid rgba(212,175,106,.16);border-radius:18px;background:linear-gradient(155deg,#18231d 0%,#111915 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+html[data-theme] .wallet-history-row{gap:11px;padding:13px 12px;border-bottom-color:rgba(212,175,106,.1)}
+html[data-theme] .wallet-history-icon{width:38px;height:38px;flex-basis:38px;border-radius:13px}
+html[data-theme] .wallet-history-main b{color:#f4f0e4;font-size:13px;font-weight:600}
+html[data-theme] .wallet-history-main small{margin-top:3px;color:#98a79e;font-size:10px}
+html[data-theme] .wallet-history-main small+small{color:#84938b}
+html[data-theme] .wallet-history-row>strong{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+html[data-theme] .wallet-history-row>strong.positive{color:#8fe0b4}
+html[data-theme] .wallet-history-row>strong.negative{color:#f0a58e}
+html[data-theme] .wallet-history-row>strong.transferred{color:#9db4ea}
+
+@media(max-width:380px){
+  html[data-theme] .wallet-overview{padding:16px 15px 14px;border-radius:21px}
+  html[data-theme] .wallet-list-head{flex-wrap:wrap;margin-top:19px}
+  html[data-theme] .wallets-page .wallet-card{padding:12px}
+  html[data-theme] .wallets-page .wallet-card-main{gap:10px}
+  html[data-theme] .wallets-page .wallet-logo{flex-basis:44px;width:44px;height:44px;padding:5px;border-radius:14px}
+  html[data-theme] .wallet-card-chevron{display:none}
+  html[data-theme] .wallets-page .wallet-balance strong{font-size:13px}
+  html[data-theme] .wallets-page .wallet-info b{font-size:13px}
+  html[data-theme] .wallet-detail-hero{padding:21px 13px 18px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html[data-theme] .wallets-page .wallet-card,
+  html[data-theme] .wallet-add-btn,
+  html[data-theme] .wallet-card-chevron,
+  html[data-theme] .wallets-page .wallet-order-controls button{transition:none}
+}
