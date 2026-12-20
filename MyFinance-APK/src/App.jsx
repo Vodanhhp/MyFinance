@@ -600,6 +600,11 @@ const checkPin = async (pin, record) => {
 function AuthScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    const handle = Browser.addListener("browserFinished", () => setBusy(false));
+    return () => { handle.then(h => h.remove()).catch(() => {}); };
+  }, []);
   const signInWithGoogle = async () => {
     if (busy) return;
     setBusy(true); setError("");
@@ -608,7 +613,7 @@ function AuthScreen() {
       const redirectTo = native ? MYFINANCE_AUTH_REDIRECT : window.location.origin + window.location.pathname;
       const { data, error: authError } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo, skipBrowserRedirect: native, queryParams: { prompt: "select_account" } }
+        options: { redirectTo, skipBrowserRedirect: native }
       });
       if (authError) throw authError;
       if (native) {

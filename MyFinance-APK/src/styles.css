@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 :root{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#18352a;background:#f4f8f5;font-synthesis:none;text-rendering:optimizeLegibility;font-optical-sizing:auto;font-weight:400;--green:#087f4e;--green-dark:#075b3b;--green-soft:#e7f5ed;--muted:#71847a;--line:#e6eee8;--surface:#fff;--orange:#e58b37}
 /* Keep Chrome/PWA and Android WebView text metrics consistent.
    Prevent Android WebView from automatically enlarging text in narrow layouts. */
