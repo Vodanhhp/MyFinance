@@ -1,5 +1,11 @@
 node_modules
 dist
+
+# Sao tạm từ thư mục gốc khi build APK (không lưu bản chép trong repo).
+/src
+/public
+/index.html
+/vite.config.js
 .env
 .env.*
 !.env.example
