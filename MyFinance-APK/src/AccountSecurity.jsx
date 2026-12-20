@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
-import { Mail, LockKeyhole, ShieldCheck, LogOut, LoaderCircle, KeyRound, RefreshCw, UserRound, Camera, Phone, Pencil, Trash2, AlertTriangle } from "lucide-react";
+import { Mail, LockKeyhole, ShieldCheck, LogOut, LoaderCircle, KeyRound, RefreshCw, UserRound, Camera, Phone, Pencil, Trash2, AlertTriangle, X } from "lucide-react";
 import { supabase } from "./lib/supabase";
 
 const MYFINANCE_AUTH_REDIRECT = "com.vieclamhp247.myfinance://auth/callback";
@@ -148,7 +148,7 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onA
   };
 
   return <div className="account-security">
-    <div className="account-panel-title"><div><span className="eyebrow">HỒ SƠ CÁ NHÂN</span><h2><UserRound size={19}/> Tài khoản và bảo mật</h2></div>{onClose&&<button type="button" className="icon-btn" onClick={onClose} aria-label="Đóng"><span>×</span></button>}</div>
+    <div className="account-panel-title"><div><span className="eyebrow">HỒ SƠ CÁ NHÂN</span><h2><UserRound size={19}/> Tài khoản và bảo mật</h2></div>{onClose&&<button type="button" className="icon-btn" onClick={onClose} aria-label="Đóng"><X/></button>}</div>
     <form className="profile-card" onSubmit={saveProfile}>
       <div className="profile-card-heading"><b>Hồ sơ cá nhân</b></div>
       <div className="profile-avatar-row">
