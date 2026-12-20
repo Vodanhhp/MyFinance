@@ -923,6 +923,8 @@ function MainApp() {
   const autoSyncRunning=useRef(false);
   const lastSuccessfulSyncAt=useRef(0);
   const pendingSync=useRef({requested:false,manual:false,forceFull:false});
+  const activeUserIdRef=useRef(null);
+  activeUserIdRef.current=session?.user?.id||null;
   const syncAllData=async(manual=false,forceFull=false)=>{
     const userId=session?.user?.id;
     if(!userId||!supabase)return;
@@ -946,6 +948,8 @@ function MainApp() {
         supabase.from("mf_reminders").select("*").eq("user_id",userId).order("due_at")
       ]);
       if(a.error||c.error||r.error)throw a.error||c.error||r.error;
+      // Tài khoản đã đổi trong lúc chờ mạng: bỏ kết quả cũ để không trộn dữ liệu hai tài khoản.
+      if(activeUserIdRef.current!==userId)return;
       const accounts=a.data||[];
       const accountNames=accounts.map(x=>x.name);
       const cachedNames=(data.accounts||[]).slice().sort().join("|");
@@ -953,7 +957,7 @@ function MainApp() {
       const cursorKey="myfinance247.sync-cursor.v1."+userId;
       const savedCursor=localStorage.getItem(cursorKey);
       const lastFullSync=Number(localStorage.getItem("myfinance247.full-sync-at.v1."+userId)||0);
-      const fullSync=forceFull||manual||!savedCursor||!cloudReady||cachedNames!==nextNames||Date.now()-lastFullSync>24*60*60*1000;
+      const fullSync=forceFull||!savedCursor||!cloudReady||cachedNames!==nextNames||Date.now()-lastFullSync>24*60*60*1000;
       const transactionRows=[];
       const pageSize=1000;
       for(let offset=0;;offset+=pageSize){
@@ -986,6 +990,7 @@ function MainApp() {
         if(gopHoError)throw gopHoError;
         loadedCategories.push(gopHoCategory);
       }
+      if(activeUserIdRef.current!==userId)return;
       setCategoryRows(loadedCategories);
       setReminders(r.data||[]);
       setAccountOpeningBalances(Object.fromEntries(accounts.map(x=>[x.name,Number(x.opening_balance)||0])));
@@ -1256,11 +1261,12 @@ function MainApp() {
     const userId=session.user.id;
     const names=[...new Set(rows.map(t=>t.wallet||"Chưa xác định"))];
     const accountRows=names.map(name=>({user_id:userId,name,account_type:/chứng khoán/i.test(name)?"investment":/tiết kiệm/i.test(name)?"savings":/bank|acb|vietin/i.test(name)?"bank":"cash",bank_code:findBankBrand(name,bankBrands)?.id||null}));
-    const {data:accounts,error:accountError}=await supabase.from("mf_accounts").upsert(accountRows,{onConflict:"user_id,name"}).select("id,name");
+    const accountRequest=supabase.from("mf_accounts").upsert(accountRows,{onConflict:"user_id,name"}).select("id,name");
+    const categoryRequest=supabase.from("mf_categories").select("id,original_name,canonical_name,group_name,flow_type").or("user_id.is.null,user_id.eq."+userId);
+    const [{data:accounts,error:accountError},{data:cats,error:catError}]=await Promise.all([accountRequest,categoryRequest]);
     if(accountError)throw accountError;
-    const accountByName=new Map((accounts||[]).map(a=>[a.name,a.id]));
-    const {data:cats,error:catError}=await supabase.from("mf_categories").select("id,original_name,canonical_name,group_name,flow_type").or("user_id.is.null,user_id.eq."+userId);
     if(catError)throw catError;
+    const accountByName=new Map((accounts||[]).map(a=>[a.name,a.id]));
     const catByOriginal=new Map((cats||[]).filter(c=>c.original_name).map(c=>[c.original_name,c]));
     const catByCanonical=new Map((cats||[]).filter(c=>c.canonical_name).map(c=>[c.canonical_name,c]));
     const payload=rows.map(t=>{

@@ -1828,3 +1828,7 @@ body.barcode-scanner-active .barcode-scanner-modal .payment-camera-stage{
   .compact-picker-backdrop,.compact-picker-panel,.compact-picker-heading,.compact-picker-option,.compact-picker-option.selected{animation:none;transition:none}
   .compact-picker-trigger,.payment-picker-trigger{transition:none}
 }
+/* Nút + nổi cố định trên màn hình Giao dịch và Lịch hẹn */
+.fab-btn{position:fixed;z-index:7;right:max(18px,calc(50% - 310px + 18px));bottom:calc(86px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;box-shadow:0 10px 24px rgba(0,0,0,.28);transition:transform .16s ease}
+.fab-btn:active{transform:scale(.95)}
+html.myfinance-android .fab-btn{bottom:calc(82px + env(safe-area-inset-bottom))}
