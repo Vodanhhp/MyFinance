@@ -118,6 +118,18 @@ function CompactPicker({label,value,options,onChange,tone="green"}) {
 const readCache = userId => { try { return JSON.parse(localStorage.getItem(cacheKey(userId))) || { transactions: [], accounts: [] }; } catch { return { transactions: [], accounts: [] }; } };
 // Cache chỉ để mở app nhanh khi chưa có mạng. Dữ liệu lớn có thể vượt hạn mức
 // localStorage (khoảng 5 MB), nên khi lỗi thì cắt bớt rồi mới bỏ hẳn.
+// Giữ phím Tab bên trong hộp thoại đang mở để người dùng bàn phím không lọt ra nền.
+const keepFocusInDialog = event => {
+  if (event.key !== "Tab") return;
+  const dialog = event.target instanceof Element ? event.target.closest('[role="dialog"],[role="alertdialog"]') : null;
+  if (!dialog) return;
+  const items = [...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1];
+  const inside = dialog.contains(document.activeElement);
+  if (event.shiftKey && (!inside || document.activeElement === first)) { event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && (!inside || document.activeElement === last)) { event.preventDefault(); first.focus(); }
+};
 const saveDataCache = (userId, payload) => {
   const key = cacheKey(userId);
   const write = value => localStorage.setItem(key, JSON.stringify(value));
@@ -855,7 +867,7 @@ function MainApp() {
       .catch(()=>{biometricAttempted.current=false;});
   },[appIsActive,isLocked,session?.user?.id]);
 
-  // Nút Back của Android: đóng lớp đang mở trước, chỉ thoát khi đang ở Tổng quan.
+  // Nút Back của Android và phím Escape: đóng lớp đang mở trước.
   const backAction = useRef(null);
   backAction.current = () => {
     if(showFirstLoginGuide)return true;
@@ -882,6 +894,15 @@ function MainApp() {
       if(!handled)CapacitorApp.exitApp().catch(()=>{});
     }).then(h=>{handle=h;if(disposed)h.remove();}).catch(error=>console.warn("Không đăng ký được nút Back:",error));
     return()=>{disposed=true;handle?.remove();};
+  },[]);
+  // Phím Escape đóng lớp đang mở; phím Tab chỉ di chuyển bên trong hộp thoại đang mở.
+  useEffect(()=>{
+    const onKeyDown=event=>{
+      if(event.key==="Escape"){if(backAction.current?.())event.preventDefault();return;}
+      keepFocusInDialog(event);
+    };
+    document.addEventListener("keydown",onKeyDown);
+    return()=>document.removeEventListener("keydown",onKeyDown);
   },[]);
 
   useEffect(()=>{
@@ -1433,7 +1454,7 @@ function MainApp() {
       const status=await getReminderNotificationStatus(session.user.id,reminders);
       setReminderNotificationStatus(status);
       if(!status.supported)setToast(status.reason||"Thiết bị không hỗ trợ kiểm tra.");
-      else if(status.permission!=="granted")setToast("Chưa được cấp quyền thông báo Android.");
+      else if(status.permission!=="granted")setToast("Chưa có quyền thông báo. Mở Cài đặt điện thoại → Ứng dụng → MyFinance → Thông báo để bật.");
       else if(status.missing>0)setToast("Android chưa giữ đủ lịch nhắc. Hãy kiểm tra quyền và pin nền.");
       else setToast("Android đang giữ đủ "+status.matched+" lịch nhắc.");
     }catch(error){
@@ -1451,10 +1472,32 @@ function MainApp() {
       const nav=[["home","Tổng quan",Home],["transactions","Giao dịch",ArrowLeftRight],["wallets","Ví tiền",Wallet],["payment","Thanh toán",Banknote],["settings","Cài đặt",Settings]];
   const openImport=()=>setShowImport(true);
 
+  // Nhập sai passcode 5 lần thì chờ 2 giây, sau đó 4, 8… tối đa 30 giây.
+  const lockFails = useRef(0);
+  const submitUnlock = async ({currentPin}) => {
+    setLockBusy(true);
+    setLockError("");
+    try{
+      const raw=localStorage.getItem(pinStorageKey(session.user.id));
+      if(!raw){setIsLocked(false);return;}
+      const ok=await checkPin(currentPin,JSON.parse(raw));
+      if(ok){lockFails.current=0;setIsLocked(false);return;}
+      lockFails.current+=1;
+      const count=lockFails.current;
+      if(count%5===0){
+        const wait=Math.min(30,2**Math.ceil(count/5));
+        setLockError("Nhập sai "+count+" lần. Chờ "+wait+" giây rồi thử lại.");
+        await new Promise(resolve=>setTimeout(resolve,wait*1000));
+      }else{
+        setLockError("Mã passcode chưa đúng. Hãy thử lại.");
+      }
+    }catch(e){setLockError(e.message||"Không kiểm tra được passcode.");}
+    finally{setLockBusy(false);}
+  };
   if(!isSupabaseConfigured)return <div className="auth-shell"><div className="auth-card"><div className="brand auth-brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div><h1>Chưa cấu hình máy chủ</h1><p className="auth-intro">Website đã được dựng nhưng cần URL và Publishable Key của Supabase trong biến môi trường để bật đăng nhập và đồng bộ.</p></div></div>;
   if(!authChecked)return <div className="auth-shell"><LoaderCircle className="spin"/></div>;
   if(!session)return <AuthScreen/>;
-  if(isLocked)return <PinGate mode="unlock" onSubmit={async ({currentPin})=>{setLockBusy(true);setLockError("");try{const raw=localStorage.getItem(pinStorageKey(session.user.id));if(!raw){setIsLocked(false);return;}const ok=await checkPin(currentPin,JSON.parse(raw));if(ok)setIsLocked(false);else setLockError("Mã passcode chưa đúng. Hãy thử lại.");}catch(e){setLockError(e.message||"Không kiểm tra được passcode.");}finally{setLockBusy(false);}}} busy={lockBusy} error={lockError} biometricAvailable={localStorage.getItem("mf.quicklock.bio.v1."+session.user.id)==="1"} onBiometric={()=>{setLockBusy(true);BiometricAuth.authenticate({reason:"Mở khóa MyFinance",allowDeviceCredential:true,androidTitle:"Mở khóa MyFinance",androidSubtitle:"Xác thực để xem dữ liệu tài chính",cancelTitle:"Dùng passcode",iosFallbackTitle:"Dùng mã thiết bị"}).then(()=>{setIsLocked(false);setLockError("");}).catch(e=>setLockError(e.message||"Xác thực không thành công.")).finally(()=>setLockBusy(false));}} />;
+  if(isLocked)return <PinGate mode="unlock" onSubmit={submitUnlock} busy={lockBusy} error={lockError} biometricAvailable={localStorage.getItem("mf.quicklock.bio.v1."+session.user.id)==="1"} onBiometric={()=>{setLockBusy(true);BiometricAuth.authenticate({reason:"Mở khóa MyFinance",allowDeviceCredential:true,androidTitle:"Mở khóa MyFinance",androidSubtitle:"Xác thực để xem dữ liệu tài chính",cancelTitle:"Dùng passcode",iosFallbackTitle:"Dùng mã thiết bị"}).then(()=>{setIsLocked(false);setLockError("");}).catch(e=>setLockError(e.message||"Xác thực không thành công.")).finally(()=>setLockBusy(false));}} />;
   if(!cloudReady)return <div className="auth-shell"><div className="sync-strip"><LoaderCircle className="spin" size={16}/> Đang tải dữ liệu riêng của bạn...</div></div>;
 
   return <div className="app-shell">

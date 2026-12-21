@@ -5,3 +5,6 @@ dist
 !.env.example
 .DS_Store
 client_secret*.json
+
+# Bản APK build tại máy, không lưu vào git
+*.apk

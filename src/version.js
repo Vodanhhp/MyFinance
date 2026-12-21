@@ -4,4 +4,4 @@
 // - Sửa lớn (thêm chức năng, đổi luồng xử lý): +1 số giữa.
 // - Sửa giao diện (đổi bố cục, màu, màn hình): +1 số đầu.
 // Chỉ tăng đúng một lần cho mỗi đợt sửa và ghi lại trong docs/TIEN_DO.md.
-export const APP_VERSION = "2.0.6";
+export const APP_VERSION = "2.0.7";

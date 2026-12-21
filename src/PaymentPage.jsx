@@ -149,6 +149,18 @@ const FALLBACK_BANK_APPS = [{ appId: "icb", appName: "VietinBank iPay", deeplink
 // VietQR chỉ chuyển dữ liệu khi url là http(s). Scheme riêng làm nó trả về lệnh mở app rỗng.
 // Trang này là cầu nối: ngân hàng mở trang, trang mở lại app qua scheme riêng.
 const PAYMENT_RETURN_URL = "https://vodanhhp.github.io/MyFinance/payment-return.html";
+// Giới hạn thời gian chờ để nút mở ngân hàng không quay vô hạn khi mạng yếu.
+const VIETQR_TIMEOUT_MS = 15000;
+const fetchWithTimeout = (url, ms = VIETQR_TIMEOUT_MS) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return fetch(url, { headers: { Accept: "application/json" }, signal: controller.signal })
+    .catch(error => {
+      if (error?.name === "AbortError") throw new Error("VietQR không phản hồi sau " + Math.round(ms / 1000) + " giây. Hãy kiểm tra mạng và thử lại.");
+      throw error;
+    })
+    .finally(() => clearTimeout(timer));
+};
 const normalizeTransferText = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^\x20-\x7E]/g, " ").replace(/\s+/g, " ").trim();
 
 export default function PaymentPage({ wallets = [], categories = [], onConfirmPayment, userId = "user", supabaseClient }) {
@@ -241,7 +253,7 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
   useEffect(() => { try { localStorage.setItem("myfinance247.qr-bank-app", bankApp); } catch {} }, [bankApp]);
   useEffect(() => {
     let active = true;
-    fetch("https://api.vietqr.io/v2/android-app-deeplinks", { headers: { Accept: "application/json" } })
+    fetchWithTimeout("https://api.vietqr.io/v2/android-app-deeplinks")
       .then(response => { if (!response.ok) throw new Error("Không tải được danh sách ngân hàng"); return response.json(); })
       .then(payload => {
         const apps = Array.isArray(payload?.apps) ? payload.apps.filter(app => app?.appId && app?.appName && app?.deeplink) : [];
@@ -432,8 +444,8 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
     setError("");
     try {
       const [banksResponse, appLinksResponse] = await Promise.all([
-        fetch("https://api.vietqr.io/v3/banks", { headers: { Accept: "application/json" } }),
-        fetch("https://api.vietqr.io/v2/android-app-deeplinks", { headers: { Accept: "application/json" } })
+        fetchWithTimeout("https://api.vietqr.io/v3/banks"),
+        fetchWithTimeout("https://api.vietqr.io/v2/android-app-deeplinks")
       ]);
       if (!banksResponse.ok) throw new Error("Chưa lấy được danh sách mã ngân hàng nhận tiền từ VietQR.");
       if (!appLinksResponse.ok) throw new Error("Chưa lấy được liên kết chính thức của ứng dụng ngân hàng.");
