@@ -72,10 +72,33 @@ jobs:
 
       - name: Verify APK does not depend on the MyFinance website domain
         run: |
-          if grep -R -F -n "myfinance.vieclamhp247.com" dist; then
-            echo "The built app still contains a dependency on the MyFinance website domain."
-            exit 1
-          fi
+          # The only allowed use of the website domain is the payment return
+          # bridge page (VietQR needs an http(s) url). Any other use fails.
+          python3 - <<'PY'
+          from pathlib import Path
+          domain = "myfinance.vieclamhp247.com"
+          allowed = "/payment-return.html"
+          bad = []
+          for path in Path("dist").rglob("*"):
+              if not path.is_file():
+                  continue
+              try:
+                  text = path.read_text(encoding="utf-8", errors="ignore")
+              except OSError:
+                  continue
+              start = 0
+              while True:
+                  index = text.find(domain, start)
+                  if index < 0:
+                      break
+                  start = index + len(domain)
+                  if not text.startswith(allowed, start):
+                      bad.append(f"{path}:{index}")
+          if bad:
+              print("Unexpected dependency on the MyFinance website domain:")
+              print("\n".join(bad[:20]))
+              raise SystemExit(1)
+          PY
           grep -R -F -q "com.vieclamhp247.myfinance://auth/callback" dist || {
             echo "The native authentication callback is missing from the app bundle."
             exit 1
