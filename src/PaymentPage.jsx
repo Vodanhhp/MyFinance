@@ -445,16 +445,21 @@ export default function PaymentPage({ wallets = [], categories = [], onConfirmPa
       const supportedApp = liveApps.find(item => String(item?.appId || "").toLowerCase() === String(bankApp).toLowerCase()) || bankApps.find(item => String(item?.appId || "").toLowerCase() === String(bankApp).toLowerCase());
       if (!supportedApp?.deeplink) throw new Error("Không tìm thấy liên kết mở ứng dụng " + bankApp + ". Hãy thử tải lại danh sách ngân hàng.");
       const transferContent = normalizeTransferText(note || "Chuyen khoan").slice(0, 40);
+      // VietQR yêu cầu giữ nguyên "@" trong ba và giữ nguyên giá trị url.
+      // URLSearchParams mã hóa thành %40 và https%3A%2F%2F, làm ngân hàng chỉ mở app
+      // mà không tự điền số tài khoản, số tiền và nội dung. Vì vậy ghép query thủ công.
       const deeplink = new URL(supportedApp.deeplink);
-      deeplink.searchParams.set("ba", qr.account + "@" + recipientBankCode);
-      deeplink.searchParams.set("am", String(numericAmount));
-      deeplink.searchParams.set("tn", transferContent);
-      // bn is optional. Do not send the unverified name embedded in a QR;
-      // the receiving bank should resolve the beneficiary from account + bank code.
-      deeplink.searchParams.delete("bn");
-      // Return to the installed Android app through its registered custom scheme.
-      deeplink.searchParams.set("url", PAYMENT_RETURN_URL);
-      const paymentUrl = deeplink.toString();
+      const queryParts = [];
+      for (const [key, value] of deeplink.searchParams.entries()) {
+        if (["ba", "am", "tn", "bn", "url"].includes(key)) continue;
+        queryParts.push(encodeURIComponent(key) + "=" + encodeURIComponent(value));
+      }
+      queryParts.push("ba=" + encodeURIComponent(qr.account) + "@" + encodeURIComponent(recipientBankCode));
+      queryParts.push("am=" + encodeURIComponent(String(numericAmount)));
+      queryParts.push("tn=" + encodeURIComponent(transferContent));
+      // Không gửi bn vì tên trong mã QR chưa được xác minh.
+      queryParts.push("url=" + PAYMENT_RETURN_URL);
+      const paymentUrl = deeplink.origin + deeplink.pathname + "?" + queryParts.join("&");
       const supportsAutofill = Number(supportedApp.autofill) === 1 || supportedApp.autofill === true;
       setBankLaunchHint(supportsAutofill
         ? "VietQR đánh dấu ứng dụng này hỗ trợ tự điền. Vẫn cần kiểm tra người nhận, số tiền và nội dung trong ngân hàng."
