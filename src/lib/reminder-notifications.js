@@ -127,13 +127,24 @@ export async function syncReminderNotifications(userId, reminders) {
   }
 }
 
-export async function clearReminderNotifications() {
-  if (!isAndroidApp()) return;
+export async function clearReminderNotifications(userId) {
+  if (!isAndroidApp() || !userId) return;
   try {
+    // Chỉ hủy đúng các thông báo do MyFinance đã lập cho tài khoản này,
+    // không động vào thông báo khác của app như thông báo thử.
+    let scheduledIds = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(SCHEDULED_IDS_KEY(userId)) || "[]");
+      if (Array.isArray(saved)) scheduledIds = saved.map(Number).filter(Number.isInteger);
+    } catch {}
+    if (!scheduledIds.length) return;
     const pending = await LocalNotifications.getPending();
-    if (pending.notifications.length) {
-      await LocalNotifications.cancel({ notifications: pending.notifications.map(item => ({ id: item.id })) });
+    const pendingIds = new Set((pending?.notifications || []).map(item => Number(item.id)));
+    const targets = scheduledIds.filter(id => pendingIds.has(id));
+    if (targets.length) {
+      await LocalNotifications.cancel({ notifications: targets.map(id => ({ id })) });
     }
+    try { localStorage.removeItem(SCHEDULED_IDS_KEY(userId)); } catch {}
   } catch (error) {
     console.warn("Không thể hủy thông báo MyFinance:", error);
   }

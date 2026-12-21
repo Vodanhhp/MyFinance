@@ -23,7 +23,10 @@ npm run dev
 ```
 
 ## Xuất bản
-GitHub Actions build và deploy lên GitHub Pages tại `https://vodanhhp.github.io/MyFinance/`.
+- Bản web chạy tại `https://myfinance.vieclamhp247.com/`, theo tên miền riêng trong `CNAME`.
+- `vite.config.js` đặt `base: "/"`, nên chỉ deploy ở gốc tên miền. Deploy vào đường dẫn con như `/MyFinance/` sẽ trắng trang.
+- Deploy GitHub Pages chạy thủ công bằng workflow `deploy.yml`.
+- APK Android do workflow `build-apk.yml` build; cũng có thể build trên máy có Android SDK.
 
 ## Bảo mật
 - Frontend chỉ sử dụng Supabase Publishable Key; không sử dụng service-role/secret key.

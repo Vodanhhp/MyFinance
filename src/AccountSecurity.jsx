@@ -1,9 +1,7 @@
 import React, { useRef, useState } from "react";
 import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
-import { Mail, LockKeyhole, ShieldCheck, LogOut, LoaderCircle, KeyRound, RefreshCw, UserRound, Camera, Phone, Pencil, Trash2, AlertTriangle, X } from "lucide-react";
+import { Mail, ShieldCheck, LogOut, LoaderCircle, UserRound, Camera, Trash2, AlertTriangle, X } from "lucide-react";
 import { supabase } from "./lib/supabase";
-
-const MYFINANCE_AUTH_REDIRECT = "com.vieclamhp247.myfinance://auth/callback";
 
 export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onAccountDeleted, onClose }) {
   const meta = user?.user_metadata || {};
@@ -19,20 +17,11 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onA
   const [quickPinMessage,setQuickPinMessage] = useState("");
   const [quickPinError,setQuickPinError] = useState("");
   const [bioEnabled,setBioEnabled] = useState(()=>{try{return localStorage.getItem("mf.quicklock.bio.v1."+user.id)==="1";}catch{return false;}});
-  const [mode, setMode] = useState("");
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [newEmail, setNewEmail] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
   const [deleteOpen,setDeleteOpen] = useState(false);
   const [deleteEmail,setDeleteEmail] = useState("");
   const [deletePhrase,setDeletePhrase] = useState("");
   const [deleteBusy,setDeleteBusy] = useState(false);
   const [deleteError,setDeleteError] = useState("");
-  const recoveryMode = typeof window !== "undefined" && window.location.hash.includes("type=recovery");
 
   const chooseAvatar = async file => {
     if (!file) return;
@@ -104,49 +93,6 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onA
     finally { setProfileBusy(false); }
   };
 
-  const reset = () => {
-    setMode(""); setCurrentPassword(""); setNewPassword(""); setConfirmPassword("");
-    setNewEmail(""); setMessage(""); setError("");
-  };
-  const reauthenticate = async () => {
-    const { error: authError } = await supabase.auth.signInWithPassword({ email: user.email, password: currentPassword });
-    if (authError) throw new Error("Mật khẩu hiện tại không chính xác.");
-  };
-  const changePassword = async event => {
-    event.preventDefault(); setBusy(true); setError(""); setMessage("");
-    try {
-      if (newPassword.length < 8) throw new Error("Mật khẩu mới cần ít nhất 8 ký tự.");
-      if (newPassword !== confirmPassword) throw new Error("Mật khẩu xác nhận không khớp.");
-      if (!recoveryMode) await reauthenticate();
-      const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
-      if (updateError) throw updateError;
-      reset(); setMessage("Đã cập nhật mật khẩu.");
-      if (recoveryMode) window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
-    } catch (e) { setError(e.message || "Không thể cập nhật mật khẩu."); }
-    finally { setBusy(false); }
-  };
-  const changeEmail = async event => {
-    event.preventDefault(); setBusy(true); setError(""); setMessage("");
-    try {
-      if (!newEmail.trim() || newEmail.trim() === user.email) throw new Error("Hãy nhập địa chỉ email mới khác email hiện tại.");
-      await reauthenticate();
-      const { error: updateError } = await supabase.auth.updateUser({ email: newEmail.trim() }, { emailRedirectTo: MYFINANCE_AUTH_REDIRECT });
-      if (updateError) throw updateError;
-      setMessage("Đã gửi yêu cầu đổi email. Email chỉ thay đổi sau khi xác nhận.");
-      setNewEmail(""); setCurrentPassword(""); setMode("");
-    } catch (e) { setError(e.message || "Không thể gửi yêu cầu đổi email."); }
-    finally { setBusy(false); }
-  };
-  const sendRecovery = async () => {
-    setBusy(true); setError(""); setMessage("");
-    try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(user.email, { redirectTo: MYFINANCE_AUTH_REDIRECT });
-      if (resetError) throw resetError;
-      setMessage("Đã gửi email khôi phục mật khẩu.");
-    } catch (e) { setError(e.message || "Không gửi được email khôi phục."); }
-    finally { setBusy(false); }
-  };
-
   return <div className="account-security">
     <div className="account-panel-title"><div><span className="eyebrow">HỒ SƠ CÁ NHÂN</span><h2><UserRound size={19}/> Tài khoản và bảo mật</h2></div>{onClose&&<button type="button" className="icon-btn" onClick={onClose} aria-label="Đóng"><X/></button>}</div>
     <form className="profile-card" onSubmit={saveProfile}>
@@ -175,8 +121,6 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onA
     <div className="profile-security-heading"><ShieldCheck size={18}/><b>Bảo mật tài khoản</b></div>
     <div className="notice-card"><Mail size={20}/><div><b>{user.email}</b></div></div>
     <div className="notice-card"><ShieldCheck size={20}/><div><b>Đăng nhập bằng Google</b><p>Tài khoản MyFinance được xác thực qua Google. Hãy quản lý mật khẩu và bảo mật trực tiếp trong tài khoản Google của bạn.</p></div></div>
-    {error&&<div className="auth-message">{error}</div>}
-    {message&&<div className="auth-message">{message}</div>}
     <button className="danger-row" onClick={onSignOut}><LogOut/><span><b>Đăng xuất</b></span></button>
     <button type="button" className="danger-row" onClick={()=>{setDeleteOpen(v=>!v);setDeleteEmail("");setDeletePhrase("");setDeleteError("");}}><Trash2/><span><b>Xóa tài khoản MyFinance</b><small>Xóa vĩnh viễn tài khoản và dữ liệu tài chính</small></span></button>
     {deleteOpen&&<div className="category-editor account-delete-box">
