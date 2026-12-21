@@ -10,6 +10,7 @@ import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, BarChart3,
 import { CATEGORY_MAP, TRANSFER_GROUPS, categoryFor } from "./category-map";
 import PaymentPage from "./PaymentPage";
 import AccountSecurity from "./AccountSecurity";
+import { APP_VERSION } from "./version";
 import { supabase, isSupabaseConfigured } from "./lib/supabase";
 import { ensureReminderNotificationPermission, syncReminderNotifications, getReminderOffset, saveReminderOffset, clearReminderNotifications, getReminderNotificationStatus } from "./lib/reminder-notifications";
 

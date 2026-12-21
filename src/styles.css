@@ -1945,3 +1945,12 @@ html[data-theme="light"] .auth-benefits{
 html[data-theme="light"] .auth-benefits li{color:#4d6155}
 html[data-theme="light"] .auth-benefits li svg{color:#9a7229}
 html[data-theme="light"] .auth-card.auth-login-card .google-auth-btn{color:#2a1f08}
+
+/* Dòng phiên bản trong mục Giới thiệu */
+.about-contact-brand .about-version{
+  margin-top:2px;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.2px;
+  opacity:.85;
+}

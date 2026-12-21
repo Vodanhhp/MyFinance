@@ -628,3 +628,12 @@ Cập nhật lần cuối: 09/12/2026
 - File CSS nguồn: `src/design-system.css`, `src/dark-luxury.css`, `src/reports-luxury.css`, `src/qr-scanner-luxury.css`.
 - Quy định cho các lần phát triển tiếp theo: ưu tiên biến `--mf-*`; không tự ý đưa xanh lá cũ trở lại làm màu chủ đạo; giữ Thu xanh, Chi đỏ cam, Vay/Nợ xanh tím; không thay đổi chức năng khi chỉ yêu cầu chỉnh giao diện.
 - Đây là chuẩn giao diện chính thức hiện tại của MyFinance cho Android/WebView và web.
+
+## Quy tắc tăng phiên bản – áp dụng từ 21/12/2026
+- Phiên bản hiển thị tại Cài đặt → Giới thiệu / Liên hệ, lấy từ `src/version.js` (`APP_VERSION`). Chỉ sửa số ở file này, không ghi số trực tiếp trong giao diện.
+- Mốc bắt đầu: **1.0.4**.
+- Sửa nhỏ (sửa lỗi nhỏ, chỉnh chữ, chỉnh số liệu): cộng 1 vào số cuối. Ví dụ 1.0.4 → 1.0.5.
+- Sửa lớn (thêm chức năng, đổi luồng xử lý, đổi dữ liệu): cộng 1 vào số giữa. Ví dụ 1.0.4 → 1.1.4.
+- Sửa giao diện (đổi bố cục, màu, màn hình): cộng 1 vào số đầu. Ví dụ 1.0.4 → 2.0.4.
+- Chỉ cộng một lần cho mỗi đợt sửa; ghi lại mốc mới và nội dung sửa vào file này.
+- Đã áp dụng: 1.0.4 → **2.0.4** cho đợt đổi giao diện màn hình đăng nhập, thêm nút đổi/tắt passcode và kéo thả sắp xếp ví.
