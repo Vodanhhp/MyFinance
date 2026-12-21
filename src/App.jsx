@@ -1011,8 +1011,10 @@ function MainApp() {
         const merged=fullSync?tx:[...new Map([...(current.transactions||[]),...tx].map(item=>[item.id,item])).values()];
         return {transactions:merged.sort(sortNewestFirst),accounts:accountNames};
       });
-      localStorage.setItem(cursorKey,syncStartedAt);
-      if(fullSync)localStorage.setItem("myfinance247.full-sync-at.v1."+userId,String(Date.now()));
+      try{
+        localStorage.setItem(cursorKey,syncStartedAt);
+        if(fullSync)localStorage.setItem("myfinance247.full-sync-at.v1."+userId,String(Date.now()));
+      }catch(error){console.warn("MyFinance sync cursor:",error);}
       setCloudReady(true);setCloudSyncStatus("synced");setCloudBusy(false);
       lastSuccessfulSyncAt.current=Date.now();
     }catch(error){
@@ -1142,7 +1144,11 @@ function MainApp() {
     return()=>{clearInterval(timer);window.removeEventListener("focus",onResume);document.removeEventListener("visibilitychange",onResume);};
   },[session?.user?.id,cloudReady,reminders]);
   useEffect(()=>{if(!session?.user?.id)return;try{const saved=JSON.parse(localStorage.getItem(`myfinance247.wallet-order.${session.user.id}`)||"[]");if(Array.isArray(saved))setWalletOrder(saved);}catch{}},[session?.user?.id]);
-  useEffect(()=>{if(session?.user?.id&&walletOrder.length)localStorage.setItem(`myfinance247.wallet-order.${session.user.id}`,JSON.stringify(walletOrder));},[walletOrder,session?.user?.id]);
+  useEffect(()=>{
+    if(!session?.user?.id||!walletOrder.length)return;
+    try{localStorage.setItem(`myfinance247.wallet-order.${session.user.id}`,JSON.stringify(walletOrder));}
+    catch(error){console.warn("MyFinance wallet order:",error);}
+  },[walletOrder,session?.user?.id]);
   useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(""),3000);return()=>clearTimeout(t);},[toast]);
 
   const searchIndex=useMemo(()=>{
