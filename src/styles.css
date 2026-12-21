@@ -1832,3 +1832,31 @@ body.barcode-scanner-active .barcode-scanner-modal .payment-camera-stage{
 .fab-btn{position:fixed;z-index:7;right:max(18px,calc(50% - 310px + 18px));bottom:calc(86px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;box-shadow:0 10px 24px rgba(0,0,0,.28);transition:transform .16s ease}
 .fab-btn:active{transform:scale(.95)}
 html.myfinance-android .fab-btn{bottom:calc(82px + env(safe-area-inset-bottom))}
+
+/* Sắp xếp ví: giữ ví để rung rồi kéo lên xuống, chạm ra ngoài để xong */
+@keyframes mf-wallet-wiggle{
+  0%,100%{transform:rotate(-.55deg) translateY(0)}
+  50%{transform:rotate(.55deg) translateY(-1.5px)}
+}
+.wallets-page .wallet-card.wallet-card-sorting{
+  animation:mf-wallet-wiggle .42s ease-in-out infinite;
+  transition:none;
+  user-select:none;
+  -webkit-user-select:none;
+  cursor:grab;
+}
+.wallets-page .wallet-card.wallet-card-dragging{
+  animation:none !important;
+  transform:scale(1.015) !important;
+  border-color:rgba(232,201,135,.62) !important;
+  box-shadow:0 18px 40px rgba(0,0,0,.38) !important;
+  z-index:4;
+  cursor:grabbing;
+}
+@media (prefers-reduced-motion:reduce){
+  .wallets-page .wallet-card.wallet-card-sorting{
+    animation:none;
+    outline:2px dashed rgba(232,201,135,.6);
+    outline-offset:2px;
+  }
+}

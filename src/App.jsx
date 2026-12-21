@@ -670,12 +670,18 @@ function MainApp() {
       }
     } catch {}
   };
-  const [selectedWallet,setSelectedWallet] = useState("");
   const [activeWalletName,setActiveWalletName] = useState("");
   const [walletHistoryFilter,setWalletHistoryFilter] = useState("all");
   const [walletOrder,setWalletOrder] = useState([]);
   const walletHoldTimer = useRef(null);
   const walletHoldTriggered = useRef(false);
+  const walletHoldStart = useRef(null);
+  // Sắp xếp ví bằng cách giữ và kéo: bật khi giữ lâu, tắt khi chạm ra ngoài ví.
+  const [walletSorting,setWalletSorting] = useState(false);
+  const [draggingWallet,setDraggingWallet] = useState("");
+  const walletCardRefs = useRef(new Map());
+  const walletDragOrder = useRef([]);
+  const walletDragName = useRef("");
   const [form,setForm] = useState(()=>({...localDateTimeParts(),amount:"",kind:"expense",wallet:"",fromWallet:"",toWallet:"",adjustmentDirection:"decrease",excludeAdjustment:true,category:"",note:"",counterparty:""}));
   useEffect(()=>{const names=data.accounts||[];setForm(f=>({...f,wallet:names.includes(f.wallet)?f.wallet:(names[0]||""),fromWallet:names.includes(f.fromWallet)?f.fromWallet:(names[0]||""),toWallet:names.includes(f.toWallet)?f.toWallet:(names.find(x=>x!==(f.fromWallet||names[0]))||names[0]||"")}));},[session?.user?.id,data.accounts]);
   useEffect(()=>{setQrCodes([]);setActiveQrCode(null);},[session?.user?.id]);
@@ -813,7 +819,7 @@ function MainApp() {
 
   useEffect(()=>{
     const userId=session?.user?.id;
-    if(!userId){setCloudReady(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setSelectedWallet("");return;}
+    if(!userId){setCloudReady(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setWalletSorting(false);return;}
     dueAlertKeys.current.clear();
     let hasCache=false;
     try{
@@ -825,7 +831,7 @@ function MainApp() {
         }
       }
     }catch(error){console.warn("MyFinance local cache:",error?.message||error);}
-    if(!hasCache){setCloudReady(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setSelectedWallet("");}
+    if(!hasCache){setCloudReady(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setWalletSorting(false);}
     setCloudBusy(!hasCache);setCloudSyncStatus("syncing");setCloudMessage("");
     // Cache-first: hiển thị dữ liệu trên máy trước, đồng bộ Cloud chạy nền.
     Promise.resolve().then(()=>syncAllDataRef.current?.(false,!hasCache)).catch(error=>console.warn("MyFinance startup sync:",error?.message||error));
@@ -1170,9 +1176,77 @@ function MainApp() {
   const activeWalletTotals=useMemo(()=>activeWalletTransactions.reduce((sum,t)=>{const kind=classify(t),signed=Number(t.amount)||0,amount=Math.abs(signed);if(kind==="income")sum.income+=amount;else if(kind==="expense")sum.expense+=amount;else if(kind==="adjustment"&&!t.excludedFromReports){if(signed>0)sum.income+=amount;else sum.expense+=amount;}else sum.other+=amount;return sum;},{income:0,expense:0,other:0}),[activeWalletTransactions]);
   const visibleWalletTransactions=useMemo(()=>activeWalletTransactions.filter(t=>{const kind=classify(t);return walletHistoryFilter==="all"||(walletHistoryFilter==="income"&&kind==="income")||(walletHistoryFilter==="expense"&&kind==="expense")||(walletHistoryFilter==="other"&&kind!=="income"&&kind!=="expense");}),[activeWalletTransactions,walletHistoryFilter]);
 
-  const moveWallet=(name,delta)=>{const names=orderedWallets.map(w=>w.name);const i=names.indexOf(name),j=i+delta;if(i<0||j<0||j>=names.length)return;[names[i],names[j]]=[names[j],names[i]];setWalletOrder(names);};
-  const startWalletHold=name=>{walletHoldTriggered.current=false;clearTimeout(walletHoldTimer.current);walletHoldTimer.current=setTimeout(()=>{walletHoldTriggered.current=true;setSelectedWallet(name);},500);};
-  const endWalletHold=()=>clearTimeout(walletHoldTimer.current);
+  const endWalletSort=()=>{setWalletSorting(false);setDraggingWallet("");walletDragName.current="";};
+  const beginWalletSort=name=>{
+    clearTimeout(walletHoldTimer.current);
+    walletHoldTriggered.current=true;
+    walletDragOrder.current=orderedWallets.map(w=>w.name);
+    walletDragName.current=name;
+    setDraggingWallet(name);
+    setWalletSorting(true);
+  };
+  const startWalletHold=(name,event)=>{
+    walletHoldTriggered.current=false;
+    clearTimeout(walletHoldTimer.current);
+    if(walletSorting){beginWalletSort(name);return;}
+    walletHoldStart.current={x:event.clientX,y:event.clientY};
+    walletHoldTimer.current=setTimeout(()=>beginWalletSort(name),450);
+  };
+  const cancelWalletHold=()=>{clearTimeout(walletHoldTimer.current);};
+  const moveWalletHold=event=>{
+    if(walletSorting)return;
+    const start=walletHoldStart.current;
+    if(start&&Math.hypot(event.clientX-start.x,event.clientY-start.y)>10)clearTimeout(walletHoldTimer.current);
+  };
+  useEffect(()=>{
+    if(!walletSorting)return;
+    let dragging=walletDragName.current;
+    const cardAt=y=>{
+      for(const [name,el] of walletCardRefs.current){
+        if(!el||!el.isConnected)continue;
+        const rect=el.getBoundingClientRect();
+        if(y>=rect.top&&y<=rect.bottom)return name;
+      }
+      return "";
+    };
+    const place=target=>{
+      if(!dragging||!target||target===dragging)return;
+      const names=walletDragOrder.current.slice();
+      const from=names.indexOf(dragging),to=names.indexOf(target);
+      if(from<0||to<0||from===to)return;
+      names.splice(from,1);names.splice(to,0,dragging);
+      walletDragOrder.current=names;
+      setWalletOrder(names);
+    };
+    const onDown=event=>{
+      const card=event.target?.closest?.(".wallet-card");
+      if(!card){endWalletSort();return;}
+      const name=card.getAttribute("data-wallet")||"";
+      if(!name)return;
+      dragging=name;walletDragName.current=name;setDraggingWallet(name);
+    };
+    const onMove=event=>{
+      if(!dragging)return;
+      if(event.cancelable)event.preventDefault();
+      place(cardAt(event.clientY));
+      if(event.clientY<110)window.scrollBy(0,-14);
+      else if(event.clientY>window.innerHeight-110)window.scrollBy(0,14);
+    };
+    const onTouchMove=event=>{if(dragging&&event.cancelable)event.preventDefault();};
+    const onUp=()=>{dragging="";walletDragName.current="";setDraggingWallet("");};
+    window.addEventListener("pointerdown",onDown,true);
+    window.addEventListener("pointermove",onMove,{passive:false});
+    window.addEventListener("touchmove",onTouchMove,{passive:false});
+    window.addEventListener("pointerup",onUp,true);
+    window.addEventListener("pointercancel",onUp,true);
+    return ()=>{
+      window.removeEventListener("pointerdown",onDown,true);
+      window.removeEventListener("pointermove",onMove);
+      window.removeEventListener("touchmove",onTouchMove);
+      window.removeEventListener("pointerup",onUp,true);
+      window.removeEventListener("pointercancel",onUp,true);
+    };
+  },[walletSorting]);
   const loanBalances=useMemo(()=>transactions.reduce((a,t)=>{const k=t.flowType||t.raw?.flowType;const n=Math.abs(Number(t.amount)||0);if(k==="loan_out")a.receivable+=n;if(k==="loan_collect")a.receivable-=n;if(k==="loan_in")a.payable+=n;if(k==="loan_repay")a.payable-=n;return a;},{receivable:0,payable:0}),[transactions]);
   const totalAssets=useMemo(()=>byWallet.reduce((sum,w)=>sum+w.net,0)+loanBalances.receivable-loanBalances.payable,[byWallet,loanBalances]);
 
@@ -1302,7 +1376,7 @@ function MainApp() {
   const completeReminder=async r=>{setReminderBusy(true);try{if(r.recurrence_days){const next=new Date(r.due_at);do{next.setDate(next.getDate()+Number(r.recurrence_days));}while(next<=new Date());const {data:updated,error}=await supabase.from("mf_reminders").update({due_at:next.toISOString(),last_completed_at:new Date().toISOString()}).eq("id",r.id).eq("user_id",session.user.id).select().single();if(error)throw error;setReminders(rows=>rows.map(x=>x.id===r.id?updated:x));setToast("Đã hoàn thành kỳ này. Lịch tiếp theo đã được tạo.");}else{const {data:updated,error}=await supabase.from("mf_reminders").update({status:"completed",last_completed_at:new Date().toISOString()}).eq("id",r.id).eq("user_id",session.user.id).select().single();if(error)throw error;setReminders(rows=>rows.map(x=>x.id===r.id?updated:x));setToast("Đã hoàn thành lịch hẹn.");}}catch(e){setToast("Chưa cập nhật được: "+(e.message||"Lỗi"));}finally{setReminderBusy(false);}};
   const deleteReminder=async r=>{if(!window.confirm("Xóa lịch hẹn này?"))return;setReminderBusy(true);try{const {error}=await supabase.from("mf_reminders").delete().eq("id",r.id).eq("user_id",session.user.id);if(error)throw error;setReminders(rows=>rows.filter(x=>x.id!==r.id));setToast("Đã xóa lịch hẹn.");}catch(e){setToast("Không xóa được: "+(e.message||"Lỗi"));}finally{setReminderBusy(false);}};
   const dueReminders=reminders.filter(r=>r.status==="active"&&new Date(r.due_at)<=new Date());
-  const signOut=async()=>{ await clearReminderNotifications(session?.user?.id);setForm(f=>({...f,wallet:"",amount:"",note:"",counterparty:""}));await supabase.auth.signOut();setCloudReady(false);setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setSelectedWallet("");setShowTotalBalance(false);setData({transactions:[],accounts:[]});};
+  const signOut=async()=>{ await clearReminderNotifications(session?.user?.id);setForm(f=>({...f,wallet:"",amount:"",note:"",counterparty:""}));await supabase.auth.signOut();setCloudReady(false);setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setWalletSorting(false);setShowTotalBalance(false);setData({transactions:[],accounts:[]});};
       const nav=[["home","Tổng quan",Home],["transactions","Giao dịch",ArrowLeftRight],["wallets","Ví tiền",Wallet],["payment","Thanh toán",Banknote],["settings","Cài đặt",Settings]];
   const openImport=()=>setShowImport(true);
 
@@ -1485,10 +1559,10 @@ function MainApp() {
         {orderedWallets.length===0?<Empty title="Bạn chưa có ví nào" desc="Hãy thêm ví ngân hàng, tiền mặt hoặc tiết kiệm. Số dư ban đầu có thể để 0 đồng." action={<button className="primary-btn" onClick={()=>setShowWalletForm(true)}>Thêm ví đầu tiên</button>}/>:<>
           <div className="wallet-list-head">
             <div><span className="eyebrow">DANH SÁCH VÍ</span><h2>{orderedWallets.length} ví đang quản lý</h2></div>
-            <span className="wallet-list-hint">Giữ ví để sắp xếp</span>
+            <span className="wallet-list-hint">{walletSorting?"Kéo ví lên xuống · chạm ra ngoài để xong":"Giữ ví để sắp xếp"}</span>
           </div>
           <div className="wallet-list">
-            {orderedWallets.map((w,i)=>{const profile=walletProfile(w.name,bankBrands);return <div className={"wallet-card"+(selectedWallet===w.name?" wallet-card-selected":"")} style={{"--wallet-accent":profile.accent}} key={w.name} onPointerDown={()=>startWalletHold(w.name)} onPointerUp={endWalletHold} onPointerLeave={endWalletHold} onPointerCancel={endWalletHold} onContextMenu={e=>{e.preventDefault();walletHoldTriggered.current=true;setSelectedWallet(w.name);}} onClick={e=>{if(e.target.closest(".wallet-order-controls"))return;if(walletHoldTriggered.current){walletHoldTriggered.current=false;return;}setActiveWalletName(w.name);setWalletHistoryFilter("all");}} onKeyDown={e=>{if((e.key==="Enter"||e.key===" ")&&e.target===e.currentTarget){e.preventDefault();setActiveWalletName(w.name);setWalletHistoryFilter("all");}}} role="button" tabIndex={0} aria-label={"Mở chi tiết ví "+w.name}>
+            {orderedWallets.map(w=>{const profile=walletProfile(w.name,bankBrands);return <div className={"wallet-card"+(walletSorting?" wallet-card-sorting":"")+(draggingWallet===w.name?" wallet-card-dragging":"")} data-wallet={w.name} ref={el=>{if(el)walletCardRefs.current.set(w.name,el);else walletCardRefs.current.delete(w.name);}} style={{"--wallet-accent":profile.accent}} key={w.name} onPointerDown={e=>startWalletHold(w.name,e)} onPointerMove={moveWalletHold} onPointerUp={cancelWalletHold} onPointerLeave={cancelWalletHold} onPointerCancel={cancelWalletHold} onContextMenu={e=>{e.preventDefault();beginWalletSort(w.name);}} onClick={e=>{if(walletHoldTriggered.current||walletSorting){walletHoldTriggered.current=false;return;}setActiveWalletName(w.name);setWalletHistoryFilter("all");}} onKeyDown={e=>{if(!walletSorting&&(e.key==="Enter"||e.key===" ")&&e.target===e.currentTarget){e.preventDefault();setActiveWalletName(w.name);setWalletHistoryFilter("all");}}} role="button" tabIndex={0} aria-label={"Mở chi tiết ví "+w.name}>
               <div className="wallet-card-main">
                 <div className="wallet-logo"><WalletVisual name={w.name} type={w.type} bankBrands={bankBrands}/></div>
                 <div className="wallet-info">
@@ -1499,7 +1573,6 @@ function MainApp() {
                 <div className="wallet-balance"><small>Số dư hiện tại</small><strong className={w.net<0?"negative":""}>{money(w.net)}</strong></div>
                 <span className="wallet-card-chevron" aria-hidden="true"><ChevronRight size={18}/></span>
               </div>
-              {selectedWallet===w.name&&<div className="wallet-order-controls"><span className="wallet-order-note">Sắp xếp ví</span><button type="button" aria-label="Đưa ví lên" disabled={i===0} onPointerDown={e=>e.stopPropagation()} onClick={()=>moveWallet(w.name,-1)}>↑</button><button type="button" aria-label="Đưa ví xuống" disabled={i===orderedWallets.length-1} onPointerDown={e=>e.stopPropagation()} onClick={()=>moveWallet(w.name,1)}>↓</button><button type="button" aria-label="Bỏ chọn ví" onPointerDown={e=>e.stopPropagation()} onClick={()=>setSelectedWallet("")}>×</button></div>}
             </div>;})}
           </div>
         </>}
@@ -1548,7 +1621,7 @@ function MainApp() {
 {(categoryEditTarget||pendingDeleteCategory)&&createPortal(<div className="category-action-backdrop" onClick={()=>{if(!categoryBusy){setCategoryEditTarget(null);setPendingDeleteCategory(null);}}}>{categoryEditTarget&&<section className="category-action-dialog" role="dialog" aria-modal="true" aria-label="Sửa tên danh mục" onClick={e=>e.stopPropagation()}><h3>Sửa tên danh mục</h3><input autoFocus value={categoryEditTarget.name} onChange={e=>setCategoryEditTarget(v=>({...v,name:e.target.value}))} onKeyDown={e=>{if(e.key==="Enter")renameCategory();if(e.key==="Escape")setCategoryEditTarget(null);}}/><div className="category-action-buttons"><button type="button" className="category-dialog-cancel" disabled={categoryBusy} onClick={()=>setCategoryEditTarget(null)}>Hủy</button><button type="button" className="category-dialog-confirm" disabled={categoryBusy||!categoryEditTarget.name.trim()} onClick={renameCategory}>{categoryBusy?"Đang lưu...":"Lưu"}</button></div></section>}{pendingDeleteCategory&&<section className="category-action-dialog" role="alertdialog" aria-modal="true" aria-label="Xác nhận xóa danh mục" onClick={e=>e.stopPropagation()}><h3>Xác nhận xóa?</h3><p>Bạn có chắc muốn xóa danh mục “{pendingDeleteCategory.name}”? Giao dịch cũ vẫn được giữ nguyên.</p><div className="category-action-buttons"><button type="button" className="category-dialog-cancel" disabled={categoryBusy} onClick={()=>setPendingDeleteCategory(null)}>Không</button><button type="button" className="category-dialog-delete" disabled={categoryBusy} onClick={deleteCategory}>{categoryBusy?"Đang xóa...":"Có, xóa"}</button></div></section>}</div>,document.body)}
     {showQrPanel&&<div className="account-panel-backdrop" onClick={()=>setShowQrPanel(false)}><section className="account-panel qr-wallet-panel" role="dialog" aria-modal="true" aria-label="Ví QR" onClick={e=>e.stopPropagation()}><div className="account-panel-title"><div><span className="eyebrow">MÃ THANH TOÁN CỦA BẠN</span><h2><QrCode size={19}/> Ví QR</h2></div><button type="button" className="icon-btn" onClick={()=>setShowQrPanel(false)} aria-label="Đóng"><X/></button></div><QrWalletManager qrCodes={qrCodes} setQrCodes={setQrCodes} userId={session.user.id} setToast={setToast} setActiveQrCode={setActiveQrCode} qrCodeName={qrCodeName} setQrCodeName={setQrCodeName} qrCodeBusy={qrCodeBusy} setQrCodeBusy={setQrCodeBusy}/></section></div>}
     {showWalletPanel&&<div className="account-panel-backdrop" onClick={()=>setShowWalletPanel(false)}><section className="account-panel" role="dialog" aria-modal="true" aria-label="Quản lý ví" onClick={e=>e.stopPropagation()}><div className="account-panel-title"><div><span className="eyebrow">TÀI SẢN CỦA BẠN</span><h2><Wallet size={19}/> Quản lý ví</h2></div><button type="button" className="icon-btn" onClick={()=>setShowWalletPanel(false)} aria-label="Đóng"><X/></button></div><div className="section-head"><h2>Danh sách ví</h2><button className="text-btn" onClick={()=>setShowWalletForm(true)}>+ Thêm ví</button></div><div className="category-editor wallet-manager">{(data.accounts||[]).map(name=><div className="category-manage-row wallet-manager-row" key={name}><span><b>{name}</b><small> · {money(byWallet.find(w=>w.name===name)?.net||0)}</small></span><div className="qr-wallet-card-actions wallet-manager-actions"><button type="button" title="Sửa tên ví" aria-label={"Sửa tên ví "+name} disabled={walletBusy} onClick={()=>renameWallet(name)}><Pencil size={14}/></button><button type="button" title="Xóa ví" aria-label={"Xóa ví "+name} disabled={walletBusy} onClick={()=>deleteWallet(name)}><Trash2 size={14}/></button></div></div>)}</div></section></div>}
-    {showAccountPanel&&<div className="account-panel-backdrop" onClick={()=>setShowAccountPanel(false)}><section className="account-panel" role="dialog" aria-modal="true" aria-label="Tài khoản và bảo mật" onClick={e=>e.stopPropagation()}><AccountSecurity user={session.user} onSignOut={signOut} onClose={()=>setShowAccountPanel(false)} onProfileUpdated={updatedUser=>setSession(current=>current?({...current,user:updatedUser}):current)} onAccountDeleted={async()=>{await clearReminderNotifications(session.user.id);try{localStorage.removeItem(cacheKey(session.user.id));localStorage.removeItem(pinStorageKey(session.user.id));localStorage.removeItem("mf.quicklock.bio.v1."+session.user.id);localStorage.removeItem("myfinance247.wallet-order."+session.user.id);localStorage.removeItem("myfinance247.qr-history."+session.user.id);localStorage.removeItem(qrCodesStorageKey(session.user.id));}catch{}await supabase.auth.signOut({scope:"local"});setShowAccountPanel(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setSelectedWallet("");setCloudReady(false);}}/></section></div>}
+    {showAccountPanel&&<div className="account-panel-backdrop" onClick={()=>setShowAccountPanel(false)}><section className="account-panel" role="dialog" aria-modal="true" aria-label="Tài khoản và bảo mật" onClick={e=>e.stopPropagation()}><AccountSecurity user={session.user} onSignOut={signOut} onClose={()=>setShowAccountPanel(false)} onProfileUpdated={updatedUser=>setSession(current=>current?({...current,user:updatedUser}):current)} onAccountDeleted={async()=>{await clearReminderNotifications(session.user.id);try{localStorage.removeItem(cacheKey(session.user.id));localStorage.removeItem(pinStorageKey(session.user.id));localStorage.removeItem("mf.quicklock.bio.v1."+session.user.id);localStorage.removeItem("myfinance247.wallet-order."+session.user.id);localStorage.removeItem("myfinance247.qr-history."+session.user.id);localStorage.removeItem(qrCodesStorageKey(session.user.id));}catch{}await supabase.auth.signOut({scope:"local"});setShowAccountPanel(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setWalletSorting(false);setCloudReady(false);}}/></section></div>}
     {showForm&&<div className="modal-backdrop" onClick={()=>setShowForm(false)}><div className="modal-sheet" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">GHI NHẬN MỚI</span><h2>Thêm giao dịch</h2></div><button className="icon-btn" onClick={()=>setShowForm(false)}><X/></button></div><div className="kind-switch transaction-kind-switch"><button className={form.kind==="income"?"active income":""} onClick={()=>setForm(f=>({...f,kind:"income",category:categoryRows.find(x=>x.flow_type==="income")?.canonical_name||""}))}>Thu</button><button className={form.kind==="expense"?"active expense":""} onClick={()=>setForm(f=>({...f,kind:"expense",category:categoryRows.find(x=>x.flow_type==="expense")?.canonical_name||""}))}>Chi</button><button className={form.kind.startsWith("loan_")?"active loan":""} onClick={()=>setForm(f=>({...f,kind:"loan_out"}))}>Vay/Nợ</button><button className={form.kind==="wallet_transfer"?"active transfer":""} onClick={()=>setForm(f=>({...f,kind:"wallet_transfer"}))}>Chuyển ví</button><button className={form.kind==="adjustment"?"active adjustment":""} onClick={()=>setForm(f=>({...f,kind:"adjustment",excludeAdjustment:true}))}>Điều chỉnh</button></div>
     {form.kind.startsWith("loan_")&&<><CompactPicker label="Loại khoản vay / nợ" value={{loan_out:"Cho người khác vay",loan_collect:"Thu hồi khoản đã cho vay",loan_in:"Mình đi vay / nhận nợ",loan_repay:"Trả khoản đang nợ"}[form.kind]} options={["Cho người khác vay","Thu hồi khoản đã cho vay","Mình đi vay / nhận nợ","Trả khoản đang nợ"]} tone="blue" onChange={value=>setForm(f=>({...f,kind:({"Cho người khác vay":"loan_out","Thu hồi khoản đã cho vay":"loan_collect","Mình đi vay / nhận nợ":"loan_in","Trả khoản đang nợ":"loan_repay"}[value]||f.kind)}))}/><label>Người liên quan<input placeholder="Tên người vay / chủ nợ" value={form.counterparty} onChange={e=>setForm(f=>({...f,counterparty:e.target.value}))}/></label></>}{form.kind==="wallet_transfer"&&<><CompactPicker label="Chọn ví nguồn" value={form.fromWallet} options={data.accounts||ACCOUNT_NAMES} onChange={value=>setForm(f=>({...f,fromWallet:value}))}/><CompactPicker label="Chọn ví nhận" value={form.toWallet} options={data.accounts||ACCOUNT_NAMES} onChange={value=>setForm(f=>({...f,toWallet:value}))}/></>}
      <label>Ngày giao dịch<input type="date" value={form.date} onChange={e=>setForm(f=>({...f,date:e.target.value}))}/></label><label>Số tiền (VND)<VndInput suggestions={amountSuggestions} pattern="[0-9.]*" autoComplete="off" placeholder="Ví dụ: 150000" value={form.amount} onChange={value=>setForm(f=>({...f,amount:value}))}/></label>{form.kind!=="wallet_transfer"&&<CompactPicker label="Ví / tài khoản" value={form.wallet} options={data.accounts||ACCOUNT_NAMES} onChange={value=>setForm(f=>({...f,wallet:value}))}/>}{form.kind==="adjustment"&&<><label>Hướng điều chỉnh<select value={form.adjustmentDirection} onChange={e=>setForm(f=>({...f,adjustmentDirection:e.target.value}))}><option value="increase">Tăng số dư</option><option value="decrease">Giảm số dư</option></select></label><label className="report-exclusion-toggle"><input type="checkbox" checked={!!form.excludeAdjustment} onChange={e=>setForm(f=>({...f,excludeAdjustment:e.target.checked}))}/> Không đưa khoản điều chỉnh này vào báo cáo Thu/Chi</label></>}{!form.kind.startsWith("loan_")&&form.kind!=="wallet_transfer"&&form.kind!=="adjustment"&&<CompactPicker label={form.kind==="income"?"Nguồn thu":"Danh mục chi"} value={form.category} options={[...new Map(categoryRows.filter(x=>x.flow_type===form.kind).map(x=>[String(x.canonical_name||"").trim().normalize("NFC").toLocaleLowerCase("vi"),x])).values()].sort((a,b)=>form.kind==="income"?(["Doanh thu bán hàng","Doanh thu Sửa chữa","Lãi nhập vốn","Rút tiết kiệm","Rút chứng khoán","Lương","Thưởng","Thu nhập khác"].indexOf(a.canonical_name)<0?99:["Doanh thu bán hàng","Doanh thu Sửa chữa","Lãi nhập vốn","Rút tiết kiệm","Rút chứng khoán","Lương","Thưởng","Thu nhập khác"].indexOf(a.canonical_name))- (["Doanh thu bán hàng","Doanh thu Sửa chữa","Lãi nhập vốn","Rút tiết kiệm","Rút chứng khoán","Lương","Thưởng","Thu nhập khác"].indexOf(b.canonical_name)<0?99:["Doanh thu bán hàng","Doanh thu Sửa chữa","Lãi nhập vốn","Rút tiết kiệm","Rút chứng khoán","Lương","Thưởng","Thu nhập khác"].indexOf(b.canonical_name)):String(a.canonical_name||"").localeCompare(String(b.canonical_name||""),"vi")).map(x=>x.canonical_name)} onChange={value=>setForm(f=>({...f,category:value}))} tone={form.kind==="income"?"green":"red"}/> }<label>Ghi chú<input placeholder="Nội dung giao dịch..." value={form.note} onChange={e=>setForm(f=>({...f,note:e.target.value}))}/></label><button className="primary-btn full" disabled={cloudBusy} onClick={addTx}><Check size={18}/> Lưu giao dịch</button></div></div>}

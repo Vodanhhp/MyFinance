@@ -3,6 +3,30 @@ import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
 import { Mail, ShieldCheck, LogOut, LoaderCircle, UserRound, Camera, Trash2, AlertTriangle, X } from "lucide-react";
 import { supabase } from "./lib/supabase";
 
+const pinKey = userId => "myfinance247.pin.v1." + userId;
+const bioKey = userId => "mf.quicklock.bio.v1." + userId;
+
+// So sánh passcode với bản ghi PBKDF2 đã lưu trên thiết bị.
+const verifyPin = async (pin, record) => {
+  if (!globalThis.crypto?.subtle || !record?.salt || !record?.hash) {
+    throw new Error("Dữ liệu passcode không hợp lệ hoặc thiết bị không hỗ trợ kiểm tra an toàn.");
+  }
+  const salt = Uint8Array.from(atob(record.salt), char => char.charCodeAt(0));
+  const expected = Uint8Array.from(atob(record.hash), char => char.charCodeAt(0));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(pin)), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({
+    name: "PBKDF2",
+    salt,
+    iterations: Number(record.iterations) || 150000,
+    hash: "SHA-256"
+  }, key, expected.length * 8);
+  const actual = new Uint8Array(bits);
+  if (actual.length !== expected.length) return false;
+  let difference = 0;
+  for (let i = 0; i < actual.length; i++) difference |= actual[i] ^ expected[i];
+  return difference === 0;
+};
+
 export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onAccountDeleted, onClose }) {
   const meta = user?.user_metadata || {};
   const [fullName, setFullName] = useState(meta.full_name || "");
@@ -16,6 +40,12 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onA
   const [quickPinConfirm,setQuickPinConfirm] = useState("");
   const [quickPinMessage,setQuickPinMessage] = useState("");
   const [quickPinError,setQuickPinError] = useState("");
+  const [pinEnabled,setPinEnabled] = useState(()=>{try{return !!localStorage.getItem(pinKey(user.id));}catch{return false;}});
+  const [pinView,setPinView] = useState("");
+  const [currentPin,setCurrentPin] = useState("");
+  const [newPin,setNewPin] = useState("");
+  const [newPinConfirm,setNewPinConfirm] = useState("");
+  const [pinBusy,setPinBusy] = useState(false);
   const [bioEnabled,setBioEnabled] = useState(()=>{try{return localStorage.getItem("mf.quicklock.bio.v1."+user.id)==="1";}catch{return false;}});
   const [deleteOpen,setDeleteOpen] = useState(false);
   const [deleteEmail,setDeleteEmail] = useState("");
@@ -50,20 +80,62 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onA
     } catch (e) { setProfileError(e.message || "Không xử lý được ảnh đại diện."); }
   };
 
+  // Ghi passcode mới dưới dạng PBKDF2-SHA256, không lưu chuỗi gốc.
+  const storePin = async pin => {
+    if(!globalThis.crypto?.subtle) throw new Error("Cần kết nối HTTPS để lưu passcode an toàn.");
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
+    const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},key,256);
+    const record={salt:btoa(String.fromCharCode(...salt)),hash:btoa(String.fromCharCode(...new Uint8Array(bits))),iterations:150000};
+    localStorage.setItem(pinKey(user.id),JSON.stringify(record));
+  };
+
+  const resetPinForms = () => { setQuickPin("");setQuickPinConfirm("");setCurrentPin("");setNewPin("");setNewPinConfirm(""); };
+
   const saveQuickPin = async event => {
     event.preventDefault(); setQuickPinError(""); setQuickPinMessage("");
     if(!/^\d{4,6}$/.test(quickPin)){setQuickPinError("Passcode phải gồm 4–6 chữ số.");return;}
     if(quickPin!==quickPinConfirm){setQuickPinError("Hai lần nhập passcode không khớp.");return;}
     try {
-      if(!globalThis.crypto?.subtle) throw new Error("Cần kết nối HTTPS để lưu passcode an toàn.");
-      const salt=crypto.getRandomValues(new Uint8Array(16));
-      const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(quickPin),"PBKDF2",false,["deriveBits"]);
-      const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},key,256);
-      const record={salt:btoa(String.fromCharCode(...salt)),hash:btoa(String.fromCharCode(...new Uint8Array(bits))),iterations:150000};
-      localStorage.setItem("myfinance247.pin.v1."+user.id,JSON.stringify(record));
-      setQuickPin("");setQuickPinConfirm("");setQuickPinMessage("Đã bật mở khóa bằng passcode trên thiết bị này.");
+      await storePin(quickPin);
+      resetPinForms(); setPinEnabled(true);
+      setQuickPinMessage("Đã bật mở khóa bằng passcode trên thiết bị này.");
     } catch(e){setQuickPinError(e.message||"Không lưu được passcode.");}
   };
+
+  const changePasscode = async event => {
+    event.preventDefault(); setQuickPinError(""); setQuickPinMessage("");
+    if(!/^\d{4,6}$/.test(newPin)){setQuickPinError("Passcode mới phải gồm 4–6 chữ số.");return;}
+    if(newPin!==newPinConfirm){setQuickPinError("Hai lần nhập passcode mới không khớp.");return;}
+    setPinBusy(true);
+    try {
+      const raw = localStorage.getItem(pinKey(user.id));
+      if(!raw) throw new Error("Thiết bị này chưa có passcode.");
+      if(!(await verifyPin(currentPin, JSON.parse(raw)))) throw new Error("Passcode hiện tại chưa đúng.");
+      await storePin(newPin);
+      resetPinForms(); setPinView("");
+      setQuickPinMessage("Đã đổi passcode.");
+    } catch(e){setQuickPinError(e.message||"Không đổi được passcode.");}
+    finally{setPinBusy(false);}
+  };
+
+  const removePasscode = async event => {
+    event.preventDefault(); setQuickPinError(""); setQuickPinMessage("");
+    setPinBusy(true);
+    try {
+      const raw = localStorage.getItem(pinKey(user.id));
+      if(!raw) throw new Error("Thiết bị này chưa có passcode.");
+      if(!(await verifyPin(currentPin, JSON.parse(raw)))) throw new Error("Passcode hiện tại chưa đúng.");
+      localStorage.removeItem(pinKey(user.id));
+      // Vân tay cần passcode làm phương án dự phòng, nên tắt luôn.
+      localStorage.removeItem(bioKey(user.id));
+      setBioEnabled(false); setPinEnabled(false); setPinView("");
+      resetPinForms();
+      setQuickPinMessage("Đã tắt passcode. Ứng dụng không khóa khi mở trên thiết bị này nữa.");
+    } catch(e){setQuickPinError(e.message||"Không tắt được passcode.");}
+    finally{setPinBusy(false);}
+  };
+
   const enableBiometric = async () => {
     setQuickPinError("");setQuickPinMessage("");
     try {
@@ -111,11 +183,29 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onA
       {profileMessage&&<div className="auth-message">{profileMessage}</div>}
     </form>
     <div className="profile-security-heading"><ShieldCheck size={18}/><b>Mở khóa nhanh</b></div>
-    <div className="category-editor"><form onSubmit={saveQuickPin}>
-      <label>Passcode 4–6 chữ số<input type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" value={quickPin} onChange={e=>setQuickPin(e.target.value.replace(/\D/g,""))} placeholder="Tạo mã mở khóa"/></label>
-      <label>Nhập lại passcode<input type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" value={quickPinConfirm} onChange={e=>setQuickPinConfirm(e.target.value.replace(/\D/g,""))} placeholder="Nhập lại mã"/></label>
-      <button className="primary-btn full">Lưu passcode</button>
-    </form>
+    <div className="category-editor">
+      {!pinEnabled&&<form onSubmit={saveQuickPin}>
+        <label>Passcode 4–6 chữ số<input type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" value={quickPin} onChange={e=>setQuickPin(e.target.value.replace(/\D/g,""))} placeholder="Tạo mã mở khóa"/></label>
+        <label>Nhập lại passcode<input type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" value={quickPinConfirm} onChange={e=>setQuickPinConfirm(e.target.value.replace(/\D/g,""))} placeholder="Nhập lại mã"/></label>
+        <button className="primary-btn full">Lưu passcode</button>
+      </form>}
+      {pinEnabled&&!pinView&&<>
+        <button type="button" className="setting-row" onClick={()=>{setPinView("change");setQuickPinError("");setQuickPinMessage("");resetPinForms();}}><ShieldCheck/><span><b>Đổi passcode</b><small>Cần nhập passcode hiện tại</small></span></button>
+        <button type="button" className="setting-row" onClick={()=>{setPinView("remove");setQuickPinError("");setQuickPinMessage("");resetPinForms();}}><Trash2/><span><b>Tắt passcode</b><small>Gỡ khóa mở ứng dụng và tắt luôn vân tay</small></span></button>
+      </>}
+      {pinEnabled&&pinView==="change"&&<form onSubmit={changePasscode}>
+        <label>Passcode hiện tại<input type="password" inputMode="numeric" maxLength={6} autoComplete="off" value={currentPin} onChange={e=>setCurrentPin(e.target.value.replace(/\D/g,""))} placeholder="Nhập passcode hiện tại" required/></label>
+        <label>Passcode mới<input type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" value={newPin} onChange={e=>setNewPin(e.target.value.replace(/\D/g,""))} placeholder="4–6 chữ số" required/></label>
+        <label>Nhập lại passcode mới<input type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" value={newPinConfirm} onChange={e=>setNewPinConfirm(e.target.value.replace(/\D/g,""))} placeholder="Nhập lại mã mới" required/></label>
+        <button className="primary-btn full" disabled={pinBusy}>{pinBusy?<LoaderCircle className="spin"/>:"Đổi passcode"}</button>
+        <button type="button" className="text-btn" onClick={()=>{setPinView("");resetPinForms();setQuickPinError("");}}>Hủy</button>
+      </form>}
+      {pinEnabled&&pinView==="remove"&&<form onSubmit={removePasscode}>
+        <div className="notice-card"><AlertTriangle size={20}/><div><b>Tắt khóa mở ứng dụng</b><p>Nhập passcode hiện tại để xác nhận. Sau đó ứng dụng sẽ không hỏi passcode hay vân tay khi mở trên thiết bị này.</p></div></div>
+        <label>Passcode hiện tại<input type="password" inputMode="numeric" maxLength={6} autoComplete="off" value={currentPin} onChange={e=>setCurrentPin(e.target.value.replace(/\D/g,""))} placeholder="Nhập passcode hiện tại" required/></label>
+        <button type="submit" className="danger-row" disabled={pinBusy||currentPin.length<4}><Trash2/><span><b>{pinBusy?"Đang kiểm tra...":"Tắt passcode"}</b></span></button>
+        <button type="button" className="text-btn" onClick={()=>{setPinView("");resetPinForms();setQuickPinError("");}}>Hủy, giữ passcode</button>
+      </form>}
     {bioEnabled?<button type="button" className="setting-row" onClick={disableBiometric}><ShieldCheck/><span><b>Tắt mở khóa vân tay</b></span></button>:<button type="button" className="setting-row" onClick={enableBiometric}><ShieldCheck/><span><b>Bật mở khóa bằng vân tay</b></span></button>}
     {quickPinError&&<div className="auth-message">{quickPinError}</div>}{quickPinMessage&&<div className="auth-message">{quickPinMessage}</div>}</div>
     <div className="profile-security-heading"><ShieldCheck size={18}/><b>Bảo mật tài khoản</b></div>
