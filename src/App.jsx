@@ -116,6 +116,19 @@ function CompactPicker({label,value,options,onChange,tone="green"}) {
 }
 
 const readCache = userId => { try { return JSON.parse(localStorage.getItem(cacheKey(userId))) || { transactions: [], accounts: [] }; } catch { return { transactions: [], accounts: [] }; } };
+// Cache chỉ để mở app nhanh khi chưa có mạng. Dữ liệu lớn có thể vượt hạn mức
+// localStorage (khoảng 5 MB), nên khi lỗi thì cắt bớt rồi mới bỏ hẳn.
+const saveDataCache = (userId, payload) => {
+  const key = cacheKey(userId);
+  const write = value => localStorage.setItem(key, JSON.stringify(value));
+  try { write(payload); return; } catch {}
+  try {
+    const trimmed = { ...payload, transactions: (payload.transactions || []).slice(0, 1500) };
+    write(trimmed);
+    return;
+  } catch {}
+  try { localStorage.removeItem(key); } catch {}
+};
 
 const keyId = () => globalThis.crypto?.randomUUID?.() || ("xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); }));
 const qrCodesStorageKey = userId => `myfinance247.qr-codes.v1.${userId}`;
@@ -174,6 +187,21 @@ const listLocalQr = async userId => {
     const bo=Number.isFinite(Number(b.order))?Number(b.order):Number.MAX_SAFE_INTEGER;
     return ao-bo||new Date(a.createdAt||0)-new Date(b.createdAt||0);
   });
+};
+const clearLocalQr = async userId => {
+  if (!userId) return;
+  const db=await openQrDb();
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction("qr-wallets","readwrite");
+    const store=tx.objectStore("qr-wallets");
+    const req=store.getAll();
+    req.onsuccess=()=>{req.result.filter(row=>row.userId===userId).forEach(row=>store.delete(row.key));};
+    req.onerror=()=>reject(req.error);
+    tx.oncomplete=resolve;
+    tx.onerror=()=>reject(tx.error||new Error("Không xóa được ảnh QR trên máy."));
+    tx.onabort=()=>reject(tx.error||new Error("Xóa ảnh QR đã bị hủy."));
+  });
+  db.close();
 };
 const deleteLocalQr = async (userId,id) => {
   const db=await openQrDb();
@@ -827,6 +855,35 @@ function MainApp() {
       .catch(()=>{biometricAttempted.current=false;});
   },[appIsActive,isLocked,session?.user?.id]);
 
+  // Nút Back của Android: đóng lớp đang mở trước, chỉ thoát khi đang ở Tổng quan.
+  const backAction = useRef(null);
+  backAction.current = () => {
+    if(showFirstLoginGuide)return true;
+    if(activeQrCode){setActiveQrCode(null);return true;}
+    if(categoryEditTarget||pendingDeleteCategory){if(!categoryBusy){setCategoryEditTarget(null);setPendingDeleteCategory(null);}return true;}
+    if(pendingDeleteWallet){if(!walletBusy)setPendingDeleteWallet("");return true;}
+    if(showForm){setShowForm(false);return true;}
+    if(showReminderForm){setShowReminderForm(false);return true;}
+    if(showImport){setShowImport(false);return true;}
+    if(showWalletForm){setShowWalletForm(false);return true;}
+    if(showWalletPanel){setShowWalletPanel(false);return true;}
+    if(showQrPanel){setShowQrPanel(false);return true;}
+    if(showCategoryPanel){setShowCategoryPanel(false);return true;}
+    if(showAccountPanel){setShowAccountPanel(false);return true;}
+    if(tab!=="home"){setTab("home");return true;}
+    return false;
+  };
+  useEffect(()=>{
+    if(!Capacitor.isNativePlatform())return;
+    let disposed=false;
+    let handle=null;
+    CapacitorApp.addListener("backButton",()=>{
+      const handled=backAction.current?.();
+      if(!handled)CapacitorApp.exitApp().catch(()=>{});
+    }).then(h=>{handle=h;if(disposed)h.remove();}).catch(error=>console.warn("Không đăng ký được nút Back:",error));
+    return()=>{disposed=true;handle?.remove();};
+  },[]);
+
   useEffect(()=>{
     const userId=session?.user?.id;
     if(!userId){setCloudReady(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setWalletSorting(false);return;}
@@ -1007,7 +1064,11 @@ function MainApp() {
     }catch(e){setGuideError(e.message||"Chưa lưu được trạng thái đã xem hướng dẫn. Hãy thử lại.");}
     finally{setGuideBusy(false);}
   };
-  useEffect(()=>{if(session?.user?.id&&cloudReady)localStorage.setItem(cacheKey(session.user.id),JSON.stringify(data));},[data,session?.user?.id,cloudReady]);
+  useEffect(()=>{
+    if(!session?.user?.id||!cloudReady)return;
+    try{saveDataCache(session.user.id,data);}
+    catch(error){console.warn("MyFinance cache save:",error);}
+  },[data,session?.user?.id,cloudReady]);
 
   // Lập lịch bằng Android native khi dữ liệu thay đổi; đồng bộ lại mỗi lần quay lại app.
   // Android có thể xóa exact alarms khi người dùng đổi quyền Alarms & reminders.
@@ -1631,7 +1692,7 @@ function MainApp() {
 {(categoryEditTarget||pendingDeleteCategory)&&createPortal(<div className="category-action-backdrop" onClick={()=>{if(!categoryBusy){setCategoryEditTarget(null);setPendingDeleteCategory(null);}}}>{categoryEditTarget&&<section className="category-action-dialog" role="dialog" aria-modal="true" aria-label="Sửa tên danh mục" onClick={e=>e.stopPropagation()}><h3>Sửa tên danh mục</h3><input autoFocus value={categoryEditTarget.name} onChange={e=>setCategoryEditTarget(v=>({...v,name:e.target.value}))} onKeyDown={e=>{if(e.key==="Enter")renameCategory();if(e.key==="Escape")setCategoryEditTarget(null);}}/><div className="category-action-buttons"><button type="button" className="category-dialog-cancel" disabled={categoryBusy} onClick={()=>setCategoryEditTarget(null)}>Hủy</button><button type="button" className="category-dialog-confirm" disabled={categoryBusy||!categoryEditTarget.name.trim()} onClick={renameCategory}>{categoryBusy?"Đang lưu...":"Lưu"}</button></div></section>}{pendingDeleteCategory&&<section className="category-action-dialog" role="alertdialog" aria-modal="true" aria-label="Xác nhận xóa danh mục" onClick={e=>e.stopPropagation()}><h3>Xác nhận xóa?</h3><p>Bạn có chắc muốn xóa danh mục “{pendingDeleteCategory.name}”? Giao dịch cũ vẫn được giữ nguyên.</p><div className="category-action-buttons"><button type="button" className="category-dialog-cancel" disabled={categoryBusy} onClick={()=>setPendingDeleteCategory(null)}>Không</button><button type="button" className="category-dialog-delete" disabled={categoryBusy} onClick={deleteCategory}>{categoryBusy?"Đang xóa...":"Có, xóa"}</button></div></section>}</div>,document.body)}
     {showQrPanel&&<div className="account-panel-backdrop" onClick={()=>setShowQrPanel(false)}><section className="account-panel qr-wallet-panel" role="dialog" aria-modal="true" aria-label="Ví QR" onClick={e=>e.stopPropagation()}><div className="account-panel-title"><div><span className="eyebrow">MÃ THANH TOÁN CỦA BẠN</span><h2><QrCode size={19}/> Ví QR</h2></div><button type="button" className="icon-btn" onClick={()=>setShowQrPanel(false)} aria-label="Đóng"><X/></button></div><QrWalletManager qrCodes={qrCodes} setQrCodes={setQrCodes} userId={session.user.id} setToast={setToast} setActiveQrCode={setActiveQrCode} qrCodeName={qrCodeName} setQrCodeName={setQrCodeName} qrCodeBusy={qrCodeBusy} setQrCodeBusy={setQrCodeBusy}/></section></div>}
     {showWalletPanel&&<div className="account-panel-backdrop" onClick={()=>setShowWalletPanel(false)}><section className="account-panel" role="dialog" aria-modal="true" aria-label="Quản lý ví" onClick={e=>e.stopPropagation()}><div className="account-panel-title"><div><span className="eyebrow">TÀI SẢN CỦA BẠN</span><h2><Wallet size={19}/> Quản lý ví</h2></div><button type="button" className="icon-btn" onClick={()=>setShowWalletPanel(false)} aria-label="Đóng"><X/></button></div><div className="section-head"><h2>Danh sách ví</h2><button className="text-btn" onClick={()=>setShowWalletForm(true)}>+ Thêm ví</button></div><div className="category-editor wallet-manager">{(data.accounts||[]).map(name=><div className="category-manage-row wallet-manager-row" key={name}><span><b>{name}</b><small> · {money(byWallet.find(w=>w.name===name)?.net||0)}</small></span><div className="qr-wallet-card-actions wallet-manager-actions"><button type="button" title="Sửa tên ví" aria-label={"Sửa tên ví "+name} disabled={walletBusy} onClick={()=>renameWallet(name)}><Pencil size={14}/></button><button type="button" title="Xóa ví" aria-label={"Xóa ví "+name} disabled={walletBusy} onClick={()=>deleteWallet(name)}><Trash2 size={14}/></button></div></div>)}</div></section></div>}
-    {showAccountPanel&&<div className="account-panel-backdrop" onClick={()=>setShowAccountPanel(false)}><section className="account-panel" role="dialog" aria-modal="true" aria-label="Tài khoản và bảo mật" onClick={e=>e.stopPropagation()}><AccountSecurity user={session.user} onSignOut={signOut} onClose={()=>setShowAccountPanel(false)} onProfileUpdated={updatedUser=>setSession(current=>current?({...current,user:updatedUser}):current)} onAccountDeleted={async()=>{await clearReminderNotifications(session.user.id);try{localStorage.removeItem(cacheKey(session.user.id));localStorage.removeItem(pinStorageKey(session.user.id));localStorage.removeItem("mf.quicklock.bio.v1."+session.user.id);localStorage.removeItem("myfinance247.wallet-order."+session.user.id);localStorage.removeItem("myfinance247.qr-history."+session.user.id);localStorage.removeItem(qrCodesStorageKey(session.user.id));}catch{}await supabase.auth.signOut({scope:"local"});setShowAccountPanel(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setWalletSorting(false);setCloudReady(false);}}/></section></div>}
+    {showAccountPanel&&<div className="account-panel-backdrop" onClick={()=>setShowAccountPanel(false)}><section className="account-panel" role="dialog" aria-modal="true" aria-label="Tài khoản và bảo mật" onClick={e=>e.stopPropagation()}><AccountSecurity user={session.user} onSignOut={signOut} onClose={()=>setShowAccountPanel(false)} onProfileUpdated={updatedUser=>setSession(current=>current?({...current,user:updatedUser}):current)} onAccountDeleted={async()=>{await clearReminderNotifications(session.user.id);try{await clearLocalQr(session.user.id);}catch(error){console.warn("MyFinance QR cleanup:",error);}try{localStorage.removeItem(cacheKey(session.user.id));localStorage.removeItem(pinStorageKey(session.user.id));localStorage.removeItem("mf.quicklock.bio.v1."+session.user.id);localStorage.removeItem("myfinance247.wallet-order."+session.user.id);localStorage.removeItem("myfinance247.qr-history."+session.user.id);localStorage.removeItem(qrCodesStorageKey(session.user.id));}catch{}await supabase.auth.signOut({scope:"local"});setShowAccountPanel(false);setData({transactions:[],accounts:[]});setReminders([]);setCategoryRows([]);setAccountOpeningBalances({});setWalletOrder([]);setWalletSorting(false);setCloudReady(false);}}/></section></div>}
     {showForm&&<div className="modal-backdrop" onClick={()=>setShowForm(false)}><div className="modal-sheet" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">GHI NHẬN MỚI</span><h2>Thêm giao dịch</h2></div><button className="icon-btn" onClick={()=>setShowForm(false)}><X/></button></div><div className="kind-switch transaction-kind-switch"><button className={form.kind==="income"?"active income":""} onClick={()=>setForm(f=>({...f,kind:"income",category:categoryRows.find(x=>x.flow_type==="income")?.canonical_name||""}))}>Thu</button><button className={form.kind==="expense"?"active expense":""} onClick={()=>setForm(f=>({...f,kind:"expense",category:categoryRows.find(x=>x.flow_type==="expense")?.canonical_name||""}))}>Chi</button><button className={form.kind.startsWith("loan_")?"active loan":""} onClick={()=>setForm(f=>({...f,kind:"loan_out"}))}>Vay/Nợ</button><button className={form.kind==="wallet_transfer"?"active transfer":""} onClick={()=>setForm(f=>({...f,kind:"wallet_transfer"}))}>Chuyển ví</button><button className={form.kind==="adjustment"?"active adjustment":""} onClick={()=>setForm(f=>({...f,kind:"adjustment",excludeAdjustment:true}))}>Điều chỉnh</button></div>
     {form.kind.startsWith("loan_")&&<><CompactPicker label="Loại khoản vay / nợ" value={{loan_out:"Cho người khác vay",loan_collect:"Thu hồi khoản đã cho vay",loan_in:"Mình đi vay / nhận nợ",loan_repay:"Trả khoản đang nợ"}[form.kind]} options={["Cho người khác vay","Thu hồi khoản đã cho vay","Mình đi vay / nhận nợ","Trả khoản đang nợ"]} tone="blue" onChange={value=>setForm(f=>({...f,kind:({"Cho người khác vay":"loan_out","Thu hồi khoản đã cho vay":"loan_collect","Mình đi vay / nhận nợ":"loan_in","Trả khoản đang nợ":"loan_repay"}[value]||f.kind)}))}/><label>Người liên quan<input placeholder="Tên người vay / chủ nợ" value={form.counterparty} onChange={e=>setForm(f=>({...f,counterparty:e.target.value}))}/></label></>}{form.kind==="wallet_transfer"&&<><CompactPicker label="Chọn ví nguồn" value={form.fromWallet} options={data.accounts||ACCOUNT_NAMES} onChange={value=>setForm(f=>({...f,fromWallet:value}))}/><CompactPicker label="Chọn ví nhận" value={form.toWallet} options={data.accounts||ACCOUNT_NAMES} onChange={value=>setForm(f=>({...f,toWallet:value}))}/></>}
      <label>Ngày giao dịch<input type="date" value={form.date} onChange={e=>setForm(f=>({...f,date:e.target.value}))}/></label><label>Số tiền (VND)<VndInput suggestions={amountSuggestions} pattern="[0-9.]*" autoComplete="off" placeholder="Ví dụ: 150000" value={form.amount} onChange={value=>setForm(f=>({...f,amount:value}))}/></label>{form.kind!=="wallet_transfer"&&<CompactPicker label="Ví / tài khoản" value={form.wallet} options={data.accounts||ACCOUNT_NAMES} onChange={value=>setForm(f=>({...f,wallet:value}))}/>}{form.kind==="adjustment"&&<><label>Hướng điều chỉnh<select value={form.adjustmentDirection} onChange={e=>setForm(f=>({...f,adjustmentDirection:e.target.value}))}><option value="increase">Tăng số dư</option><option value="decrease">Giảm số dư</option></select></label><label className="report-exclusion-toggle"><input type="checkbox" checked={!!form.excludeAdjustment} onChange={e=>setForm(f=>({...f,excludeAdjustment:e.target.checked}))}/> Không đưa khoản điều chỉnh này vào báo cáo Thu/Chi</label></>}{!form.kind.startsWith("loan_")&&form.kind!=="wallet_transfer"&&form.kind!=="adjustment"&&<CompactPicker label={form.kind==="income"?"Nguồn thu":"Danh mục chi"} value={form.category} options={[...new Map(categoryRows.filter(x=>x.flow_type===form.kind).map(x=>[String(x.canonical_name||"").trim().normalize("NFC").toLocaleLowerCase("vi"),x])).values()].sort((a,b)=>form.kind==="income"?(["Doanh thu bán hàng","Doanh thu Sửa chữa","Lãi nhập vốn","Rút tiết kiệm","Rút chứng khoán","Lương","Thưởng","Thu nhập khác"].indexOf(a.canonical_name)<0?99:["Doanh thu bán hàng","Doanh thu Sửa chữa","Lãi nhập vốn","Rút tiết kiệm","Rút chứng khoán","Lương","Thưởng","Thu nhập khác"].indexOf(a.canonical_name))- (["Doanh thu bán hàng","Doanh thu Sửa chữa","Lãi nhập vốn","Rút tiết kiệm","Rút chứng khoán","Lương","Thưởng","Thu nhập khác"].indexOf(b.canonical_name)<0?99:["Doanh thu bán hàng","Doanh thu Sửa chữa","Lãi nhập vốn","Rút tiết kiệm","Rút chứng khoán","Lương","Thưởng","Thu nhập khác"].indexOf(b.canonical_name)):String(a.canonical_name||"").localeCompare(String(b.canonical_name||""),"vi")).map(x=>x.canonical_name)} onChange={value=>setForm(f=>({...f,category:value}))} tone={form.kind==="income"?"green":"red"}/> }<label>Ghi chú<input placeholder="Nội dung giao dịch..." value={form.note} onChange={e=>setForm(f=>({...f,note:e.target.value}))}/></label><button className="primary-btn full" disabled={cloudBusy} onClick={addTx}><Check size={18}/> Lưu giao dịch</button></div></div>}
