@@ -18,7 +18,7 @@ const secretKey = readKeySet("SUPABASE_SECRET_KEYS").default
   || "";
 
 const ALLOWED_ORIGINS = new Set([
-  "https://myfinance.vieclamhp247.com",
+  "https://vodanhhp.github.io/MyFinance",
   "https://vodanhhp.github.io",
   "http://localhost:5173",
   "http://localhost",
@@ -32,7 +32,7 @@ function responseHeaders(origin: string | null) {
   return {
     "Access-Control-Allow-Origin": origin && ALLOWED_ORIGINS.has(origin)
       ? origin
-      : "https://myfinance.vieclamhp247.com",
+      : "https://vodanhhp.github.io/MyFinance",
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",

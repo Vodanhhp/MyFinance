@@ -23,7 +23,7 @@ npm run dev
 ```
 
 ## Xuất bản
-- Bản web chạy tại `https://myfinance.vieclamhp247.com/`, theo tên miền riêng trong `CNAME`.
+- Bản web chạy tại `https://vodanhhp.github.io/MyFinance/`, theo tên miền riêng trong `CNAME`.
 - `vite.config.js` đặt `base: "/"`, nên chỉ deploy ở gốc tên miền. Deploy vào đường dẫn con như `/MyFinance/` sẽ trắng trang.
 - Deploy GitHub Pages chạy thủ công bằng workflow `deploy.yml`.
 - APK Android do workflow `build-apk.yml` build; cũng có thể build trên máy có Android SDK.

@@ -72,12 +72,13 @@ jobs:
 
       - name: Verify APK does not depend on the MyFinance website domain
         run: |
-          # The only allowed use of the website domain is the payment return
-          # bridge page (VietQR needs an http(s) url). Any other use fails.
+          # The only allowed uses of the website domain are the return bridge
+          # pages (VietQR needs an http(s) url; the auth deep link must come back
+          # through https so the browser can open the app). Any other use fails.
           python3 - <<'PY'
           from pathlib import Path
-          domain = "myfinance.vieclamhp247.com"
-          allowed = "/payment-return.html"
+          domain = "vodanhhp.github.io"
+          allowed_prefixes = ("/MyFinance/payment-return.html", "/MyFinance/auth-return.html")
           bad = []
           for path in Path("dist").rglob("*"):
               if not path.is_file():
@@ -92,7 +93,7 @@ jobs:
                   if index < 0:
                       break
                   start = index + len(domain)
-                  if not text.startswith(allowed, start):
+                  if not text.startswith(allowed_prefixes, start):
                       bad.append(f"{path}:{index}")
           if bad:
               print("Unexpected dependency on the MyFinance website domain:")

@@ -3,7 +3,7 @@
 Cập nhật lần cuối: 09/12/2026
 
 ## Trạng thái hiện tại
-- Ứng dụng MyFinance đang chạy tại: https://myfinance.vieclamhp247.com/
+- Ứng dụng MyFinance đang chạy tại: https://vodanhhp.github.io/MyFinance/
 - Repository: `Vodanhhp/MyFinance`, nhánh `main`.
 - Triển khai bằng GitHub Pages; không sử dụng Vercel.
 - Dữ liệu tài chính dùng Supabase project Loto Lab, chỉ thao tác với các đối tượng có tiền tố `mf_`.
@@ -637,3 +637,5 @@ Cập nhật lần cuối: 09/12/2026
 - Sửa giao diện (đổi bố cục, màu, màn hình): cộng 1 vào số đầu. Ví dụ 1.0.4 → 2.0.4.
 - Chỉ cộng một lần cho mỗi đợt sửa; ghi lại mốc mới và nội dung sửa vào file này.
 - Đã áp dụng: 1.0.4 → **2.0.4** cho đợt đổi giao diện màn hình đăng nhập, thêm nút đổi/tắt passcode và kéo thả sắp xếp ví.
+- 21/12/2026 (2.0.5): sửa chậm quay lại app sau khi đăng nhập Google. Trước đây `redirect_to` là deep link `com.vieclamhp247.myfinance://auth/callback`, Chrome không mở được scheme nên phải chờ báo lỗi. Nay dùng trang cầu nối `https://vodanhhp.github.io/MyFinance/auth-return.html` (tệp `public/auth-return.html`) để chuyển `code`/`state`/`error` về app. Cần trang này đã deploy lên GitHub Pages thì APK mới đăng nhập được.
+- 21/12/2026: bỏ tên miền riêng, web chạy tại `https://vodanhhp.github.io/MyFinance/`. Đã xóa tệp `CNAME`, đặt `VITE_BASE_PATH=/MyFinance/` trong `.github/workflows/deploy.yml` (APK vẫn dùng base `/`). Trang cầu nối đăng nhập và thanh toán đổi sang `https://vodanhhp.github.io/MyFinance/auth-return.html` và `.../payment-return.html`, nên không còn phụ thuộc tên miền riêng.

@@ -148,7 +148,7 @@ const money = n => VND_FORMAT.format(Number(n) || 0) + " ₫";
 const FALLBACK_BANK_APPS = [{ appId: "icb", appName: "VietinBank iPay", deeplink: "https://dl.vietqr.io/pay?app=icb", autofill: 1 }, { appId: "acb", appName: "ACB ONE", deeplink: "https://dl.vietqr.io/pay?app=acb", autofill: 1 }, { appId: "mb", appName: "MB Bank", deeplink: "https://dl.vietqr.io/pay?app=mb", autofill: 1 }];
 // VietQR chỉ chuyển dữ liệu khi url là http(s). Scheme riêng làm nó trả về lệnh mở app rỗng.
 // Trang này là cầu nối: ngân hàng mở trang, trang mở lại app qua scheme riêng.
-const PAYMENT_RETURN_URL = "https://myfinance.vieclamhp247.com/payment-return.html";
+const PAYMENT_RETURN_URL = "https://vodanhhp.github.io/MyFinance/payment-return.html";
 const normalizeTransferText = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^\x20-\x7E]/g, " ").replace(/\s+/g, " ").trim();
 
 export default function PaymentPage({ wallets = [], categories = [], onConfirmPayment, userId = "user", supabaseClient }) {

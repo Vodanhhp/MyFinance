@@ -4,7 +4,7 @@ import { App as CapacitorApp } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
 import { Capacitor } from "@capacitor/core";
 
-const MYFINANCE_AUTH_REDIRECT = "com.vieclamhp247.myfinance://auth/callback";
+const MYFINANCE_AUTH_REDIRECT = "https://vodanhhp.github.io/MyFinance/auth-return.html";
 import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
 import { Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, BarChart3, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Download, Eye, EyeOff, FileSpreadsheet, Filter, Fingerprint, Home, Plus, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, Wallet, X, LogOut, LockKeyhole, Mail, Phone, LoaderCircle, PiggyBank, Banknote, Landmark, UserRound, Pencil, QrCode, CalendarDays } from "lucide-react";
 import { CATEGORY_MAP, TRANSFER_GROUPS, categoryFor } from "./category-map";

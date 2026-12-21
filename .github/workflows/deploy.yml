@@ -27,6 +27,7 @@ jobs:
       - name: Build mobile-first app
         run: npm run build
         env:
+          VITE_BASE_PATH: /MyFinance/
           VITE_SUPABASE_URL: https://dwugmvuzmsclqxqlsldz.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_iDAzLmHQC4wOVBFWoelfwA_ERQgGjrJ
       - name: Configure Pages

@@ -16,6 +16,7 @@ const stripRemoteGoogleFonts = {
   },
 };
 
-// App dùng tên miền riêng (CNAME) nên chạy ở gốc "/".
-// Nếu deploy vào đường dẫn con như /MyFinance/ thì phải đổi base cho khớp.
-export default defineConfig({ base: "/", plugins: [stripRemoteGoogleFonts, react()] });
+// Web deploy trên GitHub Pages mặc định (đường dẫn con /MyFinance/): đặt base
+// bằng biến môi trường VITE_BASE_PATH trong workflow deploy.
+// APK và chạy local dùng gốc "/" (mặc định).
+export default defineConfig({ base: process.env.VITE_BASE_PATH || "/", plugins: [stripRemoteGoogleFonts, react()] });
