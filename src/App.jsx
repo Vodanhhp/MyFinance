@@ -544,18 +544,27 @@ function AuthScreen() {
       setBusy(false);
     }
   };
-  return <div className="auth-shell"><div className="auth-card">
-    <div className="brand auth-brand"><div className="brand-mark">247</div><div><b>MyFinance</b><small>Quản lý tài chính cá nhân</small></div></div>
-    <div className="auth-symbol"><LockKeyhole size={25}/></div>
-    <h1>Đăng nhập MyFinance</h1>
-    <p className="auth-intro">Sử dụng tài khoản Google để đăng nhập hoặc tạo tài khoản mới. Dữ liệu tài chính được lưu riêng theo từng tài khoản.</p>
+  return <div className="auth-shell"><div className="auth-card auth-login-card">
+    <div className="auth-hero">
+      <div className="auth-logo" aria-hidden="true">247</div>
+      <b className="auth-app-name">MyFinance</b>
+      <small className="auth-app-tag">Quản lý tài chính cá nhân</small>
+    </div>
+    <h1>Chào mừng trở lại</h1>
+    <p className="auth-intro">Đăng nhập để xem ví, giao dịch và lịch nhắc của bạn.</p>
+    <ul className="auth-benefits">
+      <li><ShieldCheck size={16}/><span>Dữ liệu tách riêng theo tài khoản</span></li>
+      <li><Cloud size={16}/><span>Đồng bộ an toàn với Supabase</span></li>
+      <li><Smartphone size={16}/><span>Mở khoá bằng passcode hoặc vân tay</span></li>
+    </ul>
     <button type="button" className="google-auth-btn" onClick={signInWithGoogle} disabled={busy}>
       <span className="google-auth-mark" aria-hidden="true">G</span>
       <span>{busy ? "Đang kết nối Google..." : "Tiếp tục với Google"}</span>
       {busy && <LoaderCircle className="spin" size={17}/>} 
     </button>
     {error && <div className="auth-message" role="alert">{error}</div>}
-    <small className="auth-foot">Đăng nhập an toàn · Không cần tạo mật khẩu MyFinance · Mỗi tài khoản có dữ liệu riêng</small>
+    <small className="auth-foot">Không cần tạo mật khẩu MyFinance.</small>
+    <small className="auth-foot auth-foot-sub">Đăng nhập an toàn bằng tài khoản Google.</small>
   </div></div>;
 }
 

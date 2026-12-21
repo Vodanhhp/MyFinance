@@ -1860,3 +1860,88 @@ html.myfinance-android .fab-btn{bottom:calc(82px + env(safe-area-inset-bottom))}
     outline-offset:2px;
   }
 }
+
+/* Màn hình đăng nhập: hero thương hiệu, nút Google tông vàng, chữ dễ đọc hơn */
+.auth-card.auth-login-card{padding:26px 22px 22px}
+.auth-hero{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  margin:0 0 18px;
+  text-align:center;
+}
+.auth-logo{
+  width:56px;
+  height:56px;
+  display:grid;
+  place-items:center;
+  margin-bottom:8px;
+  border-radius:18px;
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:-.8px;
+  color:#f0d9a4;
+  background:linear-gradient(145deg,#0d3a2a,#071c15);
+  border:1px solid rgba(212,175,106,.55);
+  box-shadow:0 0 0 6px rgba(212,175,106,.08),0 10px 26px rgba(0,0,0,.35);
+}
+.auth-app-name{font-size:18px;letter-spacing:-.4px;color:#f3eede}
+.auth-app-tag{font-size:9px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#8b9a91}
+.auth-login-card h1{text-align:center;font-size:24px;margin:0 0 8px}
+.auth-login-card .auth-intro{text-align:center;font-size:13px;line-height:1.55;margin:0 0 16px}
+.auth-benefits{
+  list-style:none;
+  margin:0 0 18px;
+  padding:12px 14px;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  border-radius:14px;
+  border:1px solid rgba(212,175,106,.22);
+  background:rgba(212,175,106,.06);
+}
+.auth-benefits li{display:flex;align-items:center;gap:9px;font-size:12px;line-height:1.35;color:#c3cec7}
+.auth-benefits li svg{flex:0 0 auto;color:#e8c987}
+.auth-card.auth-login-card .google-auth-btn{
+  min-height:52px;
+  border-radius:14px;
+  border:1px solid rgba(154,116,42,.6);
+  background:linear-gradient(145deg,#f2d391,#d4af6a);
+  color:#2a1f08;
+  font-size:14px;
+  font-weight:800;
+  box-shadow:0 10px 26px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.auth-card.auth-login-card .google-auth-btn:hover{background:linear-gradient(145deg,#f6dba2,#dcb975);border-color:rgba(154,116,42,.75)}
+.auth-card.auth-login-card .google-auth-btn:active{transform:scale(.99)}
+.auth-card.auth-login-card .google-auth-btn:disabled{opacity:.7;cursor:wait}
+.auth-card.auth-login-card .google-auth-mark{
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  background:#fff;
+  -webkit-background-clip:border-box;
+  background-clip:border-box;
+  color:#4285f4;
+  font-size:17px;
+  line-height:1;
+}
+.auth-card.auth-login-card .auth-foot{font-size:11px;margin-top:10px;line-height:1.5}
+.auth-card.auth-login-card .auth-foot-sub{margin-top:2px;font-size:10px}
+
+html[data-theme="light"] .auth-logo{
+  color:#8a641f;
+  background:linear-gradient(145deg,#fffdf6,#f3e9d2);
+  border-color:rgba(154,116,42,.5);
+  box-shadow:0 0 0 6px rgba(154,116,42,.09),0 10px 24px rgba(31,45,36,.13);
+}
+html[data-theme="light"] .auth-app-name{color:#1f2b25}
+html[data-theme="light"] .auth-app-tag{color:#8a9a90}
+html[data-theme="light"] .auth-benefits{
+  border-color:rgba(154,116,42,.28);
+  background:rgba(154,116,42,.07);
+}
+html[data-theme="light"] .auth-benefits li{color:#4d6155}
+html[data-theme="light"] .auth-benefits li svg{color:#9a7229}
+html[data-theme="light"] .auth-card.auth-login-card .google-auth-btn{color:#2a1f08}
