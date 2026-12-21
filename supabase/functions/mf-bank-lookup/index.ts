@@ -11,6 +11,7 @@ const ALLOWED_ORIGINS = new Set([
   "https://localhost",
   "capacitor://localhost",
   "ionic://localhost",
+  "https://app.myfinance247.local",
 ]);
 let cachedToken = "";
 let tokenExpiresAt = 0;

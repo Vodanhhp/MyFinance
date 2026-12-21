@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const MCP_URL = "https://mcp.algolab.vn/free";
-const ALLOWED_ORIGINS = new Set(["https://myfinance.vieclamhp247.com","https://vodanhhp.github.io","http://localhost:5173"]);
+const ALLOWED_ORIGINS = new Set(["https://myfinance.vieclamhp247.com","https://vodanhhp.github.io","http://localhost:5173","https://app.myfinance247.local"]);
 const corsHeaders = (origin: string | null) => ({
   "Access-Control-Allow-Origin": origin && ALLOWED_ORIGINS.has(origin) ? origin : "https://myfinance.vieclamhp247.com",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",

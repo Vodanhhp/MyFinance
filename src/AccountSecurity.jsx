@@ -28,7 +28,7 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onA
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [deleteOpen,setDeleteOpen] = useState(false);
-  const [deletePassword,setDeletePassword] = useState("");
+  const [deleteEmail,setDeleteEmail] = useState("");
   const [deletePhrase,setDeletePhrase] = useState("");
   const [deleteBusy,setDeleteBusy] = useState(false);
   const [deleteError,setDeleteError] = useState("");
@@ -178,26 +178,32 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onA
     {error&&<div className="auth-message">{error}</div>}
     {message&&<div className="auth-message">{message}</div>}
     <button className="danger-row" onClick={onSignOut}><LogOut/><span><b>Đăng xuất</b></span></button>
-    <button type="button" className="danger-row" onClick={()=>{setDeleteOpen(v=>!v);setDeletePassword("");setDeletePhrase("");setDeleteError("");}}><Trash2/><span><b>Xóa tài khoản MyFinance</b><small>Xóa vĩnh viễn tài khoản và dữ liệu tài chính</small></span></button>
+    <button type="button" className="danger-row" onClick={()=>{setDeleteOpen(v=>!v);setDeleteEmail("");setDeletePhrase("");setDeleteError("");}}><Trash2/><span><b>Xóa tài khoản MyFinance</b><small>Xóa vĩnh viễn tài khoản và dữ liệu tài chính</small></span></button>
     {deleteOpen&&<div className="category-editor account-delete-box">
       <div className="notice-card"><AlertTriangle size={20}/><div><b>Cảnh báo: không thể hoàn tác</b><p>Tài khoản đăng nhập và toàn bộ ví, giao dịch, lịch nhắc, danh mục và lịch sử nhập dữ liệu của tài khoản này sẽ bị xóa vĩnh viễn. Không ảnh hưởng dữ liệu của tài khoản khác.</p></div></div>
       <form onSubmit={async event=>{
         event.preventDefault();setDeleteBusy(true);setDeleteError("");
         try{
           if(deletePhrase!=="XOA TAI KHOAN")throw new Error("Hãy nhập chính xác cụm từ XOA TAI KHOAN.");
-          const {data:result,error:invokeError}=await supabase.functions.invoke("mf-delete-account",{body:{}});
-          if(invokeError)throw invokeError;
+          if(!deleteEmail.trim()||deleteEmail.trim().toLowerCase()!==String(user.email||"").toLowerCase())throw new Error("Email xác nhận chưa khớp với tài khoản đang đăng nhập.");
+          const {data:result,error:invokeError}=await supabase.functions.invoke("mf-delete-account",{body:{confirmEmail:deleteEmail.trim(),confirmPhrase:deletePhrase}});
+          if(invokeError){
+            let detail="";
+            try{const payload=await invokeError.context?.json?.();detail=payload?.error||"";}catch{}
+            throw new Error(detail||invokeError.message||"Không gọi được máy chủ xóa tài khoản.");
+          }
           if(result?.error)throw new Error(result.error);
           await onAccountDeleted?.();
         }catch(e){setDeleteError(e.message||"Không xóa được tài khoản. Vui lòng thử lại.");}
         finally{setDeleteBusy(false);}
       }}>
-        <p className="auth-intro">Để bảo vệ tài khoản, yêu cầu xóa chỉ được chấp nhận trong vòng 10 phút sau lần đăng nhập Google gần nhất. Nếu phiên đã cũ, hãy đăng xuất và đăng nhập lại bằng Google trước khi thử tiếp.</p>
+        <p className="auth-intro">Tài khoản MyFinance đăng nhập bằng Google nên không cần mật khẩu để xóa. Để tránh xóa nhầm, hãy nhập đúng email đang đăng nhập và cụm từ xác nhận bên dưới.</p>
+        <label>Email tài khoản<input type="email" value={deleteEmail} onChange={e=>setDeleteEmail(e.target.value)} autoComplete="email" placeholder={user.email||""} required/></label>
         <label>Nhập chính xác cụm từ xác nhận<input value={deletePhrase} onChange={e=>setDeletePhrase(e.target.value)} autoCapitalize="characters" placeholder="XOA TAI KHOAN" required/></label>
         {deleteError&&<div className="auth-message">{deleteError}</div>}
-        <button type="submit" className="danger-row" disabled={deleteBusy||deletePhrase!=="XOA TAI KHOAN"}><Trash2/><span><b>{deleteBusy?"Đang xác thực và xóa...":"Xác nhận xóa vĩnh viễn"}</b></span></button>
+        <button type="submit" className="danger-row" disabled={deleteBusy||deletePhrase!=="XOA TAI KHOAN"||!deleteEmail.trim()}><Trash2/><span><b>{deleteBusy?"Đang xác thực và xóa...":"Xác nhận xóa vĩnh viễn"}</b></span></button>
       </form>
-      <button type="button" className="text-btn" onClick={()=>{setDeleteOpen(false);setDeletePassword("");setDeletePhrase("");}}>Hủy, giữ tài khoản</button>
+      <button type="button" className="text-btn" onClick={()=>{setDeleteOpen(false);setDeleteEmail("");setDeletePhrase("");}}>Hủy, giữ tài khoản</button>
     </div>}
   </div>;
 }

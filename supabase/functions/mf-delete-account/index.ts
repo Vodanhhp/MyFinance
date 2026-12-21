@@ -25,6 +25,7 @@ const ALLOWED_ORIGINS = new Set([
   "https://localhost",
   "capacitor://localhost",
   "ionic://localhost",
+  "https://app.myfinance247.local",
 ]);
 
 function responseHeaders(origin: string | null) {
@@ -59,8 +60,11 @@ Deno.serve(async (req: Request) => {
     if (!token) return json({ error: "Phiên đăng nhập không hợp lệ. Hãy đăng nhập lại." }, 401, headers);
 
     const body = await req.json().catch(() => ({}));
-    const password = typeof body?.password === "string" ? body.password : "";
-    if (!password) return json({ error: "Cần nhập mật khẩu hiện tại để xác thực." }, 400, headers);
+    const confirmEmail = typeof body?.confirmEmail === "string" ? body.confirmEmail.trim().toLowerCase() : "";
+    const confirmPhrase = typeof body?.confirmPhrase === "string" ? body.confirmPhrase.trim() : "";
+    if (confirmPhrase !== "XOA TAI KHOAN") {
+      return json({ error: "Cụm từ xác nhận chưa đúng." }, 400, headers);
+    }
 
     const userClient = createClient(SUPABASE_URL, publishableKey, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
@@ -71,12 +75,10 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Không xác minh được tài khoản đang đăng nhập. Hãy đăng nhập lại." }, 401, headers);
     }
 
-    const { data: verified, error: passwordError } = await userClient.auth.signInWithPassword({
-      email: user.email,
-      password,
-    });
-    if (passwordError || verified?.user?.id !== user.id) {
-      return json({ error: "Mật khẩu hiện tại không chính xác." }, 401, headers);
+    // Tài khoản MyFinance đăng nhập bằng Google nên không có mật khẩu MyFinance.
+    // Xác thực bằng email đang đăng nhập và cụm từ xác nhận đã gửi ở trên.
+    if (confirmEmail !== user.email.trim().toLowerCase()) {
+      return json({ error: "Email xác nhận chưa khớp với tài khoản đang đăng nhập." }, 400, headers);
     }
 
     const adminClient = createClient(SUPABASE_URL, secretKey, {
