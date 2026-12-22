@@ -585,57 +585,28 @@ function AuthScreen() {
       setBusy(false);
     }
   };
-  return <div className="auth-shell auth-welcome-shell">
-    <div className="auth-card auth-login-card auth-welcome-card">
-      <div className="auth-brand-row">
-        <div className="auth-logo" aria-hidden="true">247</div>
-        <div className="auth-brand-copy">
-          <b>MYFINANCE <span>247</span></b>
-          <small>QUẢN LÝ TÀI CHÍNH CỦA BẠN</small>
-        </div>
-        <span className="auth-secure-pill"><ShieldCheck size={13}/> AN TOÀN</span>
-      </div>
-
-      <div className="auth-preview" aria-hidden="true">
-        <div className="auth-preview-top">
-          <span>TỔNG TÀI SẢN</span>
-          <span className="auth-preview-dot"><i/> DỮ LIỆU CỦA BẠN</span>
-        </div>
-        <div className="auth-preview-balance">•••••••• <small>₫</small></div>
-        <div className="auth-preview-divider"/>
-        <div className="auth-preview-bottom">
-          <div className="auth-preview-metric">
-            <small><i className="income-dot"/> THU NHẬP</small>
-            <b>+ Thu</b>
-          </div>
-          <div className="auth-preview-metric">
-            <small><i className="expense-dot"/> CHI TIÊU</small>
-            <b>− Chi</b>
-          </div>
-          <div className="auth-preview-chart"><i/><i/><i/><i/><i/><i/><i/></div>
-        </div>
-      </div>
-
-      <div className="auth-welcome-copy">
-        <span className="auth-welcome-eyebrow">TÀI CHÍNH TRONG TẦM TAY</span>
-        <h1>Chào mừng trở lại</h1>
-        <p className="auth-intro">Theo dõi ví tiền, giao dịch và kế hoạch tài chính của bạn trong một nơi.</p>
-      </div>
-
-      <ul className="auth-benefits">
-        <li><ShieldCheck size={17}/><span>Dữ liệu riêng tư theo tài khoản</span></li>
-        <li><Cloud size={17}/><span>Đồng bộ dữ liệu an toàn</span></li>
-        <li><Smartphone size={17}/><span>Mở khóa nhanh bằng PIN hoặc vân tay</span></li>
-      </ul>
-      <button type="button" className="google-auth-btn" onClick={signInWithGoogle} disabled={busy}>
-        <span className="google-auth-mark" aria-hidden="true">G</span>
-        <span>{busy ? "Đang kết nối Google..." : "Tiếp tục với Google"}</span>
-        {busy && <LoaderCircle className="spin" size={17}/>}
-      </button>
-      {error && <div className="auth-message" role="alert">{error}</div>}
-      <small className="auth-foot">Đăng nhập an toàn bằng tài khoản Google · Không cần tạo mật khẩu MyFinance.</small>
+  return <div className="auth-shell"><div className="auth-card auth-login-card">
+    <div className="auth-hero">
+      <div className="auth-logo" aria-hidden="true">247</div>
+      <b className="auth-app-name">MyFinance</b>
+      <small className="auth-app-tag">Quản lý tài chính cá nhân</small>
     </div>
-  </div>;
+    <h1>Chào mừng trở lại</h1>
+    <p className="auth-intro">Đăng nhập để xem ví, giao dịch và lịch nhắc của bạn.</p>
+    <ul className="auth-benefits">
+      <li><ShieldCheck size={16}/><span>Dữ liệu tách riêng theo tài khoản</span></li>
+      <li><Cloud size={16}/><span>Đồng bộ an toàn với Supabase</span></li>
+      <li><Smartphone size={16}/><span>Mở khoá bằng passcode hoặc vân tay</span></li>
+    </ul>
+    <button type="button" className="google-auth-btn" onClick={signInWithGoogle} disabled={busy}>
+      <span className="google-auth-mark" aria-hidden="true">G</span>
+      <span>{busy ? "Đang kết nối Google..." : "Tiếp tục với Google"}</span>
+      {busy && <LoaderCircle className="spin" size={17}/>} 
+    </button>
+    {error && <div className="auth-message" role="alert">{error}</div>}
+    <small className="auth-foot">Không cần tạo mật khẩu MyFinance.</small>
+    <small className="auth-foot auth-foot-sub">Đăng nhập an toàn bằng tài khoản Google.</small>
+  </div></div>;
 }
 
 function PinGate({mode,onSubmit,onCancel,error,busy,onBiometric,biometricAvailable}) {
