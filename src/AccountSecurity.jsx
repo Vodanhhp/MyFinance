@@ -1,9 +1,39 @@
 import React, { useRef, useState } from "react";
 import { BiometricAuth } from "@aparajita/capacitor-biometric-auth";
 import { Mail, ShieldCheck, LogOut, LoaderCircle, UserRound, Camera, Trash2, AlertTriangle, X } from "lucide-react";
-import { supabase } from "./lib/supabase";
+import { supabase, supabaseUrl } from "./lib/supabase";
 
 const pinKey = userId => "myfinance247.pin.v1." + userId;
+// Cụm từ xác nhận xóa: bỏ khoảng trắng thừa, không phân biệt chữ hoa chữ thường.
+const DELETE_PHRASE = "XOA TAI KHOAN";
+const normalizePhrase = value => String(value || "").trim().replace(/\s+/g, " ").toUpperCase();
+
+// Gọi hàm xóa tài khoản bằng fetch trực tiếp để đọc được mã lỗi thật từ máy chủ.
+const callDeleteAccount = async (confirmEmail, confirmPhrase) => {
+  const { data } = await supabase.auth.getSession();
+  const token = data?.session?.access_token;
+  if (!token) throw new Error("Phiên đăng nhập đã hết hạn. Hãy đăng xuất rồi đăng nhập lại.");
+  if (!supabaseUrl) throw new Error("Ứng dụng chưa có địa chỉ máy chủ.");
+  let response;
+  try {
+    response = await fetch(supabaseUrl.replace(/\/$/, "") + "/functions/v1/mf-delete-account", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ confirmEmail, confirmPhrase })
+    });
+  } catch (error) {
+    throw new Error("Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.");
+  }
+  const text = await response.text().catch(() => "");
+  let payload = null;
+  try { payload = text ? JSON.parse(text) : null; } catch {}
+  if (!response.ok) {
+    const detail = payload?.error || payload?.message || text.slice(0, 160);
+    throw new Error((detail || "Máy chủ từ chối yêu cầu xóa tài khoản.") + " (mã " + response.status + ")");
+  }
+  if (payload?.error) throw new Error(payload.error);
+  return payload;
+};
 const bioKey = userId => "mf.quicklock.bio.v1." + userId;
 
 // So sánh passcode với bản ghi PBKDF2 đã lưu trên thiết bị.
@@ -218,16 +248,11 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onA
       <form onSubmit={async event=>{
         event.preventDefault();setDeleteBusy(true);setDeleteError("");
         try{
-          if(deletePhrase!=="XOA TAI KHOAN")throw new Error("Hãy nhập chính xác cụm từ XOA TAI KHOAN.");
+          const phrase=normalizePhrase(deletePhrase);
+          if(phrase!==DELETE_PHRASE)throw new Error("Hãy nhập chính xác cụm từ "+DELETE_PHRASE+".");
           if(!deleteEmail.trim()||deleteEmail.trim().toLowerCase()!==String(user.email||"").toLowerCase())throw new Error("Email xác nhận chưa khớp với tài khoản đang đăng nhập.");
-          const {data:result,error:invokeError}=await supabase.functions.invoke("mf-delete-account",{body:{confirmEmail:deleteEmail.trim(),confirmPhrase:deletePhrase}});
-          if(invokeError){
-            let detail="";
-            try{const payload=await invokeError.context?.json?.();detail=payload?.error||"";}catch{}
-            throw new Error(detail||invokeError.message||"Không gọi được máy chủ xóa tài khoản.");
-          }
-          if(result?.error)throw new Error(result.error);
-          await onAccountDeleted?.();
+          await callDeleteAccount(deleteEmail.trim(),phrase);
+          try{await onAccountDeleted?.();}catch(error){console.warn("MyFinance delete cleanup:",error);}
         }catch(e){setDeleteError(e.message||"Không xóa được tài khoản. Vui lòng thử lại.");}
         finally{setDeleteBusy(false);}
       }}>
@@ -235,7 +260,8 @@ export default function AccountSecurity({ user, onSignOut, onProfileUpdated, onA
         <label>Email tài khoản<input type="email" value={deleteEmail} onChange={e=>setDeleteEmail(e.target.value)} autoComplete="email" placeholder={user.email||""} required/></label>
         <label>Nhập chính xác cụm từ xác nhận<input value={deletePhrase} onChange={e=>setDeletePhrase(e.target.value)} autoCapitalize="characters" placeholder="XOA TAI KHOAN" required/></label>
         {deleteError&&<div className="auth-message">{deleteError}</div>}
-        <button type="submit" className="danger-row" disabled={deleteBusy||deletePhrase!=="XOA TAI KHOAN"||!deleteEmail.trim()}><Trash2/><span><b>{deleteBusy?"Đang xác thực và xóa...":"Xác nhận xóa vĩnh viễn"}</b></span></button>
+        <button type="submit" className="danger-row" disabled={deleteBusy||normalizePhrase(deletePhrase)!==DELETE_PHRASE||!deleteEmail.trim()}><Trash2/><span><b>{deleteBusy?"Đang xác thực và xóa...":"Xác nhận xóa vĩnh viễn"}</b></span></button>
+        {!deleteBusy&&(normalizePhrase(deletePhrase)!==DELETE_PHRASE||!deleteEmail.trim())&&<p className="muted">Nhập đúng email đang đăng nhập và cụm từ XOA TAI KHOAN để bật nút xóa. Chữ hoa hay thường đều được.</p>}
       </form>
       <button type="button" className="text-btn" onClick={()=>{setDeleteOpen(false);setDeleteEmail("");setDeletePhrase("");}}>Hủy, giữ tài khoản</button>
     </div>}
