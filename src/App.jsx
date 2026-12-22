@@ -35,6 +35,16 @@ const dateLabel = value => {
 const localDateTimeParts = () => { const d=new Date(); return {date:new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}; };
 const sortNewestFirst = (a,b) => new Date(b.date||0).getTime()-new Date(a.date||0).getTime() || new Date(b.createdAt||0).getTime()-new Date(a.createdAt||0).getTime() || String(b.id||"").localeCompare(String(a.id||""));
 const parseVndInput = value => Number(String(value ?? "").replace(/[^0-9]/g, "")) || 0;
+// Rung nhẹ khi người dùng giữ lâu hoặc khi ví đổi chỗ. Trên web thì dùng rung của trình duyệt nếu có.
+const hapticTap = weight => {
+  try{
+    if(Capacitor.isNativePlatform()){
+      import("@capacitor/haptics").then(({Haptics,ImpactStyle})=>Haptics.impact({style:weight==="medium"?ImpactStyle.Medium:ImpactStyle.Light})).catch(()=>{});
+    }else if(navigator.vibrate){
+      navigator.vibrate(weight==="medium"?24:10);
+    }
+  }catch{}
+};
 const formatVndInput = value => {
   const digits = String(value ?? "").replace(/\D/g, "");
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -1282,6 +1292,7 @@ function MainApp() {
     walletDragName.current=name;
     setDraggingWallet(name);
     setWalletSorting(true);
+    hapticTap("medium");
   };
   const startWalletHold=(name,event)=>{
     walletHoldTriggered.current=false;
@@ -1315,6 +1326,7 @@ function MainApp() {
       names.splice(from,1);names.splice(to,0,dragging);
       walletDragOrder.current=names;
       setWalletOrder(names);
+      hapticTap("light");
     };
     const onDown=event=>{
       const card=event.target?.closest?.(".wallet-card");
@@ -1732,7 +1744,7 @@ function MainApp() {
 <button className="setting-row" onClick={()=>setShowQrPanel(true)}><QrCode/><span><b>Ví QR</b></span><ChevronDown className="chevron"/></button>
 <button className="setting-row" onClick={()=>setShowCategoryPanel(true)}><FileSpreadsheet/><span><b>Quản lý danh mục</b><small>Thêm, sửa và ẩn danh mục Thu / Chi</small></span><ChevronDown className="chevron"/></button><div className="about-contact-section"><div className="section-head"><h2>Giới thiệu / Liên hệ</h2></div><div className="about-contact-card"><div className="about-contact-brand"><div className="about-contact-mark">247</div><div><b>MyFinance</b><small>Ứng dụng quản lý tài chính cá nhân</small><small className="about-version">Phiên bản {APP_VERSION}</small></div></div><a className="about-contact-link" href="tel:0912500396"><span className="about-contact-icon"><Phone size={18}/></span><span><small>Điện thoại</small><b>0912500396</b></span><span className="about-contact-action">Gọi điện</span></a><a className="about-contact-link" href="mailto:tuanluongpham@gmail.com"><span className="about-contact-icon"><Mail size={18}/></span><span><small>Email</small><b>tuanluongpham@gmail.com</b></span><span className="about-contact-action">Gửi thư</span></a></div></div></div>}
     </main></AppRenderBoundary>
-    {(tab==="transactions"||tab==="reminders")&&<button type="button" className="round-primary fab-btn" aria-label={tab==="transactions"?"Thêm giao dịch":"Thêm lịch hẹn"} onClick={tab==="transactions"?()=>setShowForm(true):openNewReminder}><Plus size={22}/></button>}
+    {(tab==="home"||tab==="transactions"||tab==="reminders")&&<button type="button" className="round-primary fab-btn" aria-label={tab==="reminders"?"Thêm lịch hẹn":"Thêm giao dịch"} onClick={tab==="reminders"?openNewReminder:()=>setShowForm(true)}><Plus size={22}/></button>}
     <nav className="bottom-nav">{nav.map(([id,label,Icon])=><button key={id} className={tab===id||(id==="settings"&&tab==="reports")?"selected":""} onClick={()=>{setTab(id);setQuery("");setTxReviewOnly(false);}}><Icon size={21}/><span>{label}</span></button>)}</nav>
 
     {showFirstLoginGuide&&<div className="modal-backdrop first-login-guide-backdrop"><section className="modal-sheet first-login-guide" role="dialog" aria-modal="true" aria-labelledby="first-login-guide-title"><div className="modal-head"><div><span className="eyebrow">BẮT ĐẦU SỬ DỤNG</span><h2 id="first-login-guide-title">Chào mừng bạn đến với MyFinance</h2></div></div><p className="guide-intro">Tài khoản mới bắt đầu với số dư 0. Bạn chủ động tạo ví và nhập dữ liệu của mình.</p><div className="guide-step"><b>1. Thêm ví</b><p>Vào Ví tiền hoặc Cài đặt → Quản lý ví → Thêm ví. Có thể để số dư ban đầu là 0 đồng.</p></div><div className="guide-step"><b>2. Ghi giao dịch</b><p>Chọn Thêm giao dịch, chọn ví, ngày, số tiền và danh mục Thu/Chi.</p></div><div className="guide-step"><b>3. Tạo lịch nhắc</b><p>Ở Tổng quan, chọn Lịch hẹn để thêm việc cần nhớ, ngày giờ và thời điểm thông báo.</p></div><div className="guide-step"><b>4. Đổi tài khoản</b><p>Vào Cài đặt → Tài khoản và bảo mật → Đăng xuất. Mỗi email có dữ liệu riêng.</p></div>{guideError&&<div className="auth-message">{guideError}</div>}<button className="primary-btn full" disabled={guideBusy} onClick={dismissFirstLoginGuide}>{guideBusy?"Đang lưu...":"Tôi đã hiểu — bắt đầu sử dụng"}</button></section></div>}

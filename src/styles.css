@@ -1828,28 +1828,33 @@ body.barcode-scanner-active .barcode-scanner-modal .payment-camera-stage{
   .compact-picker-backdrop,.compact-picker-panel,.compact-picker-heading,.compact-picker-option,.compact-picker-option.selected{animation:none;transition:none}
   .compact-picker-trigger,.payment-picker-trigger{transition:none}
 }
-/* Nút + nổi cố định trên màn hình Giao dịch và Lịch hẹn */
+/* Nút + nổi cố định trên màn hình Tổng quan, Giao dịch và Lịch hẹn */
 .fab-btn{position:fixed;z-index:7;right:max(18px,calc(50% - 310px + 18px));bottom:calc(86px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;box-shadow:0 10px 24px rgba(0,0,0,.28);transition:transform .16s ease}
 .fab-btn:active{transform:scale(.95)}
 html.myfinance-android .fab-btn{bottom:calc(82px + env(safe-area-inset-bottom))}
 
-/* Sắp xếp ví: giữ ví để rung rồi kéo lên xuống, chạm ra ngoài để xong */
-@keyframes mf-wallet-wiggle{
-  0%,100%{transform:rotate(-.55deg) translateY(0)}
-  50%{transform:rotate(.55deg) translateY(-1.5px)}
+/* Sắp xếp ví: giữ ví để thẻ nổi nhẹ lên rồi kéo lên xuống, chạm ra ngoài để xong */
+@keyframes mf-wallet-float{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-4px) scale(1.008)}
 }
 .wallets-page .wallet-card.wallet-card-sorting{
-  animation:mf-wallet-wiggle .42s ease-in-out infinite;
-  transition:none;
+  animation:mf-wallet-float 2s cubic-bezier(.45,0,.55,1) infinite;
+  transition:box-shadow .2s ease;
   user-select:none;
   -webkit-user-select:none;
   cursor:grab;
+  border-color:rgba(232,201,135,.42) !important;
+  box-shadow:0 10px 22px rgba(0,0,0,.26);
 }
+.wallets-page .wallet-card.wallet-card-sorting:nth-child(2n){animation-delay:-.5s}
+.wallets-page .wallet-card.wallet-card-sorting:nth-child(3n){animation-delay:-1s}
 .wallets-page .wallet-card.wallet-card-dragging{
   animation:none !important;
-  transform:scale(1.015) !important;
-  border-color:rgba(232,201,135,.62) !important;
-  box-shadow:0 18px 40px rgba(0,0,0,.38) !important;
+  transform:scale(1.03) rotate(-.5deg) !important;
+  transition:transform .12s ease, box-shadow .12s ease;
+  border-color:rgba(232,201,135,.72) !important;
+  box-shadow:0 20px 44px rgba(0,0,0,.42) !important;
   z-index:4;
   cursor:grabbing;
 }
