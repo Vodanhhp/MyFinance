@@ -298,17 +298,17 @@ jobs:
           # artwork with generous safe padding; do not reuse the launcher icon
           # because its solid rounded-square background can be clipped/masked.
           import xml.etree.ElementTree as ET
-          source = Path("public/icon.svg").read_text(encoding="utf-8")
-          # Wrap the existing icon's artwork in a padded, transparent 512x512 canvas.
-          # This works for any icon SVG and keeps the artwork inside the Android 12 safe zone.
-          inner = source.split("<svg", 1)[1].split(">", 1)[1]
-          inner = inner.rsplit("</svg>", 1)[0]
-          wrapped = (
-              '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">'
-              '<g transform="translate(113 113) scale(0.56)">'
-              + inner
-              + "</g></svg>"
-          )
+          # Draw the same wallet mark as the approved splash concept, inside Android's safe zone.
+          wrapped = """<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+            <defs><linearGradient id="w" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#39df91"/><stop offset="1" stop-color="#045536"/></linearGradient><linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#d99a26"/><stop offset=".5" stop-color="#fff0a0"/><stop offset="1" stop-color="#e4aa35"/></linearGradient></defs>
+            <circle cx="256" cy="256" r="225" fill="none" stroke="url(#g)" stroke-width="8"/>
+            <path d="M115 185l115-78q17-12 34 0l110 78" fill="#f0c85c" stroke="#fff0a8" stroke-width="7" stroke-linejoin="round"/>
+            <rect x="78" y="176" width="356" height="260" rx="42" fill="url(#w)" stroke="#9af0bd" stroke-width="8"/>
+            <rect x="354" y="258" width="92" height="76" rx="20" fill="#087344" stroke="#70e7a8" stroke-width="6"/>
+            <circle cx="386" cy="296" r="19" fill="url(#g)" stroke="#fff1b0" stroke-width="4"/>
+            <text x="246" y="337" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="112" font-weight="800" font-style="italic">247</text>
+            <path d="M150 370q95 62 190-18" fill="none" stroke="url(#g)" stroke-width="15" stroke-linecap="round"/>
+          </svg>"""
           ET.fromstring(wrapped)
           icon_svg = Path("assets/myfinance-splash-icon.svg")
           icon_svg.write_text(wrapped, encoding="utf-8")
@@ -324,8 +324,8 @@ jobs:
           # instead of shrinking text into the system-masked icon.
           branding_svg = Path("assets/myfinance-splash-branding.svg")
           branding_svg.write_text("""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="240" viewBox="0 0 1200 240">
-            <text x="600" y="112" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="92" font-weight="700" letter-spacing="2">MyFinance</text>
-            <text x="600" y="190" text-anchor="middle" fill="#bdebd3" font-family="Arial,sans-serif" font-size="42" letter-spacing="3">VÍ TIÊU DÙNG THÔNG MINH</text>
+            <text x="600" y="112" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="92" font-weight="700" letter-spacing="2">MYFINANCE <tspan fill="#f3cf70">247</tspan></text>
+            <text x="600" y="190" text-anchor="middle" fill="#f4f7f4" font-family="Arial,sans-serif" font-size="42" letter-spacing="2">Ví tiêu dùng thông minh</text>
           </svg>""", encoding="utf-8")
           cairosvg.svg2png(
               url=str(branding_svg),
@@ -338,9 +338,9 @@ jobs:
           v31.mkdir(parents=True, exist_ok=True)
           (v31 / "styles.xml").write_text("""<resources>
               <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-                  <item name="windowSplashScreenBackground">#063b2b</item>
+                  <item name="windowSplashScreenBackground">#03281d</item>
                   <item name="windowSplashScreenAnimatedIcon">@drawable/myfinance_splash_logo</item>
-                  <item name="windowSplashScreenIconBackgroundColor">#063b2b</item>
+                  <item name="windowSplashScreenIconBackgroundColor">#03281d</item>
                   <item name="android:windowSplashScreenBrandingImage">@drawable/myfinance_splash_branding</item>
                   <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
               </style>
