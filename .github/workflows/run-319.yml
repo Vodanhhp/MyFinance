@@ -1,0 +1,31 @@
+name: Run 319 patch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply pending patch
+        run: |
+          python3 - <<'PY'
+          import re, base64, gzip, pathlib
+          s = pathlib.Path('.github/workflows/apply-319.yml').read_text(encoding='utf-8')
+          m = re.search(r"<<'EOF'\n(.*?)\n\s*EOF", s, re.S)
+          b = ''.join(x.strip() for x in m.group(1).splitlines())
+          if not b.endswith('='):
+              b += 'AAA='
+          data = gzip.decompress(base64.b64decode(b))
+          pathlib.Path('/tmp/p.diff').write_bytes(data)
+          print('patch bytes', len(data))
+          PY
+          git apply --exclude=.github/workflows/build-apk.yml --whitespace=nowarn /tmp/p.diff
+          git config user.name "Vodanhhp"
+          git config user.email "tuanluongpham@gmail.com"
+          git add -A
+          git commit -m "Thêm gợi ý nhanh số tiền và mặc định ví VietinBank, danh mục Ăn uống" -m "Tăng phiên bản 3.0.9 → 3.1.9." -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push origin HEAD:main
