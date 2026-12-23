@@ -57,12 +57,23 @@ fs.writeFileSync(
   "utf8"
 );
 
-// 3. Legacy splash bitmaps from the branded square splash
+// 3. Legacy splash bitmaps from the branded square splash (dark luxury palette)
 const splashSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="2732" height="2732" viewBox="0 0 2732 2732">
   <defs>
-    <linearGradient id="bg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#052b20"/><stop offset="1" stop-color="#087f4e"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#050a08"/><stop offset=".55" stop-color="#0b1210"/><stop offset="1" stop-color="#16221b"/></linearGradient>
   </defs>
   <rect width="2732" height="2732" fill="url(#bg)"/>
+</svg>`;
+// Brand mark that matches the app's dark luxury theme: deep green wallet + gold ring.
+const splashMarkSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs><linearGradient id="w" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2f5a45"/><stop offset="1" stop-color="#16261f"/></linearGradient><linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#c99b4e"/><stop offset=".5" stop-color="#e8c987"/><stop offset="1" stop-color="#d4af6a"/></linearGradient></defs>
+  <circle cx="256" cy="256" r="225" fill="none" stroke="url(#g)" stroke-width="8"/>
+  <path d="M115 185l115-78q17-12 34 0l110 78" fill="#d4af6a" stroke="#e8c987" stroke-width="7" stroke-linejoin="round"/>
+  <rect x="78" y="176" width="356" height="260" rx="42" fill="url(#w)" stroke="#d4af6a" stroke-width="8"/>
+  <rect x="354" y="258" width="92" height="76" rx="20" fill="#141d18" stroke="#d4af6a" stroke-width="6"/>
+  <circle cx="386" cy="296" r="19" fill="url(#g)" stroke="#e8c987" stroke-width="4"/>
+  <text x="246" y="337" text-anchor="middle" fill="#f1ede1" font-family="Arial,sans-serif" font-size="112" font-weight="800" font-style="italic">247</text>
+  <path d="M150 370q95 62 190-18" fill="none" stroke="url(#g)" stroke-width="15" stroke-linecap="round"/>
 </svg>`;
 const splashSizes = {
   "drawable-port-mdpi": [320, 480], "drawable-port-hdpi": [480, 800], "drawable-port-xhdpi": [720, 1280],
@@ -73,26 +84,23 @@ const splashSizes = {
 for (const [folder, [w, h]] of Object.entries(splashSizes)) {
   const dir = path.join(res, folder);
   fs.mkdirSync(dir, { recursive: true });
-  // Render the icon in the center over the branded gradient.
-  const iconBuf = await sharp(iconSvg, { density: 600 }).resize(Math.round(Math.min(w, h) * 0.38)).png().toBuffer();
+  // Render the dark-luxury mark in the center over the dark gradient.
+  const markBuf = await sharp(Buffer.from(splashMarkSvg), { density: 600 }).resize(Math.round(Math.min(w, h) * 0.38)).png().toBuffer();
   const base = await sharp(Buffer.from(splashSvg)).resize(w, h, { fit: "cover" }).png().toBuffer();
   await sharp(base)
-    .composite([{ input: iconBuf, gravity: "center" }])
+    .composite([{ input: markBuf, gravity: "center" }])
     .png()
     .toFile(path.join(dir, "splash.png"));
 }
 
-// 4. Android 12+ splash icon (padded icon on transparent canvas) + branding
-const iconSource = fs.readFileSync(iconSvg, "utf8");
-const inner = iconSource.split("<svg").slice(1).join("<svg").split(">").slice(1).join(">").replace(/<\/svg>\s*$/, "");
-const wrapped = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><g transform="translate(113 113) scale(0.56)">${inner}</g></svg>`;
+// 4. Android 12+ splash icon (transparent canvas, dark luxury palette) + branding
 const splashDir = path.join(res, "drawable-nodpi");
 fs.mkdirSync(splashDir, { recursive: true });
-await sharp(Buffer.from(wrapped)).resize(432, 432).png().toFile(path.join(splashDir, "myfinance_splash_logo.png"));
+await sharp(Buffer.from(splashMarkSvg), { density: 600 }).resize(432, 432).png().toFile(path.join(splashDir, "myfinance_splash_logo.png"));
 
 const brandingSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="240" viewBox="0 0 1200 240">
-  <text x="600" y="112" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="92" font-weight="700" letter-spacing="2">MyFinance</text>
-  <text x="600" y="190" text-anchor="middle" fill="#bdebd3" font-family="Arial, sans-serif" font-size="42" letter-spacing="3">VÍ TIÊU DÙNG THÔNG MINH</text>
+  <text x="600" y="112" text-anchor="middle" fill="#f1ede1" font-family="Arial, sans-serif" font-size="92" font-weight="700" letter-spacing="2">MyFinance</text>
+  <text x="600" y="190" text-anchor="middle" fill="#a3b0a8" font-family="Arial, sans-serif" font-size="42" letter-spacing="3">VÍ TIÊU DÙNG THÔNG MINH</text>
 </svg>`;
 await sharp(Buffer.from(brandingSvg)).resize(1200, 240).png().toFile(path.join(splashDir, "myfinance_splash_branding.png"));
 
@@ -102,9 +110,9 @@ fs.writeFileSync(
   path.join(v31, "styles.xml"),
   `<resources>
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#063b2b</item>
+        <item name="windowSplashScreenBackground">#0b1210</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/myfinance_splash_logo</item>
-        <item name="windowSplashScreenIconBackgroundColor">#063b2b</item>
+        <item name="windowSplashScreenIconBackgroundColor">#0b1210</item>
         <item name="android:windowSplashScreenBrandingImage">@drawable/myfinance_splash_branding</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
